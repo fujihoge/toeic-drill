@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC Part 5 900+ 演習 & AIチューター (BYOK)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Markdown rendering styles for AI responses */
+    .ai-md p { margin-bottom: 0.5rem; }
+    .ai-md p:last-child { margin-bottom: 0; }
+    .ai-md h1, .ai-md h2, .ai-md h3, .ai-md h4 {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
+    }
+    .ai-md h1:first-child, .ai-md h2:first-child, .ai-md h3:first-child, .ai-md h4:first-child {
+      margin-top: 0;
+    }
+    .ai-md h1 { font-size: 1.05rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25rem; }
+    .ai-md h2 { font-size: 0.98rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.2rem; }
+    .ai-md h3 { font-size: 0.92rem; color: #312e81; }
+    .ai-md h4 { font-size: 0.875rem; color: #334155; }
+    .ai-md hr {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 0.75rem 0;
+    }
+    .ai-md blockquote {
+      border-left: 3px solid #818cf8;
+      background-color: #f8fafc;
+      padding: 0.4rem 0.75rem;
+      margin: 0.5rem 0;
+      color: #475569;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    .ai-md pre {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin: 0.5rem 0;
+      font-size: 0.8em;
+      line-height: 1.5;
+    }
+    .ai-md pre code {
+      background-color: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .ai-md table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.6rem 0;
+      font-size: 0.82em;
+    }
+    .ai-md th, .ai-md td {
+      border: 1px solid #cbd5e1;
+      padding: 0.35rem 0.5rem;
+      text-align: left;
+    }
+    .ai-md th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .ai-md ul, .ai-md ol { margin: 0.4rem 0 0.6rem 1.25rem; }
+    .ai-md ul { list-style-type: disc; }
+    .ai-md ol { list-style-type: decimal; }
+    .ai-md li { margin-bottom: 0.25rem; }
+    .ai-md strong { font-weight: 700; color: #1e1b4b; }
+    .ai-md em { font-style: italic; }
+    .ai-md code {
+      background-color: #eef2ff;
+      color: #3730a3;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      font-size: 0.85em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 shrink-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+          P5
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight truncate">TOEIC Part 5 900+</h1>
+          <p class="text-[10px] text-slate-500 hidden sm:block">BYOK / gemini-4-hydrogen 固定</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Stats, Data Modal, API Settings -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Accuracy Pill -->
+        <div class="hidden md:flex items-center gap-2.5 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-400 mr-1">正答率</span>
+            <span id="stat-accuracy" class="font-bold text-slate-800">--%</span>
+          </div>
+          <div class="w-px h-3.5 bg-slate-200"></div>
+          <div>
+            <span class="text-slate-400 mr-1">平均</span>
+            <span id="stat-avg-time" class="font-bold text-slate-800">--s</span>
+          </div>
+        </div>
+
+        <!-- Timer Pill -->
+        <div id="timer-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-xs font-semibold transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="timer-display">0.0s</span>
+        </div>
+
+        <!-- Data & Deck Button -->
+        <button id="btn-open-data-modal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition shadow-2xs" title="学習履歴・問題データ管理">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+          </svg>
+          <span class="hidden sm:inline">データ管理</span>
+        </button>
+
+        <!-- API Settings Button -->
+        <button id="btn-open-api-modal" type="button" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+          </svg>
+          <span>API設定</span>
+          <!-- Unset Alert Dot -->
+          <span id="api-unset-dot" class="hidden absolute -top-1 -right-1 flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500 border border-white"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 2-PANE WORKSPACE ==================== -->
+  <div class="flex-1 flex overflow-hidden max-w-[1440px] w-full mx-auto relative">
+
+    <!-- LEFT PANE: Quiz & Explanation -->
+    <main id="pane-quiz" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+      <!-- Filter & Question Nav Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+            すべて (<span id="count-all">0</span>)
+          </button>
+          <button data-filter="unanswered" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+            未解答 (<span id="count-unanswered">0</span>)
+          </button>
+          <button data-filter="mistakes" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+            要復習 (<span id="count-mistakes">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-top-prev" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="前の問題">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <span id="question-counter" class="text-xs font-bold text-slate-700 min-w-[68px] text-center">Q 1 / 15</span>
+          <button id="btn-top-next" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="次の問題">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-2xs">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h2 id="empty-title" class="text-base font-bold text-slate-800 mb-1">該当する問題はありません</h2>
+        <p id="empty-desc" class="text-sm text-slate-500 mb-5">フィルターを「すべて」に戻して演習を続けましょう。</p>
+        <button id="btn-back-to-all" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          すべての問題を表示
+        </button>
+      </div>
+
+      <!-- Quiz Content Wrapper -->
+      <div id="quiz-container" class="space-y-5">
+        <!-- Question Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="question-id-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Q1</span>
+              <span id="question-category" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600">カテゴリ</span>
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">
+              <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">A-D</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">1-4</kbd> 解答・<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">Enter</kbd> 次へ
+            </span>
+          </div>
+
+          <p id="question-sentence" class="text-base sm:text-xl font-medium text-slate-900 leading-relaxed mb-6">
+            Loading...
+          </p>
+
+          <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <!-- Options injected by JS -->
+          </div>
+        </section>
+
+        <!-- Post-Answer Explanation & Mini Quiz (Hidden until answered) -->
+        <section id="explanation-panel" class="hidden space-y-5 fade-in">
+          <!-- Main Explanation Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div id="result-banner" class="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="result-icon" class="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs"></span>
+                <span id="result-title" class="font-bold text-sm sm:text-base"></span>
+              </div>
+              <span id="result-time-note" class="text-xs font-semibold"></span>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <!-- Core Point -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1.5">文法・語彙の核心</h3>
+                <p id="exp-core" class="text-sm text-slate-800 leading-relaxed bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5"></p>
+              </div>
+
+              <!-- Slash Reading -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">スラッシュリーディング訳</h3>
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5">
+                  <p id="exp-slash-en" class="text-sm font-medium text-slate-900 leading-relaxed"></p>
+                  <p id="exp-slash-ja" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <!-- Option Analysis -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">全選択肢の分析</h3>
+                <ul id="exp-options" class="space-y-2 text-sm"></ul>
+              </div>
+
+              <!-- Quick jump to AI tutor button (especially helpful on mobile) -->
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                <button id="btn-ask-ai-now" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-2xs">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                  </svg>
+                  <span>この問題をAIチューターに質問する</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Quiz (類題チェック) -->
+          <div id="miniquiz-card" class="bg-slate-900 text-white rounded-2xl shadow-sm p-5 sm:p-6 border border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                類題チェック（定着確認）
+              </span>
+              <span class="text-[11px] text-slate-400">同ルールを別文脈で即テスト</span>
+            </div>
+            <p id="miniquiz-sentence" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed mb-4"></p>
+            <div id="miniquiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2"></div>
+            <div id="miniquiz-feedback" class="hidden mt-3 p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5"></div>
+          </div>
+
+          <!-- Bottom Navigation -->
+          <div class="flex items-center justify-between pt-1">
+            <button id="btn-prev" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+              ← 前の問題
+            </button>
+            <button id="btn-next" type="button" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-2xs flex items-center gap-1.5">
+              <span>次の問題へ</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- RIGHT PANE: AI Tutor Sidebar (Always visible on lg+, tab-switched on mobile) -->
+    <aside id="pane-ai" class="hidden lg:flex flex-col w-full lg:w-[420px] xl:w-[460px] shrink-0 bg-white border-l border-slate-200 h-full pb-16 lg:pb-0">
+      <!-- Sidebar Header -->
+      <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <h2 id="ai-sidebar-title" class="font-bold text-slate-800 text-sm truncate">Q1 のAIチューター</h2>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+            <span>gemini-4-hydrogen</span>
+            <span>•</span>
+            <span id="ai-thinking-badge" class="font-semibold text-indigo-600">LOW</span>
+            <span id="ai-spoiler-badge" class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]">ネタバレ防止中</span>
+          </p>
+        </div>
+        <button id="btn-clear-chat" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="この問題のチャット履歴を消去">
+          履歴クリア
+        </button>
+      </div>
+
+      <!-- Usage & Cost Summary Bar -->
+      <div class="px-4 py-1.5 border-b border-slate-200 bg-indigo-50/50 flex items-center justify-between gap-2 text-[11px] text-slate-600 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="font-semibold text-indigo-700 shrink-0">累計目安:</span>
+          <span id="usage-total-cost" class="font-mono font-bold text-slate-800 shrink-0">¥0.00</span>
+          <span id="usage-total-tokens" class="text-slate-500 font-mono truncate">(0 tok)</span>
+        </div>
+        <button id="btn-reset-usage" type="button" class="text-[10px] text-slate-400 hover:text-rose-600 transition shrink-0" title="累計カウンターをリセット">
+          リセット
+        </button>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/40">
+        <!-- Messages rendered by JS -->
+      </div>
+
+      <!-- Selected Text Quote Banner (shown when quoting a selection) -->
+      <div id="quoted-selection-bar" class="hidden px-3 pt-2 bg-indigo-50/70 border-t border-indigo-100 shrink-0">
+        <div class="flex items-start justify-between gap-2 rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-indigo-700 block mb-0.5">選択範囲を引用中</span>
+            <p id="quoted-selection-text" class="text-slate-700 line-clamp-2 break-all"></p>
+          </div>
+          <button id="btn-clear-quote" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0" title="引用を解除">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Question Chips & Input Area -->
+      <div class="p-3 border-t border-slate-200 bg-white shrink-0 space-y-2.5">
+        <!-- Quick Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" class="quick-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-medium transition">
+            他の選択肢がダメな理由
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-medium transition">
+            文構造（SVOC）を分解
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-medium transition">
+            類義語とのニュアンス差
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-medium transition">
+            同傾向の類題をもう1問
+          </button>
+        </div>
+
+        <!-- Input Form -->
+        <form id="chat-form" class="flex items-end gap-2">
+          <textarea id="chat-input" rows="1" placeholder="この問題について質問する..." class="flex-1 resize-none rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none max-h-28"></textarea>
+          <button id="btn-send-chat" type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white transition shrink-0 shadow-2xs" title="送信">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM TAB BAR (< lg) ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 h-16 grid grid-cols-2">
+    <button id="tab-quiz" type="button" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold text-xs border-t-2 border-indigo-600">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <span>問題・解説</span>
+    </button>
+    <button id="tab-ai" type="button" class="relative flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs border-t-2 border-transparent">
+      <div class="relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+        <span id="mobile-ai-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </div>
+      <span>AI質問</span>
+    </button>
+  </nav>
+
+  <!-- ==================== API SETTINGS MODAL (BYOK) ==================== -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-slate-900 text-base">Gemini API 設定 (BYOK)</h2>
+          <p class="text-xs text-slate-500">キーはブラウザの localStorage のみに保存されます</p>
+        </div>
+        <button id="btn-close-api-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm">
+        <div>
+          <label for="input-api-key" class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key</label>
+          <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm font-mono focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            ※ソースコードには一切保存されません。Google AI Studio で取得したキーを入力してください。
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">モデル & 思考レベル (thinkingLevel)</label>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">固定モデル</span>
+              <span class="font-mono font-bold text-indigo-700">gemini-4-hydrogen</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-level="LOW" class="level-btn py-2 rounded-lg text-xs font-bold border transition">LOW (高速)</button>
+              <button type="button" data-level="MEDIUM" class="level-btn py-2 rounded-lg text-xs font-bold border transition">MEDIUM</button>
+              <button type="button" data-level="HIGH" class="level-btn py-2 rounded-lg text-xs font-bold border transition">HIGH (詳細)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button id="btn-delete-api-key" type="button" class="text-xs font-medium text-rose-600 hover:underline">
+          キーを削除
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-api-modal" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
+            閉じる
+          </button>
+          <button id="btn-save-api-key" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            保存する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DATA & DECK MANAGEMENT MODAL ==================== -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-bold text-slate-900 text-base">学習履歴・問題データ管理</h2>
+          <p class="text-xs text-slate-500">バックアップの書き出し・復元や、AIで生成した問題の追加ができます</p>
+        </div>
+        <button id="btn-close-data-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6 text-sm">
+        <!-- Section 1: Backup Export / Import -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">1. 学習データの一括バックアップ（APIキーは除外）</h3>
+          <p class="text-xs text-slate-600">
+            正誤履歴・追加した問題デッキ・問題ごとのAIチャット履歴を1つのJSONファイルに保存・復元できます。
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>JSONをエクスポート</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>JSONから復元</span>
+              <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btn-reset-all-progress" type="button" class="ml-auto text-xs text-rose-600 hover:underline">
+              正誤履歴のみリセット
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Add Questions via AI Prompt -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">2. AIで新しい問題デッキを追加</h3>
+            <button id="btn-copy-gen-prompt" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              問題生成プロンプトをコピー
+            </button>
+          </div>
+          <textarea id="gen-prompt-box" readonly rows="3" class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-600 focus:outline-none"></textarea>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="deck-json-input" class="text-xs font-semibold text-slate-700">AIが出力した問題JSON配列を貼り付け</label>
+              <span id="deck-import-error" class="text-xs text-rose-600 font-medium hidden"></span>
+            </div>
+            <textarea id="deck-json-input" rows="4" placeholder='[ { "category": "文法", "question": "...", "options": [...], "answer": 0, ... } ]' class="w-full text-xs font-mono bg-white border border-slate-300 focus:border-indigo-500 rounded-xl p-3 focus:outline-none"></textarea>
+          </div>
+          <div class="flex items-center justify-between">
+            <button id="btn-restore-default-deck" type="button" class="text-xs text-slate-500 hover:text-rose-600">
+              初期15問のみに戻す
+            </button>
+            <button id="btn-add-deck-json" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              問題を追加する
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <span id="toast-msg">通知</span>
+  </div>
+
+  <!-- ==================== SELECTION ASK FLOATING BUTTON ==================== -->
+  <button id="btn-ask-selection" type="button" class="hidden fixed z-40 items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg border border-indigo-400/40 transition-transform active:scale-95">
+    <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+    </svg>
+    <span>AIに聞く</span>
+  </button>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * 900+ Level Curated 15 TOEIC Part 5 Questions
+     */
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "q1",
+        category: "仮定法現在（要求動詞＋受動態be）",
+        question: "The regulatory agency demanded that all safety inspection logs _______ archived electronically for at least five years.",
+        options: ["are", "be", "were", "being"],
+        answer: 1,
+        corePoint: "要求・提案を表す動詞（demand, insist, recommend, suggest 等）の that 節内は「(should) + 動詞の原形」をとります。受動態の場合も is/are ではなく原形の be + 過去分詞になります。",
+        slashReading: {
+          en: "The regulatory agency demanded / that all safety inspection logs be archived electronically / for at least five years.",
+          ja: "規制当局は要求した / すべての安全検査記録が電子的に保管されることを / 少なくとも5年間。"
+        },
+        optionAnalysis: [
+          "(A) are：主語が複数なので釣られやすいですが、仮定法現在では原形が必要です。",
+          "(B) be：【正解】demand that S + (should) be + p.p. の形をとります。",
+          "(C) were：主節の過去形 demanded に時制を一致させてはいけません。",
+          "(D) being：that 節内には述語動詞が必要であり、分詞は不可です。"
+        ],
+        miniQuiz: {
+          question: "The executive board recommended that the chief legal officer _______ the revised merger agreement prior to Friday's vote.",
+          translation: "取締役会は最高法務責任者に、金曜日の投票に先立って改訂された合併契約書を確認するよう勧告した。",
+          options: ["reviews", "reviewed", "review", "reviewing"],
+          optionTranslations: ["確認する（三単現）", "確認した（過去形）", "確認する（原形・仮定法現在）", "確認している（現在分詞）"],
+          answer: 2,
+          explanation: "正解は (C) review です。recommend that S + (should) + 動詞の原形 のルールにより、三単現の -s は付けません。"
+        }
+      },
+      {
+        id: "q2",
+        category: "倒置構文（仮定法過去完了のIf省略）",
+        question: "_______ the logistics team anticipated the port strike earlier, the company would have rerouted its shipments through air freight.",
+        options: ["If", "Had", "Should", "Were"],
+        answer: 1,
+        corePoint: "主節が would have rerouted（仮定法過去完了）であるため、条件節は If the logistics team had anticipated... となります。If を省略すると Had が文頭に移動する倒置が起きます。",
+        slashReading: {
+          en: "Had the logistics team anticipated the port strike earlier, / the company would have rerouted its shipments / through air freight.",
+          ja: "もし物流チームが港湾ストライキをもっと早く予測していたなら、/ 会社は出荷を別ルートに変更していただろう / 航空貨物経由で。"
+        },
+        optionAnalysis: [
+          "(A) If：If を使うなら後ろに had が必要ですが、本文に had がありません。",
+          "(B) Had：【正解】If S had p.p. の If を省略した倒置構文（Had S p.p.）。",
+          "(C) Should：未来の万が一を表す仮定法（Should S + 動詞原形）で使います。",
+          "(D) Were：仮定法過去（Were S to...）で使われ、過去分詞 anticipated とはつながりません。"
+        ],
+        miniQuiz: {
+          question: "_______ you require any further assistance with your corporate travel itinerary, please contact our concierge desk directly.",
+          translation: "法人出張の旅程に関してさらにサポートが必要な場合は、コンシェルジュデスクに直接ご連絡ください。",
+          options: ["Had", "Should", "Did", "Were"],
+          optionTranslations: ["仮定法過去完了の倒置（had + p.p.が必要）", "万が一〜なら（Should + 原形で未来条件）", "過去の疑問・倒置用", "仮定法過去・be動詞系"],
+          answer: 1,
+          explanation: "正解は (B) Should です。If you should require... の If 省略倒置で「万が一〜が必要でしたら」を表すビジネス超頻出表現です。"
+        }
+      },
+      {
+        id: "q3",
+        category: "上級ビジネス語彙（名詞・経理）",
+        question: "Internal auditors spent two weeks resolving the _______ between the regional sales ledger and the quarterly tax filing.",
+        options: ["discrepancy", "reimbursement", "endorsement", "incentive"],
+        answer: 0,
+        corePoint: "discrepancy は「（記録・数値などの）食い違い、不一致」を意味する名詞で、between A and B や監査・経理の文脈で極めて頻出です。",
+        slashReading: {
+          en: "Internal auditors spent two weeks / resolving the discrepancy / between the regional sales ledger and the quarterly tax filing.",
+          ja: "内部監査人たちは2週間を費やした / 食い違いを解消することに / 地域売上台帳と四半期税務申告書の間の。"
+        },
+        optionAnalysis: [
+          "(A) discrepancy：【正解】食い違い、不一致。",
+          "(B) reimbursement：払い戻し、経費精算。",
+          "(C) endorsement：承認、支持、裏書。",
+          "(D) incentive：報奨金、動機づけ。"
+        ],
+        miniQuiz: {
+          question: "Please report any billing _______ to the accounts payable department within ten business days of receiving your invoice.",
+          translation: "請求書を受け取ってから10営業日以内に、請求内容の食い違いがあれば買掛金部門へご報告ください。",
+          options: ["discrepancies", "subsidiaries", "credentials", "contingencies"],
+          optionTranslations: ["食い違い・不一致", "子会社", "資格・信任状", "不測の事態・偶発事象"],
+          answer: 0,
+          explanation: "正解は (A) discrepancies です。billing discrepancies（請求内容の食い違い・誤り）は定番のコロケーションです。"
+        }
+      },
+      {
+        id: "q4",
+        category: "上級ビジネス語彙（形容詞・条件）",
+        question: "The release of the second funding tranche is _______ upon the startup achieving at least 50,000 active enterprise users.",
+        options: ["contingent", "conducive", "detrimental", "adjacent"],
+        answer: 0,
+        corePoint: "be contingent upon [on] ～ で「～次第である、～を条件とする（＝depend on）」という900点レベルの重要熟語です。",
+        slashReading: {
+          en: "The release of the second funding tranche / is contingent upon the startup / achieving at least 50,000 active enterprise users.",
+          ja: "第2次資金調達の実行は / そのスタートアップ次第である（〜を条件とする） / 少なくとも5万人のアクティブ法人ユーザーを達成することを。"
+        },
+        optionAnalysis: [
+          "(A) contingent：【正解】contingent upon ～ で「～を条件として」。",
+          "(B) conducive：conducive to ～（～に役立つ）。前置詞が to です。",
+          "(C) detrimental：detrimental to ～（～に有害な）。前置詞が to です。",
+          "(D) adjacent：adjacent to ～（～に隣接した）。前置詞が to です。"
+        ],
+        miniQuiz: {
+          question: "Final job offers at our consulting firm are _______ upon successful completion of a background verification.",
+          translation: "当コンサルティングファームの最終内定は、身元確認が正常に完了することを条件としています。",
+          options: ["pertinent", "exempt", "contingent", "susceptible"],
+          optionTranslations: ["適切な・関連のある", "免除された", "〜次第の・〜を条件とする", "影響を受けやすい"],
+          answer: 2,
+          explanation: "正解は (C) contingent です。contingent upon ～（～を条件として）の形を即座に見抜けるようにしましょう。"
+        }
+      },
+      {
+        id: "q5",
+        category: "倒置構文（Not only の文頭移動）",
+        question: "Not only _______ production costs by 18 percent, but the new robotic assembly line also improved defect detection accuracy.",
+        options: ["it reduced", "did it reduce", "it did reduce", "reducing"],
+        answer: 1,
+        corePoint: "否定語句（Not only, Seldom, Rarely, Never 等）が文頭に出ると、直後は疑問文の語順（助動詞＋主語＋動詞の原形）に倒置します。",
+        slashReading: {
+          en: "Not only did it reduce production costs by 18 percent, / but the new robotic assembly line also improved / defect detection accuracy.",
+          ja: "生産コストを18%削減しただけでなく、/ 新しいロボット組立ラインは向上もさせた / 不良品検出の精度を。"
+        },
+        optionAnalysis: [
+          "(A) it reduced：倒置が起きていないため誤りです。",
+          "(B) did it reduce：【正解】過去形の一般動詞を倒置させるため did + S + 動詞原形 になります。",
+          "(C) it did reduce：強調の did ですが語順が倒置されていません。",
+          "(D) reducing：述語動詞が欠けてしまいます。"
+        ],
+        miniQuiz: {
+          question: "Seldom _______ such unanimous support from institutional shareholders during an annual general meeting.",
+          translation: "年次株主総会で機関投資家からこれほど満場一致の支持を得たことはめったにない。",
+          options: ["we have seen", "have we seen", "we seeing", "seen we have"],
+          optionTranslations: ["倒置なしの語順（誤り）", "私たちは見たことがある（倒置・疑問文語順）", "定動詞が欠けた形", "語順が不自然"],
+          answer: 1,
+          explanation: "正解は (B) have we seen です。準否定語 Seldom が文頭にあるため、have + S + p.p. の疑問文語順に倒置します。"
+        }
+      },
+      {
+        id: "q6",
+        category: "分詞構文（接続詞の残存）",
+        question: "Once _______ into the central ERP database, regional sales figures are automatically compiled into real-time executive dashboards.",
+        options: ["integrate", "integrating", "integrated", "integration"],
+        answer: 2,
+        corePoint: "接続詞 Once の後ろに「主語＋be動詞（regional sales figures are）」が省略された分詞構文です。主語「売上数値」は「統合される側（受動）」なので過去分詞を選びます。",
+        slashReading: {
+          en: "Once integrated into the central ERP database, / regional sales figures are automatically compiled / into real-time executive dashboards.",
+          ja: "いったん中央ERPデータベースに統合されると、/ 地域の売上数値は自動的に集計される / リアルタイムの経営ダッシュボードへと。"
+        },
+        optionAnalysis: [
+          "(A) integrate：接続詞 Once の直後に動詞の原形は置けません。",
+          "(B) integrating：他動詞 integrate の後ろに目的語がないため能動の現在分詞は不可です。",
+          "(C) integrated：【正解】Once (they are) integrated の省略形。",
+          "(D) integration：名詞。Once は接続詞なので名詞単独は続きません。"
+        ],
+        miniQuiz: {
+          question: "When _______ properly, the upgraded ventilation filters can extend the lifespan of the HVAC unit by five years.",
+          translation: "適切に保守されれば、アップグレードされた換気フィルターは空調設備の寿命を5年延ばすことができる。",
+          options: ["maintain", "maintaining", "maintained", "maintenance"],
+          optionTranslations: ["保守する（原形）", "保守している（能動・現在分詞）", "保守された（受動・過去分詞）", "保守・メンテナンス（名詞）"],
+          answer: 2,
+          explanation: "正解は (C) maintained です。主語「換気フィルター」は「保守される側」なので過去分詞になります。"
+        }
+      },
+      {
+        id: "q7",
+        category: "関係代名詞（前置詞＋関係代名詞）",
+        question: "The procurement committee evaluated nine software vendors, only two of _______ met the strict ISO security standards.",
+        options: ["them", "which", "whom", "what"],
+        answer: 1,
+        corePoint: "カンマの前後にある2つの節を接続詞なしでつなぐには関係代名詞が必要です。先行詞が nine software vendors（企業・法人＝モノ扱い）なので which を選びます。",
+        slashReading: {
+          en: "The procurement committee evaluated nine software vendors, / only two of which met / the strict ISO security standards.",
+          ja: "調達委員会は9社のソフトウェアベンダーを評価したが、/ そのうち2社だけが満たしていた / 厳格なISOセキュリティ基準を。"
+        },
+        optionAnalysis: [
+          "(A) them：接続詞 and がないため代名詞 them だけでは2つの文をつなげません。",
+          "(B) which：【正解】接続詞＋代名詞の働きをする関係代名詞（法人・企業は通常 which）。",
+          "(C) whom：先行詞が明確に「人」の場合に使います。",
+          "(D) what：先行詞を含むため、直前に先行詞がある場合は使えません。"
+        ],
+        miniQuiz: {
+          question: "Ms. Sato interviewed five finalists for the director role, all of _______ had over a decade of international management experience.",
+          translation: "佐藤さんはディレクター職の最終候補者5人を面接したが、その全員が10年以上の国際マネジメント経験を持っていた。",
+          options: ["they", "them", "whom", "which"],
+          optionTranslations: ["彼ら（主格代名詞・接続詞なしでは不可）", "彼ら（目的格代名詞・接続詞なしでは不可）", "その人たち（人を先行詞とする関係代名詞）", "それら（モノを先行詞とする関係代名詞）"],
+          answer: 2,
+          explanation: "正解は (C) whom です。先行詞が five finalists（人）であり、接続詞がないため all of whom が正解です。"
+        }
+      },
+      {
+        id: "q8",
+        category: "上級ビジネス語彙（動詞・効率化）",
+        question: "By consolidating three legacy billing systems into a single cloud platform, the firm aims to _______ its monthly invoicing workflow.",
+        options: ["streamline", "fluctuate", "hamper", "relinquish"],
+        answer: 0,
+        corePoint: "streamline は「（業務・工程・システム）を合理化する、効率化する」という他動詞で、workflow, operations, procedures 等と強く結びつきます。",
+        slashReading: {
+          en: "By consolidating three legacy billing systems into a single cloud platform, / the firm aims to streamline / its monthly invoicing workflow.",
+          ja: "3つの旧式請求システムを単一のクラウド基盤に統合することで、/ 同社は合理化を目指している / 月次の請求ワークフローを。"
+        },
+        optionAnalysis: [
+          "(A) streamline：【正解】合理化する、効率化する。",
+          "(B) fluctuate：変動する（自動詞のため目的語をとれません）。",
+          "(C) hamper：～を妨げる、阻害する（文脈と逆）。",
+          "(D) relinquish：（権利・地位など）を放棄する。"
+        ],
+        miniQuiz: {
+          question: "The new automated onboarding portal was designed to _______ administrative tasks for the human resources team.",
+          translation: "新しい自動オンボーディングポータルは、人事チームの管理業務を効率化するために設計された。",
+          options: ["deteriorate", "streamline", "vacate", "confiscate"],
+          optionTranslations: ["悪化する・低下する", "合理化する・効率化する", "立ち退く・空にする", "没収する"],
+          answer: 1,
+          explanation: "正解は (B) streamline です。「人事チームの管理業務を効率化するために設計された」という意味になります。"
+        }
+      },
+      {
+        id: "q9",
+        category: "上級ビジネス語彙（動詞・迅速化）",
+        question: "Clients who submit digital customs declarations in advance can significantly _______ the clearance of international freight.",
+        options: ["expedite", "prolong", "obstruct", "postpone"],
+        answer: 0,
+        corePoint: "expedite は「（手続き・処理・配送）を迅速化する、早める（＝speed up）」を意味する他動詞です。",
+        slashReading: {
+          en: "Clients who submit digital customs declarations in advance / can significantly expedite / the clearance of international freight.",
+          ja: "事前にデジタル通関申告書を提出する顧客は / 大幅に迅速化することができる / 国際貨物の通関手続きを。"
+        },
+        optionAnalysis: [
+          "(A) expedite：【正解】迅速化する、早める。",
+          "(B) prolong：～を長引かせる。",
+          "(C) obstruct：～を妨害する。",
+          "(D) postpone：～を延期する。"
+        ],
+        miniQuiz: {
+          question: "To _______ the reimbursement process, please attach itemized digital receipts directly to your expense claim.",
+          translation: "経費精算の手続きを迅速化するため、経費申請書に明細入りのデジタル領収書を直接添付してください。",
+          options: ["expedite", "impede", "suspend", "fluctuate"],
+          optionTranslations: ["迅速化する・早める", "妨げる・阻む", "一時停止する・保留する", "変動する"],
+          answer: 0,
+          explanation: "正解は (A) expedite です。expedite the process（手続きを迅速化する）はTOEIC超頻出フレーズです。"
+        }
+      },
+      {
+        id: "q10",
+        category: "上級ビジネス語彙（形容詞・厳格さ）",
+        question: "All medical device suppliers must comply with _______ quality assurance protocols before exporting products to the European Union.",
+        options: ["stringent", "lenient", "tentative", "complacent"],
+        answer: 0,
+        corePoint: "stringent は「（規則・基準・検査などが）非常に厳しい、厳格な（＝strict, rigorous）」を意味する形容詞です。",
+        slashReading: {
+          en: "All medical device suppliers must comply with / stringent quality assurance protocols / before exporting products to the European Union.",
+          ja: "すべての医療機器サプライヤーは遵守しなければならない / 厳格な品質保証手順を / 製品をEUへ輸出する前に。"
+        },
+        optionAnalysis: [
+          "(A) stringent：【正解】厳格な、厳しい。",
+          "(B) lenient：寛大な、甘い。",
+          "(C) tentative：暫定的な、仮の。",
+          "(D) complacent：自己満足した。"
+        ],
+        miniQuiz: {
+          question: "Under the revised aviation safety law, commercial carriers are subject to more _______ maintenance inspections.",
+          translation: "改正航空安全法に基づき、商業運航会社はより厳格な整備点検の対象となる。",
+          options: ["stringent", "negligent", "arbitrary", "obsolete"],
+          optionTranslations: ["厳格な・厳しい", "怠慢な・不注意な", "恣意的な・独断的な", "時代遅れの・廃れた"],
+          answer: 0,
+          explanation: "正解は (A) stringent です。「より厳格な整備点検（more stringent maintenance inspections）」という意味になります。"
+        }
+      },
+      {
+        id: "q11",
+        category: "上級ビジネス語彙（形容詞・前例のない）",
+        question: "Following the launch of its AI analytics suite, the software firm experienced _______ growth in enterprise subscriptions.",
+        options: ["unprecedented", "unanimous", "ambiguous", "redundant"],
+        answer: 0,
+        corePoint: "unprecedented は「前例のない、空前の」という意味の形容詞で、growth, demand, pace, scale 等とよく組み合わされます。",
+        slashReading: {
+          en: "Following the launch of its AI analytics suite, / the software firm experienced unprecedented growth / in enterprise subscriptions.",
+          ja: "AI分析スイートの発売に続いて、/ そのソフトウェア企業は前例のない成長を経験した / 法人向けサブスクリプションにおいて。"
+        },
+        optionAnalysis: [
+          "(A) unprecedented：【正解】前例のない、かつてない。",
+          "(B) unanimous：満場一致の。",
+          "(C) ambiguous：曖昧な。",
+          "(D) redundant：余分な、重複した。"
+        ],
+        miniQuiz: {
+          question: "Global demand for renewable energy storage has expanded at an _______ pace over the past two years.",
+          translation: "再生可能エネルギー貯蔵に対する世界的な需要は、過去2年間で前例のないペースで拡大している。",
+          options: ["unprecedented", "obsolete", "tentative", "lenient"],
+          optionTranslations: ["前例のない・空前の", "時代遅れの", "暫定的な・仮の", "寛大な・甘い"],
+          answer: 0,
+          explanation: "正解は (A) unprecedented です。at an unprecedented pace（前例のないペースで）は頻出の定型表現です。"
+        }
+      },
+      {
+        id: "q12",
+        category: "前置詞 vs 接続詞（譲歩）",
+        question: "_______ temporary shortages of semiconductor components, the automaker delivered all pre-ordered electric vehicles on schedule.",
+        options: ["Notwithstanding", "Even though", "Whereas", "Provided that"],
+        answer: 0,
+        corePoint: "空欄の後ろに名詞句（temporary shortages of...）のみが続き、SV がないため前置詞を選びます。Notwithstanding は「〜にもかかわらず（＝Despite）」を表すフォーマルな前置詞です。",
+        slashReading: {
+          en: "Notwithstanding temporary shortages of semiconductor components, / the automaker delivered / all pre-ordered electric vehicles on schedule.",
+          ja: "半導体部品の一時的な不足にもかかわらず、/ その自動車メーカーは納車した / 事前予約されたすべての電気自動車を予定通りに。"
+        },
+        optionAnalysis: [
+          "(A) Notwithstanding：【正解】前置詞（〜にもかかわらず）。後ろに名詞句をとります。",
+          "(B) Even though：接続詞のため後ろに SV が必要です。",
+          "(C) Whereas：接続詞（〜である一方で）。後ろに SV が必要です。",
+          "(D) Provided that：接続詞（もし〜ならば）。後ろに SV が必要です。"
+        ],
+        miniQuiz: {
+          question: "_______ unexpected currency fluctuations in Q3, the multinational retailer exceeded its annual operating profit forecast.",
+          translation: "第3四半期の予期せぬ為替変動にもかかわらず、その多国籍小売企業は年間の営業利益予想を上回った。",
+          options: ["Although", "Notwithstanding", "Unless", "Inasmuch as"],
+          optionTranslations: ["〜だけれども（接続詞・後ろにSVが必要）", "〜にもかかわらず（前置詞・後ろに名詞句）", "〜でない限り（接続詞）", "〜なので・〜である限り（接続詞）"],
+          answer: 1,
+          explanation: "正解は (B) Notwithstanding です。後ろが名詞句のみなので前置詞を選択します。"
+        }
+      },
+      {
+        id: "q13",
+        category: "時制（現在完了形・継続のトリガー）",
+        question: "Over the past five years, the company _______ its market share in Asia significantly.",
+        options: ["expands", "expanded", "has expanded", "will expand"],
+        answer: 2,
+        corePoint: "文頭の Over the past five years（過去5年間にわたって）が「過去から現在までの継続」を表すトリガーです。これを見たら現在完了形（has/have + p.p.）を選びます。",
+        slashReading: {
+          en: "Over the past five years, / the company has expanded / its market share in Asia significantly.",
+          ja: "過去5年間にわたって、/ その会社は拡大してきた / アジアにおける市場シェアを大幅に。"
+        },
+        optionAnalysis: [
+          "(A) expands：現在形は習慣や不変の真理を表し、Over the past five years の継続ニュアンスが出ません。",
+          "(B) expanded：過去形は過去の特定時点・完了した出来事に向き、現在までのつながりを表せません。",
+          "(C) has expanded：【正解】過去から現在に至る継続を表す現在完了形です。",
+          "(D) will expand：未来を表す表現であり、文頭の過去〜現在トリガーと合いません。"
+        ],
+        miniQuiz: {
+          question: "Over the past decade, digital payment adoption _______ steadily across small and medium-sized enterprises.",
+          translation: "過去10年間にわたり、デジタル決済の導入は中小企業全体で着実に拡大してきた。",
+          options: ["grows", "grew", "has grown", "will grow"],
+          optionTranslations: ["拡大する（現在形）", "拡大した（過去形）", "拡大してきた（現在完了形・継続）", "拡大するだろう（未来形）"],
+          answer: 2,
+          explanation: "正解は (C) has grown です。Over the past decade（過去10年間にわたって）という継続トリガーがあるため現在完了形を選びます。"
+        }
+      },
+      {
+        id: "q14",
+        category: "時制（未来完了形・期限までの完了）",
+        question: "By the end of this quarter, the construction team _______ the new headquarters.",
+        options: ["completes", "completed", "will have completed", "has completed"],
+        answer: 2,
+        corePoint: "By the end of this quarter（今四半期末までに）という「未来の特定の時点」がトリガーです。「その時点までに完了しているだろう」という意味になるため、未来完了形（will have + p.p.）を選びます。",
+        slashReading: {
+          en: "By the end of this quarter, / the construction team will have completed / the new headquarters.",
+          ja: "今四半期末までに、/ 建設チームは完了しているだろう / 新しい本社の建設を。"
+        },
+        optionAnalysis: [
+          "(A) completes：単純現在形では「今四半期末までに完了しているだろう」という完了の意味になりません。",
+          "(B) completed：過去形は過去の出来事を表すため、未来の期限 By the end of this quarter と矛盾します。",
+          "(C) will have completed：【正解】未来の特定時点（By〜）までに動作が完了することを示す未来完了形です。",
+          "(D) has completed：現在完了形は現在時点までの完了・結果を表すため、未来の期限には使いません。"
+        ],
+        miniQuiz: {
+          question: "By next Friday, the engineering team _______ all security patches on the production servers.",
+          translation: "来週金曜日までに、エンジニアリングチームは本番サーバーへのすべてのセキュリティパッチ適用を完了しているだろう。",
+          options: ["deploys", "deployed", "will have deployed", "has deployed"],
+          optionTranslations: ["展開・適用する（現在形）", "展開・適用した（過去形）", "展開・適用を完了しているだろう（未来完了形）", "展開・適用を完了している（現在完了形）"],
+          answer: 2,
+          explanation: "正解は (C) will have deployed です。By next Friday（来週金曜日までに）という未来時点までの完了を表すため未来完了形を選びます。"
+        }
+      },
+      {
+        id: "q15",
+        category: "時・条件の副詞節（未来でも現在形）",
+        question: "Please notify the HR department as soon as you _______ the signed contract.",
+        options: ["receive", "will receive", "received", "have been receiving"],
+        answer: 0,
+        corePoint: "as soon as（〜するとすぐに）は「時を表す副詞節」を作る接続詞です。契約書を受け取るのは未来のことですが、時・条件の副詞節の中では will を使わず現在形にするのが鉄則です。",
+        slashReading: {
+          en: "Please notify the HR department / as soon as you receive / the signed contract.",
+          ja: "人事部に通知してください / あなたが受け取るとすぐに / 署名済みの契約書を。"
+        },
+        optionAnalysis: [
+          "(A) receive：【正解】時を表す副詞節（as soon as 〜）の中では、未来の内容でも現在形を使います。",
+          "(B) will receive：時・条件の副詞節内で未来を表す will を使うのは誤りです。",
+          "(C) received：過去形では「受け取ったとすぐに」という過去の指示になってしまいます。",
+          "(D) have been receiving：この文脈では不自然で、時制ルールの観点からも不要です。"
+        ],
+        miniQuiz: {
+          question: "We will begin shipping the merchandise as soon as the client _______ the final payment.",
+          translation: "クライアントが最終支払いを完了するとすぐに、私たちは商品の発送を開始します。",
+          options: ["settles", "will settle", "settled", "is settling"],
+          optionTranslations: ["精算・支払いを完了する（現在形・時条件節）", "支払いを完了するだろう（未来形・時条件節では不可）", "支払いを完了した（過去形）", "支払いを完了しているところだ（現在進行形）"],
+          answer: 0,
+          explanation: "正解は (A) settles です。as soon as 節の中で未来の出来事を述べる際は現在形（the client settles）を用います。"
+        }
+      }
+    ];
+
+    const DECK_GEN_PROMPT = `TOEIC 900点突破レベルのPart 5（短文穴埋め問題）を5問作成し、以下のJSON配列形式のみを出力してください（余計な説明文は不要）。
+【条件】
+・ビジネス文脈で800〜950点レベルの文法（仮定法現在、倒置、分詞構文、関係代名詞等）や上級ビジネス語彙を含めること。
+・空欄は必ず _______ とすること。
+【JSONフォーマット】
+[
+  {
+    "id": "custom_1",
+    "category": "カテゴリ名",
+    "question": "空所 _______ を含む英文",
+    "options": ["選択肢A", "選択肢B", "選択肢C", "選択肢D"],
+    "answer": 0,
+    "corePoint": "文法・語彙の核心解説（日本語）",
+    "slashReading": { "en": "スラッシュ / 区切り / 英文", "ja": "対応する / 日本語訳" },
+    "optionAnalysis": ["(A) 解説", "(B) 解説", "(C) 解説", "(D) 解説"],
+    "miniQuiz": {
+      "question": "同ルールを試す類題の英文（空所は _______ ）",
+      "translation": "類題の自然な日本語訳",
+      "options": ["A", "B", "C", "D"],
+      "optionTranslations": ["選択肢Aの訳・解説", "選択肢Bの訳・解説", "選択肢Cの訳・解説", "選択肢Dの訳・解説"],
+      "answer": 1,
+      "explanation": "一言解説"
+    }
+  }
+]`;
+
+    // ==================== STORAGE KEYS ====================
+    const LS_API_KEY = 'toeic_p5_api_key';
+    const LS_THINKING_LEVEL = 'toeic_p5_thinking_level';
+    const LS_QUESTIONS = 'toeic_p5_byok_questions_v1';
+    const LS_PROGRESS = 'toeic_p5_byok_progress_v1'; // { answers: { [qId]: { selected, isCorrect, timeMs } }, totalAnswered, totalCorrect, totalTimeMs }
+    const LS_CHATS = 'toeic_p5_byok_chats_v1'; // { [qId]: [ { role: 'user'|'model', text: '...', usage?: {...} } ] }
+    const LS_USAGE = 'toeic_p5_byok_usage_v1'; // { inputTokens, outputTokens, thoughtsTokens, costUsd }
+
+    // gemini-4-hydrogen 有料枠単価 (USD / 100万トークン) & 参考為替レート
+    const PRICE_INPUT_PER_M = 1.50;
+    const PRICE_OUTPUT_PER_M = 7.50; // 思考トークンも出力単価として計算
+    const USD_TO_JPY = 158;
+
+    // ==================== APP STATE ====================
+    let apiKey = '';
+    let thinkingLevel = 'LOW';
+    let questions = [];
+    let progress = { answers: {}, totalAnswered: 0, totalCorrect: 0, totalTimeMs: 0 };
+    let chatHistories = {};
+    let usageStats = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, costUsd: 0 };
+
+    let filterMode = 'all'; // 'all' | 'unanswered' | 'mistakes'
+    let currentIndex = 0;
+    let isAnsweredCurrent = false;
+    let isMiniQuizAnswered = false;
+    let currentSelectedOption = null;
+    let questionStartTime = 0;
+    let timerInterval = null;
+    let isAiLoading = false;
+    let activeMobileTab = 'quiz'; // 'quiz' | 'ai'
+    let pendingSelectionQuote = '';
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      loadAllState();
+      document.getElementById('gen-prompt-box').value = DECK_GEN_PROMPT;
+      bindEvents();
+      setupSelectionAskButton();
+      updateApiUI();
+      updateUsageUI();
+      updateStatsAndFiltersUI();
+      renderCurrentQuestion();
+    }
+
+    function loadAllState() {
+      apiKey = localStorage.getItem(LS_API_KEY) || '';
+      const savedLevel = localStorage.getItem(LS_THINKING_LEVEL);
+      thinkingLevel = ['LOW', 'MEDIUM', 'HIGH'].includes(savedLevel) ? savedLevel : 'LOW';
+
+      try {
+        const qRaw = localStorage.getItem(LS_QUESTIONS);
+        if (qRaw) {
+          const parsed = JSON.parse(qRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questions = mergeDefaultQuestions(parsed);
+          } else {
+            questions = [...DEFAULT_QUESTIONS];
+          }
+        } else {
+          questions = [...DEFAULT_QUESTIONS];
+        }
+      } catch {
+        questions = [...DEFAULT_QUESTIONS];
+      }
+
+      try {
+        const pRaw = localStorage.getItem(LS_PROGRESS);
+        if (pRaw) progress = { ...progress, ...JSON.parse(pRaw) };
+        if (!progress.answers) progress.answers = {};
+      } catch {
+        progress = { answers: {}, totalAnswered: 0, totalCorrect: 0, totalTimeMs: 0 };
+      }
+
+      try {
+        const cRaw = localStorage.getItem(LS_CHATS);
+        chatHistories = cRaw ? JSON.parse(cRaw) : {};
+      } catch {
+        chatHistories = {};
+      }
+
+      try {
+        const uRaw = localStorage.getItem(LS_USAGE);
+        if (uRaw) usageStats = { ...usageStats, ...JSON.parse(uRaw) };
+      } catch {
+        usageStats = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, costUsd: 0 };
+      }
+    }
+
+    /**
+     * 保存済みデッキに初期問題の新規追加分や類題訳アップデートを自動マージする
+     */
+    function mergeDefaultQuestions(savedList) {
+      const defaultMap = new Map(DEFAULT_QUESTIONS.map(q => [q.id, q]));
+      let updated = false;
+
+      // 既存の初期問題（q1〜q12等）に類題の和訳・選択肢訳が欠けていれば補完
+      const merged = savedList.map(q => {
+        const def = defaultMap.get(q.id);
+        if (!def || !def.miniQuiz || !q.miniQuiz) return q;
+
+        const needsTranslation = !q.miniQuiz.translation && def.miniQuiz.translation;
+        const needsOptTrans = !Array.isArray(q.miniQuiz.optionTranslations) && Array.isArray(def.miniQuiz.optionTranslations);
+        if (needsTranslation || needsOptTrans) {
+          updated = true;
+          return {
+            ...q,
+            miniQuiz: {
+              ...q.miniQuiz,
+              translation: q.miniQuiz.translation || def.miniQuiz.translation,
+              optionTranslations: q.miniQuiz.optionTranslations || def.miniQuiz.optionTranslations
+            }
+          };
+        }
+        return q;
+      });
+
+      // 新規追加された初期問題（q13〜q15等）が未登録なら末尾に追加
+      const existingIds = new Set(merged.map(q => q.id));
+      DEFAULT_QUESTIONS.forEach(defQ => {
+        if (!existingIds.has(defQ.id)) {
+          merged.push(defQ);
+          updated = true;
+        }
+      });
+
+      if (updated) {
+        try { localStorage.setItem(LS_QUESTIONS, JSON.stringify(merged)); } catch (e) { console.error(e); }
+      }
+      return merged;
+    }
+
+    function saveQuestions() {
+      try { localStorage.setItem(LS_QUESTIONS, JSON.stringify(questions)); } catch (e) { console.error(e); }
+    }
+    function saveProgress() {
+      try { localStorage.setItem(LS_PROGRESS, JSON.stringify(progress)); } catch (e) { console.error(e); }
+    }
+    function saveChats() {
+      try { localStorage.setItem(LS_CHATS, JSON.stringify(chatHistories)); } catch (e) { console.error(e); }
+    }
+    function saveUsage() {
+      try { localStorage.setItem(LS_USAGE, JSON.stringify(usageStats)); } catch (e) { console.error(e); }
+    }
+
+    function calculateUsageCostUsd(inputTokens, outputTokens, thoughtsTokens) {
+      const inputCost = (inputTokens / 1_000_000) * PRICE_INPUT_PER_M;
+      const outputCost = ((outputTokens + thoughtsTokens) / 1_000_000) * PRICE_OUTPUT_PER_M;
+      return inputCost + outputCost;
+    }
+
+    function updateUsageUI() {
+      const totalTokens = (usageStats.inputTokens || 0) + (usageStats.outputTokens || 0) + (usageStats.thoughtsTokens || 0);
+      const jpy = (usageStats.costUsd || 0) * USD_TO_JPY;
+      const costEl = document.getElementById('usage-total-cost');
+      const tokEl = document.getElementById('usage-total-tokens');
+      if (costEl) costEl.textContent = `¥${jpy.toFixed(2)}`;
+      if (tokEl) tokEl.textContent = `(${totalTokens.toLocaleString()} tok / $${(usageStats.costUsd || 0).toFixed(4)})`;
+    }
+
+    // ==================== FILTER & QUESTION LOGIC ====================
+    function getFilteredQuestions() {
+      if (filterMode === 'unanswered') {
+        return questions.filter(q => !progress.answers[q.id]);
+      }
+      if (filterMode === 'mistakes') {
+        return questions.filter(q => progress.answers[q.id] && !progress.answers[q.id].isCorrect);
+      }
+      return questions;
+    }
+
+    function getCurrentQuestion() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return null;
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+      return list[currentIndex];
+    }
+
+    function updateApiUI() {
+      const dot = document.getElementById('api-unset-dot');
+      if (!apiKey) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+      document.getElementById('ai-thinking-badge').textContent = thinkingLevel;
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        const lv = btn.dataset.level;
+        if (lv === thinkingLevel) {
+          btn.className = 'level-btn py-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'level-btn py-2 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    function updateStatsAndFiltersUI() {
+      const allCount = questions.length;
+      const unansweredCount = questions.filter(q => !progress.answers[q.id]).length;
+      const mistakesCount = questions.filter(q => progress.answers[q.id] && !progress.answers[q.id].isCorrect).length;
+
+      document.getElementById('count-all').textContent = allCount;
+      document.getElementById('count-unanswered').textContent = unansweredCount;
+      document.getElementById('count-mistakes').textContent = mistakesCount;
+
+      if (progress.totalAnswered > 0) {
+        const acc = Math.round((progress.totalCorrect / progress.totalAnswered) * 100);
+        const avg = (progress.totalTimeMs / progress.totalAnswered / 1000).toFixed(1);
+        document.getElementById('stat-accuracy').textContent = `${acc}%`;
+        document.getElementById('stat-avg-time').textContent = `${avg}s`;
+      } else {
+        document.getElementById('stat-accuracy').textContent = '--%';
+        document.getElementById('stat-avg-time').textContent = '--s';
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const mode = btn.dataset.filter;
+        if (mode === filterMode) {
+          btn.className = mode === 'mistakes'
+            ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white transition'
+            : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    // ==================== TIMER ====================
+    function startTimer() {
+      stopTimer();
+      questionStartTime = performance.now();
+      const disp = document.getElementById('timer-display');
+      const badge = document.getElementById('timer-badge');
+      disp.textContent = '0.0s';
+      badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-xs font-semibold transition-colors';
+
+      timerInterval = setInterval(() => {
+        const sec = (performance.now() - questionStartTime) / 1000;
+        disp.textContent = `${sec.toFixed(1)}s`;
+        if (sec > 30) {
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono text-xs font-semibold transition-colors';
+        } else if (sec > 20) {
+          badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-mono text-xs font-semibold transition-colors';
+        }
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // ==================== RENDER QUESTION & AUTO-SWITCH CHAT ====================
+    function renderCurrentQuestion() {
+      clearQuotedSelection();
+      const list = getFilteredQuestions();
+      const quizCont = document.getElementById('quiz-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        stopTimer();
+        quizCont.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        document.getElementById('question-counter').textContent = 'Q 0 / 0';
+        renderChatForQuestion(null);
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      quizCont.classList.remove('hidden');
+
+      const q = getCurrentQuestion();
+      const globalIdx = questions.findIndex(item => item.id === q.id) + 1;
+
+      isAnsweredCurrent = false;
+      isMiniQuizAnswered = false;
+      currentSelectedOption = null;
+
+      document.getElementById('question-counter').textContent = `Q ${currentIndex + 1} / ${list.length}`;
+      document.getElementById('question-id-badge').textContent = `Q${globalIdx}`;
+      document.getElementById('question-category').textContent = q.category || 'Part 5';
+      document.getElementById('question-sentence').textContent = q.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn group flex items-center gap-3 w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/40 transition-all focus:outline-none';
+        btn.innerHTML = `
+          <span class="opt-letter w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">${letters[idx]}</span>
+          <span class="font-medium text-slate-800 text-sm sm:text-base">${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('explanation-panel').classList.add('hidden');
+      startTimer();
+
+      renderChatForQuestion(q, globalIdx);
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (isAnsweredCurrent) return;
+      isAnsweredCurrent = true;
+      currentSelectedOption = selectedIdx;
+      stopTimer();
+
+      const elapsedMs = performance.now() - questionStartTime;
+      const elapsedSec = (elapsedMs / 1000).toFixed(1);
+      const q = getCurrentQuestion();
+      if (!q) return;
+
+      const isCorrect = selectedIdx === q.answer;
+      progress.answers[q.id] = { selected: selectedIdx, isCorrect, timeMs: elapsedMs };
+      progress.totalAnswered += 1;
+      progress.totalTimeMs += elapsedMs;
+      if (isCorrect) progress.totalCorrect += 1;
+      saveProgress();
+      updateStatsAndFiltersUI();
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const filled = q.question.replace(
+        /_______+|-------+/,
+        `<span class="inline-block px-2 py-0.5 mx-0.5 rounded bg-emerald-100 text-emerald-900 font-bold border-b-2 border-emerald-500">${escapeHtml(q.options[q.answer])}</span>`
+      );
+      document.getElementById('question-sentence').innerHTML = filled;
+
+      const buttons = document.querySelectorAll('#options-grid .option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-500', 'hover:bg-indigo-50/40');
+        const letter = btn.querySelector('.opt-letter');
+        if (idx === q.answer) {
+          btn.className = 'option-btn flex items-center gap-3 w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 transition-all';
+          letter.className = 'opt-letter w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'option-btn flex items-center gap-3 w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50/70 transition-all';
+          letter.className = 'opt-letter w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+        } else {
+          btn.className = 'option-btn flex items-center gap-3 w-full text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 opacity-60 transition-all';
+        }
+      });
+
+      const banner = document.getElementById('result-banner');
+      const icon = document.getElementById('result-icon');
+      const title = document.getElementById('result-title');
+      if (isCorrect) {
+        banner.className = 'px-5 py-3 border-b border-emerald-200 bg-emerald-50 flex flex-wrap items-center justify-between gap-2';
+        icon.className = 'w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-xs';
+        icon.textContent = '✓';
+        title.className = 'font-bold text-sm sm:text-base text-emerald-900';
+        title.textContent = `正解！ (${letters[q.answer]}) ${q.options[q.answer]}`;
+      } else {
+        banner.className = 'px-5 py-3 border-b border-rose-200 bg-rose-50 flex flex-wrap items-center justify-between gap-2';
+        icon.className = 'w-6 h-6 rounded-full bg-rose-600 flex items-center justify-center text-white font-bold text-xs';
+        icon.textContent = '✕';
+        title.className = 'font-bold text-sm sm:text-base text-rose-900';
+        title.textContent = `不正解 — 正解は (${letters[q.answer]}) ${q.options[q.answer]}`;
+      }
+
+      const timeNote = document.getElementById('result-time-note');
+      timeNote.className = elapsedSec <= 20 ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-amber-700';
+      timeNote.textContent = `解答時間: ${elapsedSec}秒 ${elapsedSec <= 20 ? '(20秒以内クリア)' : '(目標20秒オーバー)'}`;
+
+      document.getElementById('exp-core').textContent = q.corePoint;
+      document.getElementById('exp-slash-en').textContent = q.slashReading?.en || q.question;
+      document.getElementById('exp-slash-ja').textContent = q.slashReading?.ja || '';
+
+      const optList = document.getElementById('exp-options');
+      optList.innerHTML = '';
+      (q.optionAnalysis || []).forEach((desc, idx) => {
+        const li = document.createElement('li');
+        li.className = idx === q.answer
+          ? 'p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 font-medium'
+          : 'p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-700';
+        li.textContent = desc;
+        optList.appendChild(li);
+      });
+
+      renderMiniQuiz(q.miniQuiz);
+      updateSpoilerBadge();
+
+      document.getElementById('explanation-panel').classList.remove('hidden');
+    }
+
+    function renderMiniQuiz(mq) {
+      const card = document.getElementById('miniquiz-card');
+      const fb = document.getElementById('miniquiz-feedback');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+
+      if (!mq) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('miniquiz-sentence').textContent = mq.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const cont = document.getElementById('miniquiz-options');
+      cont.innerHTML = '';
+      mq.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mq-btn flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm transition';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-md bg-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span><span>${escapeHtml(opt)}</span>`;
+        btn.addEventListener('click', () => handleMiniQuizAnswer(idx, mq));
+        cont.appendChild(btn);
+      });
+    }
+
+    function buildCompletedMiniQuizEnglish(mq) {
+      const ansOpt = mq.options?.[mq.answer] ?? '';
+      return (mq.question || '').replace(/_______+|-------+/, ansOpt);
+    }
+
+    function handleMiniQuizAnswer(selectedIdx, mq) {
+      if (isMiniQuizAnswered) return;
+      isMiniQuizAnswered = true;
+      const isCorrect = selectedIdx === mq.answer;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.querySelectorAll('#miniquiz-options .mq-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-slate-700');
+        if (idx === mq.answer) {
+          btn.className = 'mq-btn flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl bg-emerald-600/30 border-2 border-emerald-400 text-white text-xs sm:text-sm font-semibold';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'mq-btn flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl bg-rose-600/30 border-2 border-rose-400 text-rose-200 text-xs sm:text-sm';
+        } else {
+          btn.className = 'mq-btn flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl bg-slate-800/40 border border-slate-700 text-slate-400 text-xs sm:text-sm opacity-60';
+        }
+      });
+
+      const completedEn = buildCompletedMiniQuizEnglish(mq);
+      const jaTranslation = mq.translation || '（日本語訳は解説をご確認ください）';
+      const optTransHtml = (mq.options || []).map((opt, idx) => {
+        const transText = mq.optionTranslations?.[idx] || '';
+        const isAns = idx === mq.answer;
+        return `<li class="${isAns ? 'text-emerald-300 font-semibold' : 'text-slate-300'}">(${letters[idx]}) ${escapeHtml(opt)}${transText ? ` — ${escapeHtml(transText)}` : ''}</li>`;
+      }).join('');
+
+      const fb = document.getElementById('miniquiz-feedback');
+      fb.innerHTML = `
+        <div>
+          <span class="font-bold ${isCorrect ? 'text-emerald-300' : 'text-amber-300'}">${isCorrect ? '🎯 類題クリア！ ' : '💡 確認： '}</span>
+          <span>${escapeHtml(mq.explanation)}</span>
+        </div>
+        <div class="pt-2 border-t border-slate-700/80 space-y-1">
+          <div class="text-[11px] font-bold text-indigo-300">類題の英文・和訳</div>
+          <p class="text-xs text-slate-100 font-medium">${escapeHtml(completedEn)}</p>
+          <p class="text-xs text-slate-300">${escapeHtml(jaTranslation)}</p>
+        </div>
+        <div class="pt-2 border-t border-slate-700/80 space-y-1">
+          <div class="text-[11px] font-bold text-indigo-300">選択肢の意味・訳</div>
+          <ul class="text-xs space-y-0.5 pl-1">${optTransHtml}</ul>
+        </div>
+      `;
+      fb.classList.remove('hidden');
+    }
+
+    // ==================== AI SIDEBAR & PER-QUESTION CHAT ====================
+    function updateSpoilerBadge() {
+      const badge = document.getElementById('ai-spoiler-badge');
+      if (isAnsweredCurrent) {
+        badge.textContent = '解説モード';
+        badge.className = 'px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-semibold text-[10px]';
+      } else {
+        badge.textContent = 'ネタバレ防止中';
+        badge.className = 'px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]';
+      }
+    }
+
+    function renderChatForQuestion(q, globalIdx) {
+      const titleEl = document.getElementById('ai-sidebar-title');
+      const msgBox = document.getElementById('chat-messages');
+      const mobileBadge = document.getElementById('mobile-ai-badge');
+
+      if (!q) {
+        titleEl.textContent = 'AIチューター';
+        msgBox.innerHTML = '<p class="text-xs text-slate-400 text-center mt-8">問題を選択するとここで質問できます。</p>';
+        mobileBadge.classList.add('hidden');
+        return;
+      }
+
+      titleEl.textContent = `Q${globalIdx} のAIチューター`;
+      updateSpoilerBadge();
+
+      const history = chatHistories[q.id] || [];
+      if (history.length > 0) {
+        mobileBadge.textContent = history.length;
+        mobileBadge.classList.remove('hidden');
+      } else {
+        mobileBadge.classList.add('hidden');
+      }
+
+      msgBox.innerHTML = '';
+      if (history.length === 0) {
+        msgBox.innerHTML = `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed shadow-2xs">
+            <p class="font-bold text-slate-800 mb-1">Q${globalIdx} 専用の質問スレッド</p>
+            <p>この問題文・選択肢・解説を把握済みです。画面内のテキストを選択して「AIに聞く」を押すか、下のチップから質問してください。</p>
+            <p class="text-[11px] text-amber-700 mt-2">※解答前に質問した場合は、ネタバレ防止のためヒントのみお答えします。</p>
+          </div>
+        `;
+        return;
+      }
+
+      history.forEach(msg => {
+        appendMessageBubble(msg.role, msg.text, msg.usage || null);
+      });
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function appendMessageBubble(role, text, usage = null) {
+      const msgBox = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      if (role === 'user') {
+        bubble.className = 'max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 text-white px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs whitespace-pre-wrap';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs ai-md';
+        let contentHtml = formatSimpleMarkdown(text);
+        if (usage && typeof usage.costUsd === 'number') {
+          const jpy = usage.costUsd * USD_TO_JPY;
+          const thoughtsPart = usage.thoughtsTokens > 0 ? ` (思考 ${usage.thoughtsTokens.toLocaleString()})` : '';
+          contentHtml += `
+            <div class="mt-2.5 pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-400">
+              <span>入力 ${usage.inputTokens.toLocaleString()} / 出力 ${usage.outputTokens.toLocaleString()}${thoughtsPart} tok</span>
+              <span class="font-semibold text-slate-500">約 ¥${jpy.toFixed(2)} ($${usage.costUsd.toFixed(4)})</span>
+            </div>
+          `;
+        }
+        contentHtml += `
+          <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-end">
+            <button type="button" class="copy-ai-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition" title="この回答をコピー">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span>コピー</span>
+            </button>
+          </div>
+        `;
+        bubble.innerHTML = contentHtml;
+
+        const copyBtn = bubble.querySelector('.copy-ai-btn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyTextToClipboard(text, 'AIの回答をコピーしました');
+          });
+        }
+      }
+
+      wrapper.appendChild(bubble);
+      msgBox.appendChild(wrapper);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function copyTextToClipboard(text, toastMessage = 'コピーしました') {
+      const fallbackCopy = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(toastMessage);
+        } catch (err) {
+          showToast('コピーに失敗しました');
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(toastMessage))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function setQuotedSelection(text) {
+      const cleaned = (text || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return;
+      pendingSelectionQuote = cleaned.slice(0, 600);
+      const bar = document.getElementById('quoted-selection-bar');
+      const preview = document.getElementById('quoted-selection-text');
+      if (bar && preview) {
+        preview.textContent = pendingSelectionQuote;
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function clearQuotedSelection() {
+      pendingSelectionQuote = '';
+      const bar = document.getElementById('quoted-selection-bar');
+      const preview = document.getElementById('quoted-selection-text');
+      if (bar) bar.classList.add('hidden');
+      if (preview) preview.textContent = '';
+    }
+
+    function setupSelectionAskButton() {
+      const askBtn = document.getElementById('btn-ask-selection');
+      const quizPane = document.getElementById('pane-quiz');
+      if (!askBtn || !quizPane) return;
+
+      const hideAskBtn = () => {
+        askBtn.classList.add('hidden');
+        askBtn.classList.remove('flex');
+      };
+
+      const updateAskBtnPosition = () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+          hideAskBtn();
+          return;
+        }
+        const selectedText = sel.toString().trim();
+        if (!selectedText) {
+          hideAskBtn();
+          return;
+        }
+
+        const anchorNode = sel.anchorNode;
+        const focusNode = sel.focusNode;
+        const insideQuiz =
+          (anchorNode && quizPane.contains(anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement)) ||
+          (focusNode && quizPane.contains(focusNode.nodeType === 1 ? focusNode : focusNode.parentElement));
+
+        if (!insideQuiz) {
+          hideAskBtn();
+          return;
+        }
+
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) {
+          hideAskBtn();
+          return;
+        }
+
+        const btnWidth = 104;
+        const btnHeight = 32;
+        const left = Math.min(
+          Math.max(8, rect.left + rect.width / 2 - btnWidth / 2),
+          window.innerWidth - btnWidth - 8
+        );
+        const top = rect.top > btnHeight + 12
+          ? rect.top - btnHeight - 8
+          : Math.min(rect.bottom + 8, window.innerHeight - btnHeight - 8);
+
+        askBtn.style.left = `${left}px`;
+        askBtn.style.top = `${top}px`;
+        askBtn.dataset.selectedText = selectedText;
+        askBtn.classList.remove('hidden');
+        askBtn.classList.add('flex');
+      };
+
+      document.addEventListener('mouseup', () => setTimeout(updateAskBtnPosition, 10));
+      document.addEventListener('touchend', () => setTimeout(updateAskBtnPosition, 50));
+      document.addEventListener('selectionchange', () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+          hideAskBtn();
+        }
+      });
+      quizPane.addEventListener('scroll', hideAskBtn, { passive: true });
+      window.addEventListener('resize', hideAskBtn);
+
+      // ボタン押下直前にテキスト選択が解除されてボタンが消えるのを防止
+      askBtn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
+
+      askBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const textToQuote = askBtn.dataset.selectedText || (window.getSelection()?.toString() || '');
+        if (!textToQuote.trim()) return;
+
+        setQuotedSelection(textToQuote);
+        hideAskBtn();
+        if (window.getSelection) {
+          window.getSelection().removeAllRanges();
+        }
+
+        if (window.innerWidth < 1024) {
+          switchMobileTab('ai');
+        }
+
+        const inputEl = document.getElementById('chat-input');
+        if (inputEl) {
+          if (!inputEl.value.trim()) {
+            inputEl.value = 'この引用部分について詳しく教えてください。';
+          }
+          inputEl.focus();
+        }
+      });
+    }
+
+    function buildSystemPrompt(q) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsText = q.options.map((o, i) => `(${letters[i]}) ${o}`).join(' / ');
+      const spoilerRule = isAnsweredCurrent
+        ? `ユーザーはこの問題に解答済みです（選択: ${currentSelectedOption !== null ? letters[currentSelectedOption] : '不明'}）。正解（${letters[q.answer]}）と解説を踏まえて詳しく回答してください。`
+        : `【重要：ネタバレ防止ガード】ユーザーはまだこの問題に解答していません。正解の選択肢（${letters[q.answer]}）や答えを直接教えることは絶対に避け、考えるためのヒント・着眼点・文法/語彙の視座のみを提示してください。`;
+
+      return [
+        `あなたはTOEIC 900点突破を目指す学習者をサポートする専属AIチューターです。簡潔かつ的確で、実践的な英語解説を行ってください。`,
+        spoilerRule,
+        `【対象問題】`,
+        `・カテゴリ: ${q.category || 'TOEIC Part 5'}`,
+        `・問題文: ${q.question}`,
+        `・選択肢: ${optionsText}`,
+        `・正解: (${letters[q.answer]}) ${q.options[q.answer]}`,
+        `・核心解説: ${q.corePoint}`,
+        `・スラッシュリーディング: ${q.slashReading?.en || ''} / ${q.slashReading?.ja || ''}`
+      ].join('\n');
+    }
+
+    function createStatusBubble(initialText) {
+      const msgBox = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-start';
+      const bubble = document.createElement('div');
+      bubble.className = 'rounded-2xl rounded-bl-sm bg-white border border-slate-200 px-4 py-3 text-xs text-slate-600 flex items-center gap-2 shadow-2xs';
+      bubble.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-bounce"></span>
+        <span class="status-text">${escapeHtml(initialText)}</span>
+      `;
+      wrapper.appendChild(bubble);
+      msgBox.appendChild(wrapper);
+      msgBox.scrollTop = msgBox.scrollHeight;
+      return {
+        update(newText) {
+          const span = bubble.querySelector('.status-text');
+          if (span) span.textContent = newText;
+          msgBox.scrollTop = msgBox.scrollHeight;
+        },
+        remove() {
+          wrapper.remove();
+        }
+      };
+    }
+
+    function classifyApiError(err, statusCode = null) {
+      const rawMessage = err?.message || String(err || '不明なエラー');
+      const isNetwork = err instanceof TypeError || /fetch|network|failed to fetch|load failed/i.test(rawMessage);
+
+      if (statusCode === 503 || /503|unavailable|overloaded|high demand/i.test(rawMessage)) {
+        return {
+          code: 503,
+          retryable: true,
+          summaryJa: '現在サーバーが大変混雑しています（503: 一時利用不可）。少し時間を置いて再試行してください。',
+          rawMessage
+        };
+      }
+      if (statusCode === 429 || /429|resource_exhausted|quota|rate limit|too many requests/i.test(rawMessage)) {
+        return {
+          code: 429,
+          retryable: false,
+          summaryJa: 'APIの利用制限（レート制限またはクォータ上限）に達しました（429: リクエスト過多）。しばらく待つか利用枠を確認してください。',
+          rawMessage
+        };
+      }
+      if (statusCode === 400 || /400|invalid_argument|bad request/i.test(rawMessage)) {
+        return {
+          code: 400,
+          retryable: false,
+          summaryJa: 'リクエスト内容に不備があります（400: 不正なリクエスト）。思考レベルや入力内容を確認してください。',
+          rawMessage
+        };
+      }
+      if (statusCode === 401 || statusCode === 403 || /401|403|api_key_invalid|permission_denied|unauthenticated/i.test(rawMessage)) {
+        return {
+          code: statusCode || 403,
+          retryable: false,
+          summaryJa: 'APIキーの認証に失敗しました（401/403: 認証・権限エラー）。「API設定」から正しいGemini APIキーが入力されているか確認してください。',
+          rawMessage
+        };
+      }
+      if (statusCode === 404 || /404|not_found/i.test(rawMessage)) {
+        return {
+          code: 404,
+          retryable: false,
+          summaryJa: '指定されたモデルまたはエンドポイントが見つかりません（404: 未検出）。',
+          rawMessage
+        };
+      }
+      if (isNetwork) {
+        return {
+          code: 'NETWORK',
+          retryable: true,
+          summaryJa: 'ネットワーク接続に失敗しました。インターネット接続や広告ブロッカー・拡張機能の設定を確認してください。',
+          rawMessage
+        };
+      }
+      return {
+        code: statusCode || 'ERROR',
+        retryable: false,
+        summaryJa: `API通信中にエラーが発生しました${statusCode ? `（${statusCode}）` : ''}。`,
+        rawMessage
+      };
+    }
+
+    function appendErrorBubble(errInfo, onRetryCallback = null) {
+      const msgBox = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-start';
+
+      const codeBadge = errInfo.code ? `コード ${escapeHtml(String(errInfo.code))}` : 'エラー';
+      const retryBtnHtml = typeof onRetryCallback === 'function'
+        ? `<button type="button" class="retry-send-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition shadow-2xs">再送信</button>`
+        : '';
+
+      wrapper.innerHTML = `
+        <div class="max-w-[92%] rounded-2xl rounded-bl-sm bg-rose-50 border border-rose-200 text-rose-950 px-3.5 py-3 text-xs leading-relaxed shadow-2xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold text-[10px]">${codeBadge}</span>
+            ${retryBtnHtml}
+          </div>
+          <p class="font-medium text-rose-900">${escapeHtml(errInfo.summaryJa)}</p>
+          <details class="text-[11px] text-rose-800/80">
+            <summary class="cursor-pointer select-none hover:underline">技術的な詳細を表示</summary>
+            <pre class="mt-1 p-2 rounded-lg bg-rose-100/80 text-rose-900 whitespace-pre-wrap break-all font-mono text-[10px]">${escapeHtml(errInfo.rawMessage)}</pre>
+          </details>
+        </div>
+      `;
+
+      const retryBtn = wrapper.querySelector('.retry-send-btn');
+      if (retryBtn && typeof onRetryCallback === 'function') {
+        retryBtn.addEventListener('click', () => {
+          wrapper.remove();
+          onRetryCallback();
+        });
+      }
+
+      msgBox.appendChild(wrapper);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function requestGeminiWithRetry(q, contentsPayload, statusBubble) {
+      const max503Retries = 3;
+      const baseDelayMs = 2000;
+      let attempt503 = 0;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const requestBody = JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: buildSystemPrompt(q) }]
+        },
+        contents: contentsPayload,
+        generationConfig: {
+          thinkingConfig: {
+            thinkingLevel: thinkingLevel
+          }
+        }
+      });
+
+      while (true) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: requestBody
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const apiMsg = data?.error?.message || `HTTP ${res.status}`;
+            const errInfo = classifyApiError(new Error(apiMsg), res.status);
+
+            if (errInfo.code === 503 && attempt503 < max503Retries) {
+              attempt503 += 1;
+              const waitMs = baseDelayMs * Math.pow(2, attempt503 - 1);
+              const waitSec = Math.round(waitMs / 1000);
+              statusBubble.update(`サーバーが混雑しています。自動リトライ中... (${attempt503}/${max503Retries}回目・${waitSec}秒待機)`);
+              await sleep(waitMs);
+              statusBubble.update(`再試行中... (${attempt503}/${max503Retries}回目)`);
+              continue;
+            }
+            throw errInfo;
+          }
+
+          const replyText = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || '')
+            .join('')
+            .trim();
+
+          if (!replyText) {
+            throw classifyApiError(new Error('空のレスポンスが返されました'), res.status);
+          }
+
+          const um = data?.usageMetadata || {};
+          const inputTokens = Number(um.promptTokenCount || 0);
+          const outputTokens = Number(um.candidatesTokenCount || 0);
+          const thoughtsTokens = Number(um.thoughtsTokenCount || 0);
+          const costUsd = calculateUsageCostUsd(inputTokens, outputTokens, thoughtsTokens);
+
+          return {
+            text: replyText,
+            usage: {
+              inputTokens,
+              outputTokens,
+              thoughtsTokens,
+              costUsd
+            }
+          };
+        } catch (err) {
+          const errInfo = (err && typeof err === 'object' && 'summaryJa' in err)
+            ? err
+            : classifyApiError(err, null);
+
+          if (errInfo.code === 503 && attempt503 < max503Retries) {
+            attempt503 += 1;
+            const waitMs = baseDelayMs * Math.pow(2, attempt503 - 1);
+            const waitSec = Math.round(waitMs / 1000);
+            statusBubble.update(`サーバーが混雑しています。自動リトライ中... (${attempt503}/${max503Retries}回目・${waitSec}秒待機)`);
+            await sleep(waitMs);
+            statusBubble.update(`再試行中... (${attempt503}/${max503Retries}回目)`);
+            continue;
+          }
+          throw errInfo;
+        }
+      }
+    }
+
+    async function sendChatMessage(userText, options = {}) {
+      const { existingUserMessage = false, quoteText = '' } = options;
+      const trimmed = (userText || '').trim();
+      if (!trimmed || isAiLoading) return;
+
+      if (!apiKey) {
+        showToast('先に「API設定」からGemini APIキーを入力してください');
+        openApiModal();
+        return;
+      }
+
+      const q = getCurrentQuestion();
+      if (!q) return;
+
+      const effectiveQuote = (quoteText || pendingSelectionQuote || '').trim();
+      const displayPrompt = effectiveQuote
+        ? `【引用】\n> ${effectiveQuote}\n\n${trimmed}`
+        : trimmed;
+
+      if (!chatHistories[q.id]) chatHistories[q.id] = [];
+
+      if (!existingUserMessage) {
+        chatHistories[q.id].push({ role: 'user', text: displayPrompt });
+        saveChats();
+        appendMessageBubble('user', displayPrompt);
+        if (effectiveQuote) {
+          clearQuotedSelection();
+        }
+      }
+
+      const contentsPayload = chatHistories[q.id].map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      isAiLoading = true;
+      const sendBtn = document.getElementById('btn-send-chat');
+      sendBtn.disabled = true;
+
+      const statusBubble = createStatusBubble(`考え中 (${thinkingLevel})...`);
+
+      const retryAction = () => {
+        sendChatMessage(displayPrompt, { existingUserMessage: true });
+      };
+
+      try {
+        const result = await requestGeminiWithRetry(q, contentsPayload, statusBubble);
+        statusBubble.remove();
+
+        usageStats.inputTokens = (usageStats.inputTokens || 0) + result.usage.inputTokens;
+        usageStats.outputTokens = (usageStats.outputTokens || 0) + result.usage.outputTokens;
+        usageStats.thoughtsTokens = (usageStats.thoughtsTokens || 0) + result.usage.thoughtsTokens;
+        usageStats.costUsd = (usageStats.costUsd || 0) + result.usage.costUsd;
+        saveUsage();
+        updateUsageUI();
+
+        chatHistories[q.id].push({ role: 'model', text: result.text, usage: result.usage });
+        saveChats();
+        appendMessageBubble('model', result.text, result.usage);
+
+        const mobileBadge = document.getElementById('mobile-ai-badge');
+        mobileBadge.textContent = chatHistories[q.id].length;
+        mobileBadge.classList.remove('hidden');
+      } catch (errInfo) {
+        statusBubble.remove();
+        appendErrorBubble(errInfo, retryAction);
+      } finally {
+        isAiLoading = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    // ==================== MARKDOWN RENDERER ====================
+    function formatSimpleMarkdown(raw) {
+      if (!raw) return '';
+      let text = String(raw).replace(/\r\n/g, '\n');
+
+      const codeBlocks = [];
+      text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code class="language-${escapeHtml(lang)}">${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const inlineCodes = [];
+      text = text.replace(/`([^`\n]+)`/g, (_, code) => {
+        const idx = inlineCodes.length;
+        inlineCodes.push(`<code>${escapeHtml(code)}</code>`);
+        return `@@INLINECODE_${idx}@@`;
+      });
+
+      text = escapeHtml(text);
+
+      text = text.replace(
+        /(^|\n)(\|.+\|\n\|[\s:-]+\|\n(?:\|.*\|(?:\n|$))*)/g,
+        (_, prefix, tableBlock) => {
+          const rows = tableBlock.trim().split('\n').filter(Boolean);
+          if (rows.length < 2) return prefix + tableBlock;
+          const parseRow = (line) => line.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          const headers = parseRow(rows[0]);
+          const bodyRows = rows.slice(2).map(parseRow);
+          const thead = `<thead><tr>${headers.map(h => `<th>${applyInlineMarkdown(h)}</th>`).join('')}</tr></thead>`;
+          const tbody = `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${applyInlineMarkdown(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+          return `${prefix}<table>${thead}${tbody}</table>`;
+        }
+      );
+
+      text = text.replace(/^(#{1,4})\s+(.+)$/gm, (_, hashes, title) => {
+        const level = hashes.length;
+        return `<h${level}>${applyInlineMarkdown(title.trim())}</h${level}>`;
+      });
+
+      text = text.replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm, '<hr />');
+
+      text = text.replace(/^(?:&gt;\s?.+(?:\n|$))+ /gm, (block) => {
+        const inner = block
+          .trim()
+          .split('\n')
+          .map(line => applyInlineMarkdown(line.replace(/^&gt;\s?/, '')))
+          .join('<br />');
+        return `<blockquote>${inner}</blockquote>`;
+      });
+
+      text = text.replace(/(?:^(?:[-*•]\s+.+)(?:\n|$))+/gm, (block) => {
+        const items = block.trim().split('\n').map(line =>
+          `<li>${applyInlineMarkdown(line.replace(/^[-*•]\s+/, ''))}</li>`
+        ).join('');
+        return `<ul>${items}</ul>`;
+      });
+
+      text = text.replace(/(?:^(?:\d+\.\s+.+)(?:\n|$))+/gm, (block) => {
+        const items = block.trim().split('\n').map(line =>
+          `<li>${applyInlineMarkdown(line.replace(/^\d+\.\s+/, ''))}</li>`
+        ).join('');
+        return `<ol>${items}</ol>`;
+      });
+
+      const blocks = text.split(/\n{2,}/).map(chunk => {
+        const trimmed = chunk.trim();
+        if (!trimmed) return '';
+        if (/^<(?:h[1-4]|ul|ol|pre|blockquote|table|hr)/.test(trimmed)) {
+          return trimmed;
+        }
+        return `<p>${applyInlineMarkdown(trimmed).replace(/\n/g, '<br />')}</p>`;
+      });
+
+      let html = blocks.join('');
+
+      inlineCodes.forEach((codeHtml, idx) => {
+        html = html.replace(`@@INLINECODE_${idx}@@`, codeHtml);
+      });
+      codeBlocks.forEach((preHtml, idx) => {
+        html = html.replace(`@@CODEBLOCK_${idx}@@`, preHtml);
+      });
+
+      return html;
+    }
+
+    function applyInlineMarkdown(str) {
+      return str
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/__(.+?)__/g, '<strong>$1</strong>')
+        .replace(/(^|[^\*])\*([^\*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    }
+
+    // ==================== MOBILE TAB SWITCHING ====================
+    function switchMobileTab(tab) {
+      activeMobileTab = tab;
+      const paneQuiz = document.getElementById('pane-quiz');
+      const paneAi = document.getElementById('pane-ai');
+      const tabQuiz = document.getElementById('tab-quiz');
+      const tabAi = document.getElementById('tab-ai');
+
+      if (tab === 'ai') {
+        paneQuiz.classList.add('hidden');
+        paneAi.classList.remove('hidden');
+        paneAi.classList.add('flex');
+        tabAi.className = 'relative flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold text-xs border-t-2 border-indigo-600';
+        tabQuiz.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs border-t-2 border-transparent';
+      } else {
+        paneAi.classList.add('hidden');
+        paneAi.classList.remove('flex');
+        paneQuiz.classList.remove('hidden');
+        tabQuiz.className = 'flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold text-xs border-t-2 border-indigo-600';
+        tabAi.className = 'relative flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs border-t-2 border-transparent';
+      }
+    }
+
+    // ==================== MODALS & BACKUP / DECK ====================
+    function openApiModal() {
+      document.getElementById('input-api-key').value = apiKey;
+      updateApiUI();
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function openDataModal() {
+      document.getElementById('deck-import-error').classList.add('hidden');
+      document.getElementById('data-modal').classList.remove('hidden');
+    }
+    function closeDataModal() {
+      document.getElementById('data-modal').classList.add('hidden');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        app: 'toeic_part5_byok',
+        exportedAt: new Date().toISOString(),
+        thinkingLevel,
+        questions,
+        progress,
+        chatHistories,
+        usageStats
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `toeic-part5-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('学習データのJSONバックアップを書き出しました');
+    }
+
+    function importBackupJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || typeof data !== 'object') throw new Error('無効なJSON形式です');
+
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            questions = data.questions;
+            saveQuestions();
+          }
+          if (data.progress && typeof data.progress === 'object') {
+            progress = {
+              answers: data.progress.answers || {},
+              totalAnswered: Number(data.progress.totalAnswered || 0),
+              totalCorrect: Number(data.progress.totalCorrect || 0),
+              totalTimeMs: Number(data.progress.totalTimeMs || 0)
+            };
+            saveProgress();
+          }
+          if (data.chatHistories && typeof data.chatHistories === 'object') {
+            chatHistories = data.chatHistories;
+            saveChats();
+          }
+          if (data.usageStats && typeof data.usageStats === 'object') {
+            usageStats = {
+              inputTokens: Number(data.usageStats.inputTokens || 0),
+              outputTokens: Number(data.usageStats.outputTokens || 0),
+              thoughtsTokens: Number(data.usageStats.thoughtsTokens || 0),
+              costUsd: Number(data.usageStats.costUsd || 0)
+            };
+            saveUsage();
+            updateUsageUI();
+          }
+          if (['LOW', 'MEDIUM', 'HIGH'].includes(data.thinkingLevel)) {
+            thinkingLevel = data.thinkingLevel;
+            localStorage.setItem(LS_THINKING_LEVEL, thinkingLevel);
+            updateApiUI();
+          }
+
+          currentIndex = 0;
+          updateStatsAndFiltersUI();
+          renderCurrentQuestion();
+          closeDataModal();
+          showToast('バックアップから学習データを復元しました');
+        } catch (err) {
+          showToast(`復元に失敗しました: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== NAVIGATION & UTILITIES ====================
+    function goNext() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCurrentQuestion();
+      document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goPrev() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderCurrentQuestion();
+      document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    function bindEvents() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterMode = btn.dataset.filter;
+          currentIndex = 0;
+          updateStatsAndFiltersUI();
+          renderCurrentQuestion();
+        });
+      });
+
+      document.getElementById('btn-back-to-all').addEventListener('click', () => {
+        filterMode = 'all';
+        currentIndex = 0;
+        updateStatsAndFiltersUI();
+        renderCurrentQuestion();
+      });
+
+      document.getElementById('btn-next').addEventListener('click', goNext);
+      document.getElementById('btn-prev').addEventListener('click', goPrev);
+      document.getElementById('btn-top-next').addEventListener('click', goNext);
+      document.getElementById('btn-top-prev').addEventListener('click', goPrev);
+
+      document.getElementById('tab-quiz').addEventListener('click', () => switchMobileTab('quiz'));
+      document.getElementById('tab-ai').addEventListener('click', () => switchMobileTab('ai'));
+      document.getElementById('btn-ask-ai-now').addEventListener('click', () => {
+        switchMobileTab('ai');
+        document.getElementById('chat-input').focus();
+      });
+
+      document.getElementById('btn-open-api-modal').addEventListener('click', openApiModal);
+      document.getElementById('btn-close-api-modal').addEventListener('click', closeApiModal);
+      document.getElementById('btn-cancel-api-modal').addEventListener('click', closeApiModal);
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          thinkingLevel = btn.dataset.level;
+          localStorage.setItem(LS_THINKING_LEVEL, thinkingLevel);
+          updateApiUI();
+        });
+      });
+
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const val = document.getElementById('input-api-key').value.trim();
+        apiKey = val;
+        if (val) {
+          localStorage.setItem(LS_API_KEY, val);
+          showToast('Gemini APIキーを保存しました');
+        } else {
+          localStorage.removeItem(LS_API_KEY);
+          showToast('APIキーを空にしました');
+        }
+        updateApiUI();
+        closeApiModal();
+      });
+
+      document.getElementById('btn-delete-api-key').addEventListener('click', () => {
+        apiKey = '';
+        document.getElementById('input-api-key').value = '';
+        localStorage.removeItem(LS_API_KEY);
+        updateApiUI();
+        showToast('保存されていたAPIキーを削除しました');
+      });
+
+      document.getElementById('btn-clear-quote').addEventListener('click', clearQuotedSelection);
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const txt = input.value;
+        if (!txt.trim()) return;
+        input.value = '';
+        input.style.height = 'auto';
+        sendChatMessage(txt, { quoteText: pendingSelectionQuote });
+      });
+
+      const chatInput = document.getElementById('chat-input');
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = `${Math.min(chatInput.scrollHeight, 112)}px`;
+      });
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        }
+      });
+
+      document.querySelectorAll('.quick-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          sendChatMessage(chip.textContent.trim(), { quoteText: pendingSelectionQuote });
+        });
+      });
+
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        const q = getCurrentQuestion();
+        if (!q) return;
+        const globalIdx = questions.findIndex(item => item.id === q.id) + 1;
+        delete chatHistories[q.id];
+        saveChats();
+        renderChatForQuestion(q, globalIdx);
+        showToast(`Q${globalIdx} のチャット履歴を消去しました`);
+      });
+
+      document.getElementById('btn-reset-usage').addEventListener('click', () => {
+        usageStats = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, costUsd: 0 };
+        saveUsage();
+        updateUsageUI();
+        showToast('累計トークン・費用カウンターをリセットしました');
+      });
+
+      document.getElementById('btn-open-data-modal').addEventListener('click', openDataModal);
+      document.getElementById('btn-close-data-modal').addEventListener('click', closeDataModal);
+      document.getElementById('btn-export-backup').addEventListener('click', exportBackupJson);
+      document.getElementById('input-import-backup').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importBackupJson(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btn-reset-all-progress').addEventListener('click', () => {
+        progress = { answers: {}, totalAnswered: 0, totalCorrect: 0, totalTimeMs: 0 };
+        saveProgress();
+        updateStatsAndFiltersUI();
+        renderCurrentQuestion();
+        closeDataModal();
+        showToast('正誤履歴をリセットしました');
+      });
+
+      document.getElementById('btn-copy-gen-prompt').addEventListener('click', () => {
+        const box = document.getElementById('gen-prompt-box');
+        box.select();
+        try {
+          document.execCommand('copy');
+          showToast('問題生成プロンプトをコピーしました');
+        } catch {
+          showToast('コピーに失敗しました');
+        }
+      });
+
+      document.getElementById('btn-add-deck-json').addEventListener('click', () => {
+        const raw = document.getElementById('deck-json-input').value.trim();
+        const errEl = document.getElementById('deck-import-error');
+        errEl.classList.add('hidden');
+        if (!raw) {
+          errEl.textContent = 'JSONを入力してください';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        try {
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('配列形式のJSONが必要です');
+
+          const validItems = parsed.map((item, idx) => {
+            const qText = item.question || item.sentence;
+            const ansIdx = typeof item.answer === 'number' ? item.answer : item.answerIndex;
+            if (!qText || !Array.isArray(item.options) || item.options.length !== 4 || typeof ansIdx !== 'number') {
+              throw new Error(`${idx + 1}問目の形式が不正です`);
+            }
+            return {
+              id: `custom_${Date.now()}_${idx}`,
+              category: item.category || 'AI生成問題',
+              question: qText,
+              options: item.options,
+              answer: ansIdx,
+              corePoint: item.corePoint || item.coreRule || '解説なし',
+              slashReading: item.slashReading || { en: item.chunkEn || qText, ja: item.chunkJa || '' },
+              optionAnalysis: item.optionAnalysis || item.distractors || [],
+              miniQuiz: item.miniQuiz || item.followUp || null
+            };
+          });
+
+          questions = [...validItems, ...questions];
+          saveQuestions();
+          filterMode = 'all';
+          currentIndex = 0;
+          document.getElementById('deck-json-input').value = '';
+          updateStatsAndFiltersUI();
+          renderCurrentQuestion();
+          closeDataModal();
+          showToast(`${validItems.length}問をデッキに追加しました！`);
+        } catch (err) {
+          errEl.textContent = `エラー: ${err.message}`;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-restore-default-deck').addEventListener('click', () => {
+        questions = [...DEFAULT_QUESTIONS];
+        saveQuestions();
+        filterMode = 'all';
+        currentIndex = 0;
+        updateStatsAndFiltersUI();
+        renderCurrentQuestion();
+        closeDataModal();
+        showToast('初期15問セットに戻しました');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('api-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('data-modal').classList.contains('hidden')) return;
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        const k = e.key.toLowerCase();
+        if (!isAnsweredCurrent) {
+          if (k === '1' || k === 'a') handleAnswer(0);
+          else if (k === '2' || k === 'b') handleAnswer(1);
+          else if (k === '3' || k === 'c') handleAnswer(2);
+          else if (k === '4' || k === 'd') handleAnswer(3);
+        } else if (k === 'enter') {
+          e.preventDefault();
+          goNext();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
