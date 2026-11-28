@@ -1,0 +1,115 @@
+# 開発引き継ぎドキュメント（Claude向け）
+
+## 1. プロジェクト概要
+
+- **アプリ名**: TOEIC Part 5 900+ 演習 & AIチューター (BYOK)
+- **対象リポジトリ**: `https://github.com/fujihoge/toeic-drill`
+- **公開URL (GitHub Pages)**: `https://fujihoge.github.io/toeic-drill/`
+- **デザインシステム参照元**: `https://github.com/fujihoge/design-system`（`systems/monolith/`）
+- **アーキテクチャ方針**:
+  - **単一ファイル完結（`index.html` のみ）**。ビルドツール不要で GitHub Pages にそのまま配置できる構成を維持する。
+  - 現在は Tailwind CSS (CDN) と `<style>` タグ、バニラJS（インライン `<script>`）で実装されている。
+
+---
+
+## 2. 最優先の引き継ぎタスク
+
+### タスクA：`monolith` デザインシステムの配色・トークン反映
+- **背景**: ユーザー所有のデザインシステムリポジトリ（`fujihoge/design-system`）配下の `monolith` の配色・トーン＆マナーを本アプリの画面全体に反映したい。
+- **参照すべきファイル**（`design-system` リポジトリ内）:
+  - `systems/monolith/tokens/tokens.css`
+  - `systems/monolith/web/design-system.md`
+  - `systems/monolith/concept/palette-review-2026-11-18.html`（最新パレット確認用）
+  - その他 `systems/monolith/` 内の作成例（必要に応じて確認）
+- **要件**:
+  - 現在のデフォルト配色（Tailwind の `slate` / `indigo` ベース）を `monolith` のCSS変数・カラーパレット・コントラスト・タイポグラフィ方針に合わせて置き換える。
+  - 既存の機能（2ペイン構成、モバイル下部タブ、類題チェックのダークカード、正誤フィードバック色、AIチャットのMarkdown表示、フローティング選択ボタン、モーダル等）の視認性・操作性を損なわないように適用する。
+
+---
+
+## 3. 現在の実装仕様（`index.html`）
+
+### レイアウト構成
+- **ヘッダー（固定）**: タイトル、正答率・平均秒数ピル、問題タイマーピル、データ管理ボタン、API設定ボタン（未設定時は赤いドット表示）。
+- **2ペインワークスペース**:
+  - **左ペイン（`#pane-quiz`）**: フィルターバー（すべて / 未解答 / 要復習）、問題カード、解説パネル（核心解説・スラッシュリーディング訳・全選択肢分析）、類題チェックカード（`#miniquiz-card`）、前後ナビゲーション。
+  - **右ペイン（`#pane-ai`）**: 問題別AIチューター（`lg` 以上で常時表示、モバイルは下部タブバーで「問題・解説」「AI質問」を切替）。累計コストバー、チャット履歴、引用プレビューバー（`#quoted-selection-bar`）、クイック質問チップ、入力フォーム。
+
+### 問題データ構造（`DEFAULT_QUESTIONS`）
+現在 **全15問**（`q1`〜`q15`）を収録。
+- `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
+- `q13`〜`q15`: 時制3問（現在完了形・未来完了形・時条件の副詞節の現在形）
+
+各問題オブジェクトのスキーマ：
+```json
+{
+  "id": "q1",
+  "category": "カテゴリ名",
+  "question": "空欄は _______ を使用した英文",
+  "options": ["A", "B", "C", "D"],
+  "answer": 1,
+  "corePoint": "核心解説",
+  "slashReading": { "en": "...", "ja": "..." },
+  "optionAnalysis": ["(A) ...", "(B) ...", "(C) ...", "(D) ..."],
+  "miniQuiz": {
+    "question": "類題の英文（空欄 _______ ）",
+    "translation": "類題の和訳",
+    "options": ["A", "B", "C", "D"],
+    "optionTranslations": ["Aの訳", "Bの訳", "Cの訳", "Dの訳"],
+    "answer": 2,
+    "explanation": "一言解説"
+  }
+}
+```
+※起動時に `mergeDefaultQuestions()` が走り、`localStorage` に古いデータが残っていても学習履歴を消さずに新問題（`q13`〜`q15`）や類題の和訳・選択肢訳を自動マージする仕様になっている。
+
+### AIチューター仕様（BYOK）
+- **エンドポイント**: `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent`
+- **設定**: `thinkingConfig.thinkingLevel` を `LOW` / `MEDIUM` / `HIGH` で切替可能（デフォルト `LOW`）。
+- **システムプロンプト（`buildSystemPrompt`）**:
+  - 現在の問題文・選択肢・正解・解説を自動注入。
+  - 未解答時（`isAnsweredCurrent === false`）は「ネタバレ防止ガード」を有効化し、答えを直接言わずヒントのみ提示。
+- **コスト計算定数**:
+  - 入力: `$1.50 / 1M tokens`、出力（思考トークン含む）: `$7.50 / 1M tokens`、換算レート: `158 JPY/USD`。
+- **リトライ制御（`requestGeminiWithRetry`）**:
+  - `503` エラー時は `2s → 4s → 8s` の指数バックオフで最大3回自動リトライ。
+  - エラー時は日本語サマリー＋詳細折りたたみ＋「再送信」ボタンをチャット内に表示。
+
+### テキスト選択→引用質問 & コピー機能
+- `#pane-quiz` 内でテキストをドラッグ選択すると `#btn-ask-selection`（「AIに聞く」）が選択範囲付近に表示される。
+- `mousedown` で `preventDefault()` を入れ、クリック前に選択解除でボタンが消える現象を防止済み。
+- 問題切替時（`renderCurrentQuestion`）に引用バーを自動クリア。
+- AI回答下部に `.copy-ai-btn` を配置。`navigator.clipboard.writeText` 優先＋`document.execCommand('copy')` フォールバック実装済み。
+
+---
+
+## 4. `localStorage` キー設計（互換性維持のため変更注意）
+
+既存の学習データ・APIキーを壊さないよう、以下のキー名は変更しないでください。
+
+| キー名 | 内容 |
+|---|---|
+| `toeic_p5_api_key` | ユーザーが入力した Gemini APIキー（エクスポート対象外） |
+| `toeic_p5_thinking_level` | `'LOW'` \| `'MEDIUM'` \| `'HIGH'` |
+| `toeic_p5_byok_questions_v1` | 問題デッキ配列（初期15問＋追加問題） |
+| `toeic_p5_byok_progress_v1` | `{ answers: { [qId]: { selected, isCorrect, timeMs } }, totalAnswered, totalCorrect, totalTimeMs }` |
+| `toeic_p5_byok_chats_v1` | `{ [qId]: [ { role: 'user'\|'model', text, usage? } ] }` |
+| `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
+
+---
+
+## 5. 直近の改修履歴（確認済み）
+
+1. 画面範囲選択してAIチューターに聞く機能の復活（`mousedown` の消失バグ修正・問題切替時の引用自動クリア含む）。
+2. AIチューターの回答下にコピーボタンを追加（Clipboard API＋フォールバック対応）。
+3. 質問デッキに時制3問（`q13` 現在完了形、`q14` 未来完了形、`q15` 時・条件の副詞節）を追加。
+4. 類題チェック解答後に「完成英文＋和訳」と「各選択肢の訳・意味」を表示するよう拡張。
+5. `localStorage` に古いデッキが保存されている端末向けに、`mergeDefaultQuestions()` で履歴を消さずに新問題と類題訳を自動補完する処理を追加。
+
+---
+
+## 6. 開発上の注意点
+
+- **モデル名は変更しない**: AIチューターのモデルは `gemini-4-hydrogen` 固定とする。
+- **スマホ実機での操作性**: GitHub Pages 経由でPC・スマホ両方から利用される。特に下部タブバー、選択範囲の「AIに聞く」ボタン、チャット入力欄の使い勝手を維持すること。
+- **APIキーの扱い**: バックアップJSON（`exportBackupJson`）には絶対に `apiKey` を含めないこと。
