@@ -120,16 +120,32 @@
       --c-amber-800: var(--warn); --c-amber-900: var(--warn); --c-amber-950: var(--warn);
       --backdrop: #0008;
       /* 反転面（類題チェックのカード・トースト・選択ドック・黒いボタン）: 反対の表示の値 */
-      --inv-bg: #141f22; --inv-sunk: #1c292d; --inv-line: #2b393d; --inv-muted: #a3adb0; --inv-ink: #e9e8e4;
-      --inv-accent: #8fb1e8; --inv-accent-ink: #0e1517; --inv-ok: #57c07a; --inv-bad: #f0706f; --inv-warn: #e2a53d;
+      --inv-bg: #121810; --inv-sunk: #182016; --inv-line: #263322; --inv-muted: #93a588; --inv-ink: #e8f2dc;
+      --inv-accent: #a6e22e; --inv-accent-ink: #0b0f0a; --inv-ok: #4ade80; --inv-bad: #ff4d6d; --inv-warn: #ffb800;
     }
+    /* 暗い表示は Monolith-lime（systems/monolith-lime/tokens/tokens.css）の値を使う（2026-11-29 fujihoge）。
+       上の第4版の区画は一字一句そのまま残し、暗い表示の値だけをここで lime に差し替える。 */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
+        --ground: #0b0f0a; --panel: #121810; --sunk: #182016; --line: #263322; --edge: #5a7050;
+        --ink: #e8f2dc; --muted: #93a588; --accent: #a6e22e; --accent-hover: #b8ec4f; --accent-ink: #0b0f0a; --focus: #a6e22e;
+        --emph: #e8f2dc; --emph-ink: #0b0f0a; --emph-bg: #263322;
+        --mark: #e8f2dc; --mark-ink: #0b0f0a;
+        --ok: #4ade80; --ok-bg: #19321f; --warn: #ffb800; --warn-bg: #312d0e; --bad: #ff4d6d; --bad-bg: #36201e; --info: #5aa9e0; --info-bg: #1d2e2f; --neutral: #939eab; --neutral-bg: #232924;
+        --glow: 0 0 12px rgba(166, 226, 46, .28);
+        --shadow-pop: 0 6px 24px #0008;
         --inv-bg: #e9e8e4; --inv-sunk: #f3f3f1; --inv-line: #d6d5d0; --inv-muted: #5b6366; --inv-ink: #141f22;
         --inv-accent: #0c2340; --inv-accent-ink: #ffffff; --inv-ok: #1d7a3e; --inv-bad: #c0282d; --inv-warn: #9a5a00;
       }
     }
     :root[data-theme="dark"] {
+        --ground: #0b0f0a; --panel: #121810; --sunk: #182016; --line: #263322; --edge: #5a7050;
+        --ink: #e8f2dc; --muted: #93a588; --accent: #a6e22e; --accent-hover: #b8ec4f; --accent-ink: #0b0f0a; --focus: #a6e22e;
+        --emph: #e8f2dc; --emph-ink: #0b0f0a; --emph-bg: #263322;
+        --mark: #e8f2dc; --mark-ink: #0b0f0a;
+        --ok: #4ade80; --ok-bg: #19321f; --warn: #ffb800; --warn-bg: #312d0e; --bad: #ff4d6d; --bad-bg: #36201e; --info: #5aa9e0; --info-bg: #1d2e2f; --neutral: #939eab; --neutral-bg: #232924;
+        --glow: 0 0 12px rgba(166, 226, 46, .28);
+        --shadow-pop: 0 6px 24px #0008;
       --inv-bg: #e9e8e4; --inv-sunk: #f3f3f1; --inv-line: #d6d5d0; --inv-muted: #5b6366; --inv-ink: #141f22;
       --inv-accent: #0c2340; --inv-accent-ink: #ffffff; --inv-ok: #1d7a3e; --inv-bad: #c0282d; --inv-warn: #9a5a00;
     }
@@ -145,6 +161,8 @@
       --c-amber-300: var(--inv-warn); --c-amber-400: var(--inv-warn);
     }
     #btn-mobile-ask-selection { --c-white: var(--inv-accent-ink); }
+    /* lime の光は主役のボタンと選択中のタブにだけ（暗い表示のみ。明るい表示では --glow が無いので付かない） */
+    .part-tab-btn.bg-indigo-600 { box-shadow: var(--glow, none); }
     #api-modal, #data-modal { background-color: var(--backdrop); }
     input, select, textarea { background-color: var(--panel); color: var(--ink); }
     input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent); }
