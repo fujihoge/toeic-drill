@@ -709,9 +709,9 @@
 
         <!-- Input Form (text-base on mobile prevents iOS Safari auto-zoom) -->
         <form id="chat-form" class="flex items-end gap-2">
-          <textarea id="chat-input" rows="1" placeholder="この問題について質問する..." class="flex-1 resize-none rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-base sm:text-sm text-slate-800 focus:outline-none max-h-28"></textarea>
+          <textarea id="chat-input" rows="1" placeholder="この問題について質問する..." class="flex-1 resize-none rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-base text-slate-800 focus:outline-none max-h-28"></textarea>
           <button id="btn-send-chat" type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white transition shrink-0 shadow-2xs" title="送信">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 -rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
             </svg>
           </button>
@@ -3433,7 +3433,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       msgBox.innerHTML = '';
       if (history.length === 0) {
         msgBox.innerHTML = `
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed shadow-2xs">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-sm text-slate-600 leading-relaxed shadow-2xs">
             <p class="font-bold text-slate-800 mb-1">${partLabel} Set ${setNum} 専用の質問スレッド</p>
             <p>表示中のパッセージ全文と全${set.questions.length}問を把握済みです。本文中の気になる英文を選択して「AIに聞く」を押すか、下のチップから質問してください。</p>
             <p class="text-[11px] text-amber-700 mt-2">※未解答の設問については、ネタバレ防止のためヒントのみお答えします。</p>
@@ -3474,7 +3474,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       msgBox.innerHTML = '';
       if (history.length === 0) {
         msgBox.innerHTML = `
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed shadow-2xs">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-sm text-slate-600 leading-relaxed shadow-2xs">
             <p class="font-bold text-slate-800 mb-1">Q${globalIdx} 専用の質問スレッド</p>
             <p>この問題文・選択肢・解説を把握済みです。画面内のテキストを選択して「AIに聞く」を押すか、下のチップから質問してください。</p>
             <p class="text-[11px] text-amber-700 mt-2">※解答前に質問した場合は、ネタバレ防止のためヒントのみお答えします。</p>
@@ -3496,10 +3496,10 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
       const bubble = document.createElement('div');
       if (role === 'user') {
-        bubble.className = 'max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 text-white px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs whitespace-pre-wrap';
+        bubble.className = 'max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 text-white px-3.5 py-2.5 text-base leading-relaxed shadow-2xs whitespace-pre-wrap';
         bubble.textContent = text;
       } else {
-        bubble.className = 'max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs ai-md';
+        bubble.className = 'max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 px-3.5 py-2.5 text-base leading-relaxed shadow-2xs ai-md';
         let contentHtml = formatSimpleMarkdown(text);
         if (usage && typeof usage.costUsd === 'number') {
           const jpy = usage.costUsd * USD_TO_JPY;
