@@ -49,7 +49,7 @@ TOEIC 900点突破を目指す学習者向けの **Part 5（短文穴埋め）�
 ## 技術構成
 
 - **構成**: 単一HTMLファイル（`index.html`）
-- **スタイリング**: Tailwind CSS (CDN) + Google Fonts (`Inter`, `Noto Sans JP`)
+- **スタイリング**: Tailwind CSS (CDN) + デザインシステム [monolith 第4版](https://github.com/fujihoge/design-system/tree/main/systems/monolith)（色・角・書体をトークンで統一。明暗両対応、OS の設定に追従。外部フォントは読み込まずシステムフォント）
 - **AI連携**: Google Gemini REST API (`v1beta/models/gemini-4-hydrogen:generateContent`)
 - **永続化**: Browser `localStorage`
 

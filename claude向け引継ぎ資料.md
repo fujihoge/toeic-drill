@@ -14,7 +14,14 @@
 
 ## 2. 最優先の引き継ぎタスク
 
-### タスクA：`monolith` デザインシステムの配色・トークン反映
+### タスクA：`monolith` デザインシステムの配色・トークン反映（2026-11-29 対応済み・第4版）
+- **対応内容**: Part 5/6/7 版の `index.html` に monolith 第4版を反映した。
+  - `<style>` の先頭に正本 `systems/monolith/tokens/tokens.css` の begin〜end 区画をそのまま貼った（区画の中は書き換えない。正本が変わったら貼り直す）。
+  - Tailwind のクラス名はそのまま使い、`tailwind.config` で `white` / `slate` / `indigo` / `emerald` / `rose` / `amber` を `--c-*` 変数に読み替えている。`--c-*` は区画の直後の「toeic-drill」節で monolith のトークンに割り当てる（slate=地・面・線・文字、indigo=押せるもの（ネイビー）、emerald=ok、rose=bad、amber=warn）。
+  - 反転面（類題チェックのカード・トースト・スマホの選択ドック・黒いボタン）は ID で `--c-*` を反対の表示の値に差し替えている。新しく黒い面を足すときはこの一覧に ID を足す。
+  - 暗い表示は OS の設定に追従（`data-theme` の切替 UI は未実装）。Google Fonts は外し、システムフォントにした。文字は 11px 以上、太さは 400/600。
+  - **色の値を直書きしない**こと（`:root` とテーマの節の外に `#xxx` を書かない）。新しい色クラスは上の6系統から選ぶ。問題データ内の SVG 図版の色は「利用者のデータの色」なので対象外。
+- 以下は依頼時の内容（記録として残す）。
 - **背景**: ユーザー所有のデザインシステムリポジトリ（`fujihoge/design-system`）配下の `monolith` の配色・トーン＆マナーを本アプリの画面全体に反映したい。
 - **参照すべきファイル**（`design-system` リポジトリ内）:
   - `systems/monolith/tokens/tokens.css`
