@@ -121,7 +121,7 @@ Playwright（Chromium）で `index.html` を `file://` で開いて確かめる�
 | 解き直したあと Q1 をもう一度答える | `totalAnswered` が 1 増え、`progress.answers.q1` がある | E2E |
 | ストリップのボタン数 | `#p5-question-strip [data-q-id]` が 15 個。フィルター「未解答」「要復習」でも 15 個 | E2E |
 | ストリップの現在位置 | `[aria-current="true"]` がちょうど 1 個で、その `data-q-id` が表示中の問題 | E2E |
-| 「要復習」フィルター中にストリップで未解答の Q5 を押す | 「すべて」のボタンが選択状態になり、`#question-id-badge` が `Q5` | E2E |
+| 「要復習」フィルター中にストリップで未解答の Q5 を押す | `[data-filter="all"]` が `bg-indigo-600` クラスを持ち、`#question-id-badge` が `Q5` | E2E |
 | 「未解答」フィルターで Q1 を答えて「次へ」 | `#question-id-badge` が `Q2`（`Q3` ではない） | E2E |
 | 「未解答」フィルターで 15 問すべて答えたあと「次へ」 | `#empty-state` が `hidden` を持たない | E2E |
 | 事前に `toeic_p5_byok_progress_v1` へ `{"answers":{"q3":{"selected":0,"isCorrect":false,"timeMs":5000}},"totalAnswered":1,"totalCorrect":0,"totalTimeMs":5000}` を入れて読み込み → Q3 へ | `#p5-answer-status[data-state="wrong"]`、ストリップの `q3` が `wrong` | E2E |
