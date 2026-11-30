@@ -389,6 +389,11 @@
     <main id="pane-quiz" class="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
       <!-- ==================== PART 5 VIEW ==================== -->
       <div id="part5-view">
+      <div id="p5-mode-switch" class="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Part 5 の出題形式">
+        <button type="button" data-p5-mode="main" aria-pressed="true" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-2xs">本番形式</button>
+        <button type="button" data-p5-mode="extra" aria-pressed="false" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Extra 副詞・接続詞</button>
+      </div>
+      <div id="p5-main-view">
       <!-- Filter & Question Nav Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -535,6 +540,49 @@
             </button>
           </div>
         </section>
+      </div>
+      </div>
+
+      <div id="p5-extra-view" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-filter="all" class="p5x-filter-btn">すべて (<span id="p5x-count-all">0</span>)</button>
+            <button type="button" data-filter="unanswered" class="p5x-filter-btn">未解答 (<span id="p5x-count-unanswered">0</span>)</button>
+            <button type="button" data-filter="mistakes" class="p5x-filter-btn">要復習 (<span id="p5x-count-mistakes">0</span>)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-p5x-prev" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 transition" aria-label="前の問題">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="p5x-counter" class="text-xs font-bold text-slate-700 min-w-[68px] text-center"></span>
+            <button id="btn-p5x-next" type="button" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 transition" aria-label="次の問題">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="p5x-question-strip" class="flex gap-2 overflow-x-auto mb-4 p-1" role="navigation" aria-label="Extra 問題一覧"></div>
+
+        <section id="p5x-question-card" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-7">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span id="p5x-type" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600"></span>
+            <span id="p5x-answer-status" data-state="unanswered" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500">未解答</span>
+          </div>
+          <p id="p5x-translation" lang="ja" class="text-sm text-slate-600 leading-relaxed mb-2"></p>
+          <p id="p5x-sentence" lang="en" class="text-base sm:text-xl font-medium text-slate-900 leading-relaxed mb-6"></p>
+          <div id="p5x-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+
+          <button id="btn-p5x-hint" type="button" aria-expanded="false" aria-controls="p5x-hint" class="mt-4 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-amber-50 text-slate-700 text-sm font-medium transition">ヒントを見る</button>
+          <p id="p5x-hint" class="hidden mt-2 p-3 rounded-xl bg-amber-50 text-amber-800 text-sm leading-relaxed"></p>
+
+          <div id="p5x-result" role="status" class="hidden"></div>
+          <p id="p5x-explanation" class="hidden mt-3 text-sm text-slate-800 leading-relaxed"></p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-p5x-retry" type="button" class="hidden mt-4 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-xs sm:text-sm font-medium transition">この問題を解き直す</button>
+            <button id="btn-p5x-next-after" type="button" class="hidden mt-4 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-2xs">次へ</button>
+          </div>
+        </section>
+        <p id="p5x-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center text-base font-bold text-slate-800 shadow-2xs"></p>
       </div>
       </div>
 
@@ -1286,6 +1334,489 @@
           answer: 0,
           explanation: "正解は (A) settles です。as soon as 節の中で未来の出来事を述べる際は現在形（the client settles）を用います。"
         }
+      }
+    ];
+
+    const EXTRA_P5_QUESTIONS = [
+      {
+        "id": "x01",
+        "type": "接続詞と前置詞",
+        "ja": "出荷が2日遅れて到着したにもかかわらず、顧客は注文を取り消さなかった。",
+        "sentence": "_______ the shipment arrived two days late, the client did not cancel the order.",
+        "options": [
+          "Although",
+          "Despite",
+          "However",
+          "Therefore"
+        ],
+        "answer": 0,
+        "hint": "空所の後ろは「主語＋動詞」（the shipment arrived）の節。節と節をつなげられるのはどの品詞？　前後は「遅れた ⇔ 取り消さなかった」と逆の内容。",
+        "explanation": "Although は接続詞なので、節と節をつなげる。Despite は前置詞で後ろは名詞（句）だけ。However・Therefore は副詞なので、2 つの節をつなげない。"
+      },
+      {
+        "id": "x02",
+        "type": "接続詞と前置詞",
+        "ja": "大雨にもかかわらず、屋外での製品発表会には500人を超える来場者が集まった。",
+        "sentence": "_______ the heavy rain, the outdoor product launch drew more than 500 visitors.",
+        "options": [
+          "Although",
+          "Even though",
+          "Despite",
+          "Nevertheless"
+        ],
+        "answer": 2,
+        "hint": "空所の後ろは the heavy rain という名詞のかたまりで、動詞がない。名詞を後ろにとれるのは？",
+        "explanation": "Despite は前置詞で名詞（句）をとる。Although・Even though は接続詞なので後ろに「主語＋動詞」が必要。Nevertheless は副詞。"
+      },
+      {
+        "id": "x03",
+        "type": "接続副詞",
+        "ja": "新しいソフトウェアは高価だ。しかし、それは会社にとって毎年何千時間もの節約になる。",
+        "sentence": "The new software is expensive. _______, it will save the company thousands of hours each year.",
+        "options": [
+          "Although",
+          "However",
+          "Despite",
+          "Unless"
+        ],
+        "answer": 1,
+        "hint": "前の文はピリオドで終わっていて、空所の後ろにカンマがある。文頭で前の文との関係を示す語はどれ？",
+        "explanation": "However は接続副詞で、文頭でカンマを伴い、前の文と逆の内容を導く。Although・Unless は接続詞で 1 つの文の中で節をつなぐ。Despite は前置詞。"
+      },
+      {
+        "id": "x04",
+        "type": "接続副詞",
+        "ja": "会議室は改装中だ。そのため、今週の会議はカフェテリアで行われる。",
+        "sentence": "The conference room is being renovated. _______, this week's meeting will be held in the cafeteria.",
+        "options": [
+          "However",
+          "Otherwise",
+          "Nevertheless",
+          "Therefore"
+        ],
+        "answer": 3,
+        "hint": "前の文が「原因」、後ろの文が「結果」になっていないか確かめよう。",
+        "explanation": "Therefore（したがって）は因果を表す。However・Nevertheless は逆接、Otherwise は「さもなければ」。"
+      },
+      {
+        "id": "x05",
+        "type": "接続副詞",
+        "ja": "金曜日までに経費報告書を提出してください。さもなければ、払い戻しが来月まで遅れる可能性があります。",
+        "sentence": "Please submit your expense report by Friday. _______, your reimbursement may be delayed until next month.",
+        "options": [
+          "Therefore",
+          "Moreover",
+          "Otherwise",
+          "Similarly"
+        ],
+        "answer": 2,
+        "hint": "後ろの文は、前の文の指示を守らなかった場合に起こることになっている。",
+        "explanation": "Otherwise（そうしなければ）。Therefore は因果、Moreover は追加、Similarly は「同様に」。"
+      },
+      {
+        "id": "x06",
+        "type": "接続副詞",
+        "ja": "そのホテルは空港の近くにある。さらに、市内中心部への無料シャトルサービスも提供している。",
+        "sentence": "The hotel is located near the airport. _______, it offers a free shuttle service to the city center.",
+        "options": [
+          "Moreover",
+          "However",
+          "Otherwise",
+          "Instead"
+        ],
+        "answer": 0,
+        "hint": "前の文も後ろの文も、ホテルの「良い点」を述べている。",
+        "explanation": "Moreover（さらに）は情報を付け加える。However は逆接、Otherwise は「さもなければ」、Instead は「その代わりに」。"
+      },
+      {
+        "id": "x07",
+        "type": "接続副詞",
+        "ja": "第3四半期に売上はわずかに減少した。それにもかかわらず、会社はその年、黒字を維持した。",
+        "sentence": "Sales declined slightly in the third quarter. _______, the company remained profitable for the year.",
+        "options": [
+          "Consequently",
+          "Furthermore",
+          "Likewise",
+          "Nevertheless"
+        ],
+        "answer": 3,
+        "hint": "「売上が減った」と「黒字を維持した」は、予想に反する関係。",
+        "explanation": "Nevertheless（それにもかかわらず）は逆接。Consequently は結果、Furthermore は追加、Likewise は「同様に」。"
+      },
+      {
+        "id": "x08",
+        "type": "接続詞",
+        "ja": "部長の便が遅れない限り、会議は午前10時に始まる。",
+        "sentence": "The meeting will start at 10 A.M. _______ the director's flight is delayed.",
+        "options": [
+          "whereas",
+          "unless",
+          "otherwise",
+          "despite"
+        ],
+        "answer": 1,
+        "hint": "後ろは「主語＋動詞」の節なので接続詞が必要。会議が予定どおり始まるための「条件」になっている。",
+        "explanation": "unless（〜しない限り）は条件の接続詞。whereas は対比「〜である一方」で意味が合わない。otherwise は副詞、despite は前置詞で、節をつなげない。"
+      },
+      {
+        "id": "x09",
+        "type": "接続詞",
+        "ja": "割り当てられた業務をすべて期限内に終えることを条件に、社員は金曜日に在宅勤務をしてよい。",
+        "sentence": "Employees may work from home on Fridays, _______ they complete all assigned tasks on time.",
+        "options": [
+          "provided that",
+          "even though",
+          "so that",
+          "in spite of"
+        ],
+        "answer": 0,
+        "hint": "後半は、在宅勤務を許可するための「条件」になっている。",
+        "explanation": "provided that（〜という条件で）。even though は逆接、so that は目的、in spite of は前置詞で節をとれない。"
+      },
+      {
+        "id": "x10",
+        "type": "接続詞",
+        "ja": "チームが報告書をより慎重に見直せるように、マネージャーは締め切りを延長した。",
+        "sentence": "The manager extended the deadline _______ the team could review the report more carefully.",
+        "options": [
+          "even if",
+          "whereas",
+          "so that",
+          "because of"
+        ],
+        "answer": 2,
+        "hint": "空所の後ろに could がある。締め切りを延ばした「ねらい」を表す表現は？",
+        "explanation": "so that S can / could ～（〜できるように）は目的を表す。even if は譲歩、whereas は対比、because of は前置詞。"
+      },
+      {
+        "id": "x11",
+        "type": "接続詞",
+        "ja": "東京支社は営業に力を入れている一方で、大阪支社は製品開発を担当している。",
+        "sentence": "The Tokyo office focuses on sales, _______ the Osaka office handles product development.",
+        "options": [
+          "therefore",
+          "whereas",
+          "unless",
+          "despite"
+        ],
+        "answer": 1,
+        "hint": "2 つの支社の役割を「比べて」いる。節と節をつなげる語の中から選ぼう。",
+        "explanation": "whereas（〜である一方）は対比の接続詞。therefore は副詞で節をつなげない。unless は条件、despite は前置詞。"
+      },
+      {
+        "id": "x12",
+        "type": "接続詞",
+        "ja": "契約が締結されるとすぐに、新しい倉庫の建設が始まる。",
+        "sentence": "_______ the contract is signed, construction on the new warehouse will begin immediately.",
+        "options": [
+          "Despite",
+          "Meanwhile",
+          "Unless",
+          "Once"
+        ],
+        "answer": 3,
+        "hint": "「契約が結ばれた時点で」次のことが起こる、という時の流れになっている。",
+        "explanation": "Once は接続詞で「いったん〜すると・〜するとすぐに」。未来のことでも節の中は現在形（is signed）。Despite は前置詞、Meanwhile は副詞、Unless は意味が合わない。"
+      },
+      {
+        "id": "x13",
+        "type": "接続詞",
+        "ja": "改装が完了したので、図書館は開館時間を延長する。",
+        "sentence": "_______ the renovation is complete, the library will extend its opening hours.",
+        "options": [
+          "Even if",
+          "In case",
+          "Now that",
+          "Instead"
+        ],
+        "answer": 2,
+        "hint": "改装の完了は「すでに起きた事実」で、開館時間を延ばす理由になっている。",
+        "explanation": "Now that（今や〜なので）は理由。Even if は「たとえ〜でも」、In case は「〜の場合に備えて」、Instead は副詞。"
+      },
+      {
+        "id": "x14",
+        "type": "接続詞",
+        "ja": "工場見学の間に雨が降るといけないので、傘を持ってきてください。",
+        "sentence": "Please bring an umbrella _______ it rains during the factory tour.",
+        "options": [
+          "in case",
+          "unless",
+          "whereas",
+          "so"
+        ],
+        "answer": 0,
+        "hint": "雨はまだ降っていない。もしもの時のための準備を頼んでいる。",
+        "explanation": "in case（〜の場合に備えて）。unless は「〜しない限り」、whereas は対比、so は「だから」で意味が合わない。"
+      },
+      {
+        "id": "x15",
+        "type": "接続詞と前置詞",
+        "ja": "システムの更新中、顧客はオンラインアカウントにアクセスできない。",
+        "sentence": "_______ the system upgrade, customers will not be able to access their online accounts.",
+        "options": [
+          "While",
+          "Although",
+          "Unless",
+          "During"
+        ],
+        "answer": 3,
+        "hint": "空所の後ろは the system upgrade（名詞）。動詞がないことに注目。",
+        "explanation": "During は前置詞で名詞をとる。While は接続詞なので「主語＋動詞」が必要（While the system is being upgraded なら可）。Although・Unless も接続詞。"
+      },
+      {
+        "id": "x16",
+        "type": "接続詞と前置詞",
+        "ja": "強風のため、屋外イベントは延期された。",
+        "sentence": "The outdoor event was postponed _______ the strong winds.",
+        "options": [
+          "because",
+          "because of",
+          "since",
+          "so that"
+        ],
+        "answer": 1,
+        "hint": "後ろは the strong winds という名詞のかたまり。",
+        "explanation": "because of は前置詞の働きで名詞をとる。because・since・so that は接続詞なので節が必要。"
+      },
+      {
+        "id": "x17",
+        "type": "接続詞",
+        "ja": "委員会は、年次会議をオンラインで開くか対面で開くかをまだ決めていない。",
+        "sentence": "The committee has not yet decided _______ the annual conference will be held online or in person.",
+        "options": [
+          "whether",
+          "unless",
+          "although",
+          "despite"
+        ],
+        "answer": 0,
+        "hint": "文の後半に or があることに注目。decided の目的語になるかたまりを作る語は？",
+        "explanation": "whether A or B（A か B か）。whether 節は名詞のかたまりとして decided の目的語になる。unless・although は副詞のかたまりしか作れず、despite は前置詞。"
+      },
+      {
+        "id": "x18",
+        "type": "接続詞と前置詞",
+        "ja": "修理が終わるまで、店は閉まったままになる。",
+        "sentence": "The store will remain closed _______ the repairs are finished.",
+        "options": [
+          "by",
+          "during",
+          "until",
+          "unless"
+        ],
+        "answer": 2,
+        "hint": "remain closed は「閉まった状態が続く」。後ろは「主語＋動詞」の節。",
+        "explanation": "until は接続詞にも前置詞にもなり「〜までずっと」（継続）。by は「〜までに」（期限）の前置詞で節をとれない。during は前置詞。"
+      },
+      {
+        "id": "x19",
+        "type": "副詞",
+        "ja": "メインロビーの改装には約3週間かかる。",
+        "sentence": "The renovation of the main lobby will take _______ three weeks.",
+        "options": [
+          "approximate",
+          "approximately",
+          "approximation",
+          "approximated"
+        ],
+        "answer": 1,
+        "hint": "空所の後ろは数字（three weeks）。数字の前に置いて「およそ」を表すのはどの品詞？",
+        "explanation": "approximately は副詞で数詞を修飾する。approximate は形容詞・動詞、approximation は名詞。"
+      },
+      {
+        "id": "x20",
+        "type": "副詞",
+        "ja": "基調講演は開会の挨拶のすぐ後に始まる。",
+        "sentence": "The keynote speech will begin _______ after the opening remarks.",
+        "options": [
+          "briefly",
+          "nearly",
+          "lately",
+          "shortly"
+        ],
+        "answer": 3,
+        "hint": "after の前に置いて「〜の直後に」を表す副詞は？",
+        "explanation": "shortly after（〜のすぐ後で）。briefly は「手短に」、nearly は「ほとんど」、lately は「最近」。"
+      },
+      {
+        "id": "x21",
+        "type": "副詞",
+        "ja": "以前は金融アナリストとして働いていたチェンさんは、現在はマーケティング部を率いている。",
+        "sentence": "Ms. Chen, who _______ worked as a financial analyst, now leads the marketing department.",
+        "options": [
+          "lately",
+          "soon",
+          "previously",
+          "yet"
+        ],
+        "answer": 2,
+        "hint": "worked（過去形）と now の対比に注目。",
+        "explanation": "previously（以前に）。lately は主に現在完了と使い「最近」、soon は「まもなく」、yet は否定文・疑問文で使う。"
+      },
+      {
+        "id": "x22",
+        "type": "副詞",
+        "ja": "顧客はすでに予算を承認しているので、来週プロジェクトを開始できる。",
+        "sentence": "The client has _______ approved the budget, so we can start the project next week.",
+        "options": [
+          "already",
+          "yet",
+          "still",
+          "ever"
+        ],
+        "answer": 0,
+        "hint": "肯定文の現在完了。「もう〜した」という意味になる語は？",
+        "explanation": "already は肯定文で「すでに」。yet は否定文・疑問文、still は「まだ（続いている）」、ever は疑問文や最上級と使う。"
+      },
+      {
+        "id": "x23",
+        "type": "副詞",
+        "ja": "合併は先月発表されたが、両社はまだ最終条件を交渉している。",
+        "sentence": "Although the merger was announced last month, the two companies are _______ negotiating the final terms.",
+        "options": [
+          "already",
+          "yet",
+          "ever",
+          "still"
+        ],
+        "answer": 3,
+        "hint": "進行形 are negotiating と一緒に、今も続いていることを表す。",
+        "explanation": "still（まだ・依然として）。already は「すでに」、yet は否定文・疑問文で使い、ever は意味が合わない。"
+      },
+      {
+        "id": "x24",
+        "type": "副詞",
+        "ja": "新しいプリンターはとても静かなので、動いている音がほとんど聞こえない。",
+        "sentence": "The new printer is so quiet that you can _______ hear it running.",
+        "options": [
+          "hard",
+          "hardly",
+          "nearly",
+          "almost"
+        ],
+        "answer": 1,
+        "hint": "「とても静か」なら、音は聞こえる？聞こえない？否定の意味を含む副詞を探そう。",
+        "explanation": "hardly（ほとんど〜ない）。hard は「懸命に・激しく」、nearly・almost は「もう少しで」で、聞こえる側の意味になる。"
+      },
+      {
+        "id": "x25",
+        "type": "副詞",
+        "ja": "パテルさんは入社以来、一貫して月間売上目標を上回っている。",
+        "sentence": "Ms. Patel has _______ exceeded her monthly sales targets since joining the company.",
+        "options": [
+          "consistently",
+          "consistent",
+          "consistency",
+          "consist"
+        ],
+        "answer": 0,
+        "hint": "has と exceeded の間。動詞を修飾するのはどの品詞？",
+        "explanation": "副詞 consistently（一貫して）が exceeded を修飾する。consistent は形容詞、consistency は名詞、consist は動詞。"
+      },
+      {
+        "id": "x26",
+        "type": "副詞",
+        "ja": "この駐車場はホテルの宿泊客専用になっている。",
+        "sentence": "This parking area is reserved _______ for hotel guests.",
+        "options": [
+          "exclusive",
+          "nearly",
+          "exclusively",
+          "rarely"
+        ],
+        "answer": 2,
+        "hint": "reserved for ～ を強めて「〜だけのために」とする語は？",
+        "explanation": "exclusively（もっぱら・〜専用に）は副詞。exclusive は形容詞、nearly は「ほとんど」、rarely は「めったに〜ない」。"
+      },
+      {
+        "id": "x27",
+        "type": "副詞",
+        "ja": "顧客からの問い合わせにはすべて迅速に回答すべきだ。",
+        "sentence": "All inquiries from customers should be answered _______.",
+        "options": [
+          "prompt",
+          "promptly",
+          "lately",
+          "nearly"
+        ],
+        "answer": 1,
+        "hint": "文は受動態で完成している。動詞 answered を後ろから修飾する語は？",
+        "explanation": "promptly（迅速に）は副詞。prompt は形容詞、lately は「最近」、nearly は「ほとんど」。"
+      },
+      {
+        "id": "x28",
+        "type": "副詞",
+        "ja": "新しい生産ラインにより、製造コストが大幅に削減された。",
+        "sentence": "The new production line has reduced manufacturing costs _______.",
+        "options": [
+          "considerable",
+          "consideration",
+          "considerate",
+          "considerably"
+        ],
+        "answer": 3,
+        "hint": "「主語＋動詞＋目的語」が完成している。文末で動詞を修飾するのはどの品詞？",
+        "explanation": "considerably（かなり）は副詞。considerable は形容詞、consideration は名詞、considerate は「思いやりのある」で別の語。"
+      },
+      {
+        "id": "x29",
+        "type": "接続副詞",
+        "ja": "CEOは式典に出席できなかった。代わりに副社長がスピーチを行った。",
+        "sentence": "The CEO could not attend the ceremony. _______, the vice president gave the speech.",
+        "options": [
+          "Otherwise",
+          "Moreover",
+          "Instead",
+          "Nevertheless"
+        ],
+        "answer": 2,
+        "hint": "前の文で「できなかったこと」を、後ろの文で別の人が埋めている。",
+        "explanation": "Instead（その代わりに）。Otherwise は「さもなければ」、Moreover は追加、Nevertheless は逆接。"
+      },
+      {
+        "id": "x30",
+        "type": "接続詞",
+        "ja": "たとえ明日天気が悪くても、配送は予定どおり行われる。",
+        "sentence": "_______ the weather is bad tomorrow, the delivery will be made as scheduled.",
+        "options": [
+          "Even if",
+          "Because",
+          "So that",
+          "As soon as"
+        ],
+        "answer": 0,
+        "hint": "「天気が悪い」と「予定どおり」は本来ぶつかる内容。",
+        "explanation": "Even if（たとえ〜でも）は譲歩。Because は理由、So that は目的、As soon as は「〜するとすぐに」。"
+      },
+      {
+        "id": "x31",
+        "type": "接続詞",
+        "ja": "当初の講演者が病気のため、キム博士が代わりにプレゼンテーションを行う。",
+        "sentence": "_______ the original speaker is ill, Dr. Kim will give the presentation instead.",
+        "options": [
+          "Despite",
+          "However",
+          "Unless",
+          "Since"
+        ],
+        "answer": 3,
+        "hint": "前半は後半の「理由」。後ろに「主語＋動詞」が続いている。",
+        "explanation": "Since（〜なので）は理由の接続詞。Despite は前置詞、However は副詞で節をつなげない。Unless は意味が合わない。"
+      },
+      {
+        "id": "x32",
+        "type": "副詞",
+        "ja": "参加者のほぼ全員がワークショップを有益だと評価した。",
+        "sentence": "_______ all of the participants rated the workshop as useful.",
+        "options": [
+          "Near",
+          "Nearly",
+          "Most",
+          "Mostly"
+        ],
+        "answer": 1,
+        "hint": "all を修飾して「ほとんどすべて」を作れる語は？",
+        "explanation": "Nearly all（ほぼすべて）。Near は形容詞・前置詞、Most は Most of the ～ の形で all とは並ばない、Mostly は all を修飾しない。"
       }
     ];
 
@@ -2408,6 +2939,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     const LS_THINKING_LEVEL = 'toeic_p5_thinking_level';
     const LS_QUESTIONS = 'toeic_p5_byok_questions_v1';
     const LS_PROGRESS = 'toeic_p5_byok_progress_v1';
+    const LS_EXTRA_PROGRESS = 'toeic_p5_byok_extra_progress_v1';
     const LS_CHATS = 'toeic_p5_byok_chats_v1';
     const LS_USAGE = 'toeic_p5_byok_usage_v1';
 
@@ -2423,6 +2955,12 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     let progress = { answers: {}, totalAnswered: 0, totalCorrect: 0, totalTimeMs: 0 };
     let chatHistories = {};
     let usageStats = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, costUsd: 0 };
+
+    let p5Mode = 'main';
+    let extraProgress = { answers: {} };
+    let extraFilterMode = 'all';
+    let currentExtraQuestion = EXTRA_P5_QUESTIONS[0];
+    const extraHintsUsed = new Set();
 
     let activePart = 'part5'; // 'part5' | 'part6' | 'part7'
     let passageIndex = { part6: 0, part7: 0 };
@@ -2458,6 +2996,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         updateUsageUI();
         updateStatsAndFiltersUI();
         updatePartTabsUI();
+        renderExtraQuestion();
         renderCurrentView();
       } catch (err) {
         console.error('Initialization error:', err);
@@ -2653,6 +3192,12 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       }
 
       try {
+        extraProgress = normalizeExtraProgress(JSON.parse(localStorage.getItem(LS_EXTRA_PROGRESS)));
+      } catch (e) {
+        extraProgress = { answers: {} };
+      }
+
+      try {
         const cRaw = localStorage.getItem(LS_CHATS);
         chatHistories = cRaw ? JSON.parse(cRaw) : {};
       } catch (e) {
@@ -2773,8 +3318,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       });
     }
 
-    function renderP5AnswerStatus(rec) {
-      const status = document.getElementById('p5-answer-status');
+    function renderP5AnswerStatus(rec, statusId = 'p5-answer-status') {
+      const status = document.getElementById(statusId);
       status.dataset.state = rec ? (rec.isCorrect ? 'correct' : 'wrong') : 'unanswered';
       status.textContent = rec ? (rec.isCorrect ? '✓ 正解' : '✕ 不正解') : '未解答';
       status.className = 'px-2 py-0.5 rounded-md text-[11px] ' + (rec
@@ -2782,21 +3327,21 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         : 'font-medium bg-slate-100 text-slate-500');
     }
 
-    function renderP5QuestionStrip() {
-      const strip = document.getElementById('p5-question-strip');
+    function renderP5QuestionStrip(stripId = 'p5-question-strip', deck = questions, answers = progress.answers, displayedId = currentQuestionId, prefix = 'Q') {
+      const strip = document.getElementById(stripId);
       strip.innerHTML = '';
-      questions.forEach((q, idx) => {
-        const rec = progress.answers[q.id];
+      deck.forEach((q, idx) => {
+        const rec = answers[q.id];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.qId = q.id;
         btn.dataset.state = rec ? (rec.isCorrect ? 'correct' : 'wrong') : 'unanswered';
-        btn.setAttribute('aria-label', `Q${idx + 1} ${rec ? (rec.isCorrect ? '正解' : '不正解') : '未解答'}`);
-        btn.textContent = `Q${idx + 1}${rec ? (rec.isCorrect ? ' ✓' : ' ✕') : ''}`;
+        btn.setAttribute('aria-label', `${prefix}${idx + 1} ${rec ? (rec.isCorrect ? '正解' : '不正解') : '未解答'}`);
+        btn.textContent = `${prefix}${idx + 1}${rec ? (rec.isCorrect ? ' ✓' : ' ✕') : ''}`;
         btn.className = 'shrink-0 min-h-[28px] px-2.5 py-1 rounded-md border text-xs font-semibold ' + (rec
           ? (rec.isCorrect ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-rose-100 text-rose-800 border-rose-200')
           : 'bg-white text-slate-600 border-slate-200');
-        if (q.id === currentQuestionId) {
+        if (q.id === displayedId) {
           btn.setAttribute('aria-current', 'true');
           btn.classList.add('ring-2', 'ring-indigo-600');
         }
@@ -2900,12 +3445,205 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function isExtraActive() {
+      return activePart === 'part5' && p5Mode === 'extra';
+    }
+
     function renderCurrentView() {
-      if (activePart === 'part5') {
+      if (isExtraActive()) {
+        stopTimer();
+        document.getElementById('timer-display').textContent = '--';
+        clearQuotedSelection();
+        renderExtraQuestion();
+        renderExtraChat();
+      } else if (activePart === 'part5') {
         renderCurrentQuestion();
       } else {
         renderCurrentPassageSet();
       }
+    }
+
+    function switchP5Mode(mode) {
+      if (mode === p5Mode) return;
+      p5Mode = mode;
+      for (const btn of document.querySelectorAll('#p5-mode-switch [data-p5-mode]')) {
+        const selected = btn.dataset.p5Mode === mode;
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition ' + (selected
+          ? 'bg-indigo-600 text-white shadow-2xs'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100');
+      }
+      document.getElementById('p5-main-view').classList.toggle('hidden', mode !== 'main');
+      document.getElementById('p5-extra-view').classList.toggle('hidden', mode !== 'extra');
+      renderCurrentView();
+      document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== PART 5 EXTRA ====================
+    function normalizeExtraProgress(data) {
+      const answers = {};
+      for (const q of EXTRA_P5_QUESTIONS) {
+        const rec = data?.answers?.[q.id];
+        if (Number.isInteger(rec?.selected) && rec.selected >= 0 && rec.selected < q.options.length &&
+            typeof rec.isCorrect === 'boolean' && typeof rec.hintUsed === 'boolean') {
+          answers[q.id] = { selected: rec.selected, isCorrect: rec.isCorrect, hintUsed: rec.hintUsed };
+        }
+      }
+      return { answers };
+    }
+
+    function saveExtraProgress() {
+      try { localStorage.setItem(LS_EXTRA_PROGRESS, JSON.stringify(extraProgress)); } catch (e) { console.error(e); }
+    }
+
+    function getFilteredExtraQuestions(mode = extraFilterMode) {
+      if (mode === 'all') return EXTRA_P5_QUESTIONS;
+      return EXTRA_P5_QUESTIONS.filter(q => {
+        const rec = extraProgress.answers[q.id];
+        return mode === 'unanswered' ? !rec : rec && !rec.isCorrect;
+      });
+    }
+
+    function setExtraHintVisible(visible) {
+      const hint = document.getElementById('p5x-hint');
+      const btn = document.getElementById('btn-p5x-hint');
+      hint.classList.toggle('hidden', !visible);
+      btn.setAttribute('aria-expanded', visible ? 'true' : 'false');
+      btn.textContent = visible ? 'ヒントを隠す' : 'ヒントを見る';
+    }
+
+    function toggleExtraHint() {
+      if (!currentExtraQuestion) return;
+      const visible = document.getElementById('p5x-hint').classList.contains('hidden');
+      const id = currentExtraQuestion.id;
+      if (visible && !extraProgress.answers[id]) extraHintsUsed.add(id);
+      setExtraHintVisible(visible);
+    }
+
+    function renderExtraQuestion() {
+      const list = getFilteredExtraQuestions();
+      const q = currentExtraQuestion;
+      for (const btn of document.querySelectorAll('.p5x-filter-btn')) {
+        const mode = btn.dataset.filter;
+        const palette = mode === extraFilterMode
+          ? (mode === 'mistakes' ? 'bg-rose-600 text-white' : 'bg-indigo-600 text-white')
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        btn.className = 'p5x-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + palette;
+        document.getElementById('p5x-count-' + mode).textContent = getFilteredExtraQuestions(mode).length;
+      }
+      renderP5QuestionStrip('p5x-question-strip', EXTRA_P5_QUESTIONS, extraProgress.answers, q?.id, 'X');
+      const deckIndex = EXTRA_P5_QUESTIONS.indexOf(q);
+      const position = list.filter(item => EXTRA_P5_QUESTIONS.indexOf(item) < deckIndex).length + 1;
+      document.getElementById('p5x-counter').textContent = q && list.length
+        ? `X ${Math.min(position, list.length)} / ${list.length}`
+        : 'X 0 / 0';
+      document.getElementById('p5x-question-card').classList.toggle('hidden', !q);
+      const empty = document.getElementById('p5x-empty-state');
+      empty.classList.toggle('hidden', Boolean(q));
+      if (!q) {
+        empty.textContent = extraFilterMode === 'mistakes' ? '要復習の問題はありません' : '未解答の問題はありません';
+        return;
+      }
+
+      const rec = extraProgress.answers[q.id];
+      renderP5AnswerStatus(rec, 'p5x-answer-status');
+      document.getElementById('p5x-type').textContent = q.type;
+      document.getElementById('p5x-translation').textContent = q.ja;
+      document.getElementById('p5x-hint').textContent = q.hint;
+
+      const blank = rec
+        ? `<span class="inline-block px-2 py-0.5 mx-0.5 rounded bg-emerald-100 text-emerald-900 font-bold border-b-2 border-emerald-500">${escapeHtml(q.options[q.answer])}</span>`
+        : '<span class="inline-block min-w-[5rem] border-b-2 border-indigo-500 align-baseline">&nbsp;</span>';
+      document.getElementById('p5x-sentence').innerHTML = escapeHtml(q.sentence).replace('_______', () => blank);
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const options = document.getElementById('p5x-options');
+      options.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = Boolean(rec);
+        let palette = 'border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/40';
+        let letterPalette = 'bg-slate-100 text-slate-700 group-hover:bg-indigo-600 group-hover:text-white';
+        if (rec) {
+          if (idx === q.answer) {
+            palette = 'border-emerald-500 bg-emerald-50/70';
+            letterPalette = 'bg-emerald-600 text-white';
+          } else if (idx === rec.selected) {
+            palette = 'border-rose-400 bg-rose-50/70';
+            letterPalette = 'bg-rose-600 text-white';
+          } else {
+            palette = 'border-slate-200 bg-slate-50/60 opacity-60';
+          }
+        }
+        btn.className = 'p5x-option-btn group flex items-center gap-3 w-full text-left p-3.5 rounded-xl border-2 transition-all ' + palette;
+        btn.innerHTML = `
+          <span class="w-8 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${letterPalette}">(${letters[idx]})</span>
+          <span class="font-medium text-slate-800 text-sm sm:text-base">${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => handleExtraAnswer(idx));
+        options.appendChild(btn);
+      });
+
+      const result = document.getElementById('p5x-result');
+      result.className = 'hidden';
+      result.textContent = '';
+      delete result.dataset.state;
+      if (rec) {
+        result.dataset.state = rec.isCorrect ? 'correct' : 'wrong';
+        result.className = 'mt-4 rounded-xl border px-4 py-3 text-sm font-bold ' + (rec.isCorrect
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          : 'bg-rose-50 border-rose-200 text-rose-900');
+        const title = rec.isCorrect ? '正解！' : `不正解 — 正解は (${letters[q.answer]}) ${q.options[q.answer]}`;
+        result.textContent = title + (rec.hintUsed ? '（ヒントあり）' : '');
+      }
+      const explanation = document.getElementById('p5x-explanation');
+      explanation.textContent = rec ? q.explanation : '';
+      explanation.classList.toggle('hidden', !rec);
+      document.getElementById('btn-p5x-next-after').classList.toggle('hidden', !rec);
+      document.getElementById('btn-p5x-retry').classList.toggle('hidden', !rec);
+    }
+
+    function renderExtraChat() {
+      const ctx = getActiveAiContext();
+      renderChatForQuestion(ctx?.data, ctx?.label);
+      if (!ctx) document.getElementById('ai-spoiler-badge').classList.add('hidden');
+    }
+
+    function showExtraQuestion(q) {
+      currentExtraQuestion = q || null;
+      setExtraHintVisible(false);
+      clearQuotedSelection();
+      renderExtraQuestion();
+      renderExtraChat();
+    }
+
+    function handleExtraAnswer(idx) {
+      const q = currentExtraQuestion;
+      if (!q || extraProgress.answers[q.id]) return;
+      extraProgress.answers[q.id] = { selected: idx, isCorrect: idx === q.answer, hintUsed: extraHintsUsed.has(q.id) };
+      extraHintsUsed.delete(q.id);
+      saveExtraProgress();
+      renderExtraQuestion();
+      updateSpoilerBadge();
+    }
+
+    function moveExtraQuestion(direction) {
+      const list = getFilteredExtraQuestions();
+      const deck = EXTRA_P5_QUESTIONS;
+      const current = deck.indexOf(currentExtraQuestion);
+      // Use the full deck's order when an answer removes the current question from the filter.
+      const ordered = direction === 1 ? list : [...list].reverse();
+      const target = ordered.find(q => (deck.indexOf(q) - current) * direction > 0);
+      showExtraQuestion(target || ordered[0]);
+      document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshExtraProgress() {
+      const list = getFilteredExtraQuestions();
+      if (!list.includes(currentExtraQuestion)) currentExtraQuestion = list[0] || null;
+      setExtraHintVisible(false);
+      if (!isExtraActive()) renderExtraQuestion();
     }
 
     // ==================== TIMER ====================
@@ -3228,7 +3966,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         startTimer();
       }
 
-      renderChatForQuestion(q, globalIdx);
+      renderChatForQuestion(q, `Q${globalIdx}`);
     }
 
     function handleAnswer(selectedIdx) {
@@ -3402,6 +4140,17 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
     // ==================== AI SIDEBAR & PER-QUESTION CHAT ====================
     function getActiveAiContext() {
+      if (isExtraActive()) {
+        const q = currentExtraQuestion;
+        if (!q) return null;
+        return {
+          type: 'part5extra',
+          threadId: q.id,
+          label: `Extra X${EXTRA_P5_QUESTIONS.indexOf(q) + 1}`,
+          data: q,
+          allSolved: Boolean(extraProgress.answers[q.id])
+        };
+      }
       if (activePart === 'part5') {
         const q = getCurrentQuestion();
         if (!q) return null;
@@ -3468,7 +4217,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         badge.textContent = '解説モード';
         badge.className = 'px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-semibold text-[11px]';
       } else {
-        badge.textContent = ctx.type === 'part5' ? 'ネタバレ防止中' : `未解答あり (${ctx.solvedCount}/${ctx.totalCount})`;
+        badge.textContent = ctx.type === 'part5' || ctx.type === 'part5extra' ? 'ネタバレ防止中' : `未解答あり (${ctx.solvedCount}/${ctx.totalCount})`;
         badge.className = 'px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold text-[11px]';
       }
     }
@@ -3508,7 +4257,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       msgBox.scrollTop = msgBox.scrollHeight;
     }
 
-    function renderChatForQuestion(q, globalIdx) {
+    function renderChatForQuestion(q, label) {
       const titleEl = document.getElementById('ai-sidebar-title');
       const msgBox = document.getElementById('chat-messages');
       const mobileBadge = document.getElementById('mobile-ai-badge');
@@ -3520,7 +4269,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         return;
       }
 
-      titleEl.textContent = `Q${globalIdx} のAIチューター`;
+      titleEl.textContent = `${label} のAIチューター`;
       updateSpoilerBadge();
 
       const history = chatHistories[q.id] || [];
@@ -3535,7 +4284,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       if (history.length === 0) {
         msgBox.innerHTML = `
           <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed shadow-2xs">
-            <p class="font-bold text-slate-800 mb-1">Q${globalIdx} 専用の質問スレッド</p>
+            <p class="font-bold text-slate-800 mb-1">${label} 専用の質問スレッド</p>
             <p>この問題文・選択肢・解説を把握済みです。画面内のテキストを選択して「AIに聞く」を押すか、下のチップから質問してください。</p>
             <p class="text-[11px] text-amber-700 mt-2">※解答前に質問した場合は、ネタバレ防止のためヒントのみお答えします。</p>
           </div>
@@ -3779,12 +4528,29 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
     function buildSystemPrompt(ctx) {
       const letters = ['A', 'B', 'C', 'D'];
-      if (ctx.type === 'part5') {
+      if (ctx.type === 'part5' || ctx.type === 'part5extra') {
         const q = ctx.data;
+        const isExtra = ctx.type === 'part5extra';
+        const selected = isExtra ? extraProgress.answers[q.id]?.selected : currentSelectedOption;
         const optionsText = q.options.map((o, i) => `(${letters[i]}) ${o}`).join(' / ');
-        const spoilerRule = isAnsweredCurrent
-          ? `ユーザーはこの問題に解答済みです（選択: ${currentSelectedOption !== null ? letters[currentSelectedOption] : '不明'}）。正解（${letters[q.answer]}）と解説を踏まえて詳しく回答してください。`
+        const spoilerRule = ctx.allSolved
+          ? `ユーザーはこの問題に解答済みです（選択: ${letters[selected] || '不明'}）。正解（${letters[q.answer]}）と解説を踏まえて詳しく回答してください。`
           : `【重要：ネタバレ防止ガード】ユーザーはまだこの問題に解答していません。正解の選択肢（${letters[q.answer]}）や答えを直接教えることは絶対に避け、考えるためのヒント・着眼点・文法/語彙の視座のみを提示してください。`;
+
+        if (isExtra) {
+          return [
+            `あなたはTOEIC 900点突破を目指す学習者をサポートする専属AIチューターです。簡潔かつ的確で、実践的な英語解説を行ってください。`,
+            spoilerRule,
+            `【対象問題（Part 5 ${ctx.label}）】`,
+            `・種類: ${q.type}`,
+            `・日本語訳: ${q.ja}`,
+            `・英文: ${q.sentence}`,
+            `・選択肢: ${optionsText}`,
+            `・正解: (${letters[q.answer]}) ${q.options[q.answer]}`,
+            `・ヒント: ${q.hint}`,
+            `・解説: ${q.explanation}`
+          ].join('\n');
+        }
 
         return [
           `あなたはTOEIC 900点突破を目指す学習者をサポートする専属AIチューターです。簡潔かつ的確で、実践的な英語解説を行ってください。`,
@@ -4058,9 +4824,10 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         : trimmed;
 
       if (!chatHistories[threadId]) chatHistories[threadId] = [];
+      const history = chatHistories[threadId];
 
       if (!existingUserMessage) {
-        chatHistories[threadId].push({ role: 'user', text: displayPrompt });
+        history.push({ role: 'user', text: displayPrompt });
         saveChats();
         appendMessageBubble('user', displayPrompt);
         if (effectiveQuote) {
@@ -4068,7 +4835,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         }
       }
 
-      const contentsPayload = chatHistories[threadId].map(m => ({
+      const contentsPayload = history.map(m => ({
         role: m.role === 'user' ? 'user' : 'model',
         parts: [{ text: m.text }]
       }));
@@ -4079,7 +4846,9 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
       const statusBubble = createStatusBubble(`考え中 (${thinkingLevel})...`);
 
+      const isCurrentThread = () => chatHistories[threadId] === history && getActiveAiContext()?.threadId === threadId;
       const retryAction = () => {
+        if (!isCurrentThread()) return;
         sendChatMessage(displayPrompt, { existingUserMessage: true });
       };
 
@@ -4094,16 +4863,18 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         saveUsage();
         updateUsageUI();
 
-        chatHistories[threadId].push({ role: 'model', text: result.text, usage: result.usage });
+        if (chatHistories[threadId] !== history) return;
+        history.push({ role: 'model', text: result.text, usage: result.usage });
         saveChats();
-        appendMessageBubble('model', result.text, result.usage);
-
-        const mobileBadge = document.getElementById('mobile-ai-badge');
-        mobileBadge.textContent = chatHistories[threadId].length;
-        mobileBadge.classList.remove('hidden');
+        if (isCurrentThread()) {
+          appendMessageBubble('model', result.text, result.usage);
+          const mobileBadge = document.getElementById('mobile-ai-badge');
+          mobileBadge.textContent = history.length;
+          mobileBadge.classList.remove('hidden');
+        }
       } catch (errInfo) {
         statusBubble.remove();
-        appendErrorBubble(errInfo, retryAction);
+        if (isCurrentThread()) appendErrorBubble(errInfo, retryAction);
       } finally {
         isAiLoading = false;
         sendBtn.disabled = false;
@@ -4255,6 +5026,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         thinkingLevel,
         questions,
         progress,
+        extraProgress,
         chatHistories,
         usageStats
       };
@@ -4291,6 +5063,12 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
               totalTimeMs: Number(data.progress.totalTimeMs || 0)
             };
             saveProgress();
+          }
+          if (data.extraProgress && typeof data.extraProgress === 'object') {
+            extraProgress = normalizeExtraProgress(data.extraProgress);
+            extraHintsUsed.clear();
+            saveExtraProgress();
+            refreshExtraProgress();
           }
           if (data.chatHistories && typeof data.chatHistories === 'object') {
             chatHistories = data.chatHistories;
@@ -4393,6 +5171,37 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         btn.addEventListener('click', () => {
           switchPart(btn.dataset.part);
         });
+      });
+
+      document.querySelectorAll('#p5-mode-switch [data-p5-mode]').forEach(btn => {
+        btn.addEventListener('click', () => switchP5Mode(btn.dataset.p5Mode));
+      });
+      document.querySelectorAll('.p5x-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          extraFilterMode = btn.dataset.filter;
+          showExtraQuestion(getFilteredExtraQuestions()[0]);
+        });
+      });
+      document.getElementById('p5x-question-strip').addEventListener('click', e => {
+        const btn = e.target.closest('[data-q-id]');
+        if (!btn) return;
+        const q = EXTRA_P5_QUESTIONS.find(item => item.id === btn.dataset.qId);
+        if (!getFilteredExtraQuestions().includes(q)) extraFilterMode = 'all';
+        showExtraQuestion(q);
+      });
+      document.getElementById('btn-p5x-prev').addEventListener('click', () => moveExtraQuestion(-1));
+      document.getElementById('btn-p5x-next').addEventListener('click', () => moveExtraQuestion(1));
+      document.getElementById('btn-p5x-next-after').addEventListener('click', () => moveExtraQuestion(1));
+      document.getElementById('btn-p5x-hint').addEventListener('click', toggleExtraHint);
+      document.getElementById('btn-p5x-retry').addEventListener('click', () => {
+        const q = currentExtraQuestion;
+        if (!q || !extraProgress.answers[q.id]) return;
+        delete extraProgress.answers[q.id];
+        extraHintsUsed.delete(q.id);
+        saveExtraProgress();
+        if (!getFilteredExtraQuestions().includes(q)) extraFilterMode = 'all';
+        showExtraQuestion(q);
+        showToast('この問題の解答状態をリセットしました');
       });
 
       // Mobile Part 5 Quick-Jump Sticky Bar
@@ -4597,9 +5406,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         if (!ctx) return;
         delete chatHistories[ctx.threadId];
         saveChats();
-        if (ctx.type === 'part5') {
-          const globalIdx = questions.findIndex(item => item.id === ctx.data.id) + 1;
-          renderChatForQuestion(ctx.data, globalIdx);
+        if (ctx.type === 'part5' || ctx.type === 'part5extra') {
+          renderChatForQuestion(ctx.data, ctx.label);
         } else {
           renderChatForPassageSet(ctx.data, (passageIndex[activePart] || 0) + 1);
         }
@@ -4626,6 +5434,10 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       document.getElementById('btn-reset-all-progress').addEventListener('click', () => {
         progress = { answers: {}, totalAnswered: 0, totalCorrect: 0, totalTimeMs: 0 };
         saveProgress();
+        extraProgress = { answers: {} };
+        extraHintsUsed.clear();
+        saveExtraProgress();
+        refreshExtraProgress();
         updateStatsAndFiltersUI();
         renderCurrentView();
         closeDataModal();
@@ -4685,7 +5497,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
           currentIndex = 0;
           document.getElementById('deck-json-input').value = '';
           updateStatsAndFiltersUI();
-          renderCurrentQuestion();
+          if (!isExtraActive()) renderCurrentQuestion();
           closeDataModal();
           showToast(`${validItems.length}問をデッキに追加しました！`);
         } catch (err) {
@@ -4700,7 +5512,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         filterMode = 'all';
         currentIndex = 0;
         updateStatsAndFiltersUI();
-        renderCurrentQuestion();
+        if (!isExtraActive()) renderCurrentQuestion();
         closeDataModal();
         showToast('初期15問セットに戻しました');
       });
@@ -4712,6 +5524,20 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
         const k = e.key.toLowerCase();
+        if (p5Mode === 'extra') {
+          if (!currentExtraQuestion) return;
+          const answered = Boolean(extraProgress.answers[currentExtraQuestion.id]);
+          if (k === 'h') {
+            toggleExtraHint();
+          } else if (k === 'enter' && answered) {
+            e.preventDefault();
+            moveExtraQuestion(1);
+          } else if (!answered && /^[a-d1-4]$/.test(k)) {
+            handleExtraAnswer('abcd'.includes(k) ? 'abcd'.indexOf(k) : Number(k) - 1);
+          }
+          return;
+        }
+
         if (!isAnsweredCurrent) {
           if (k === '1' || k === 'a') handleAnswer(0);
           else if (k === '2' || k === 'b') handleAnswer(1);
