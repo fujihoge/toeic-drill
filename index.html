@@ -3531,7 +3531,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         btn.className = 'p5x-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + palette;
         document.getElementById('p5x-count-' + mode).textContent = getFilteredExtraQuestions(mode).length;
       }
-      renderP5QuestionStrip('p5x-question-strip', EXTRA_P5_QUESTIONS, extraProgress.answers, q?.id, 'X');
+      renderP5QuestionStrip('p5x-question-strip', EXTRA_P5_QUESTIONS, extraProgress.answers, q ? q.id : null, 'X');
       const deckIndex = EXTRA_P5_QUESTIONS.indexOf(q);
       const position = list.filter(item => EXTRA_P5_QUESTIONS.indexOf(item) < deckIndex).length + 1;
       document.getElementById('p5x-counter').textContent = q && list.length
