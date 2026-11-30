@@ -1,0 +1,482 @@
+[
+  {
+    "id": "x01",
+    "type": "接続詞と前置詞",
+    "ja": "出荷が2日遅れて到着したにもかかわらず、顧客は注文を取り消さなかった。",
+    "sentence": "_______ the shipment arrived two days late, the client did not cancel the order.",
+    "options": [
+      "Although",
+      "Despite",
+      "However",
+      "Therefore"
+    ],
+    "answer": 0,
+    "hint": "空所の後ろは「主語＋動詞」（the shipment arrived）の節。節と節をつなげられるのはどの品詞？　前後は「遅れた ⇔ 取り消さなかった」と逆の内容。",
+    "explanation": "Although は接続詞なので、節と節をつなげる。Despite は前置詞で後ろは名詞（句）だけ。However・Therefore は副詞なので、2 つの節をつなげない。"
+  },
+  {
+    "id": "x02",
+    "type": "接続詞と前置詞",
+    "ja": "大雨にもかかわらず、屋外での製品発表会には500人を超える来場者が集まった。",
+    "sentence": "_______ the heavy rain, the outdoor product launch drew more than 500 visitors.",
+    "options": [
+      "Although",
+      "Even though",
+      "Despite",
+      "Nevertheless"
+    ],
+    "answer": 2,
+    "hint": "空所の後ろは the heavy rain という名詞のかたまりで、動詞がない。名詞を後ろにとれるのは？",
+    "explanation": "Despite は前置詞で名詞（句）をとる。Although・Even though は接続詞なので後ろに「主語＋動詞」が必要。Nevertheless は副詞。"
+  },
+  {
+    "id": "x03",
+    "type": "接続副詞",
+    "ja": "新しいソフトウェアは高価だ。しかし、それは会社にとって毎年何千時間もの節約になる。",
+    "sentence": "The new software is expensive. _______, it will save the company thousands of hours each year.",
+    "options": [
+      "Although",
+      "However",
+      "Despite",
+      "Unless"
+    ],
+    "answer": 1,
+    "hint": "前の文はピリオドで終わっていて、空所の後ろにカンマがある。文頭で前の文との関係を示す語はどれ？",
+    "explanation": "However は接続副詞で、文頭でカンマを伴い、前の文と逆の内容を導く。Although・Unless は接続詞で 1 つの文の中で節をつなぐ。Despite は前置詞。"
+  },
+  {
+    "id": "x04",
+    "type": "接続副詞",
+    "ja": "会議室は改装中だ。そのため、今週の会議はカフェテリアで行われる。",
+    "sentence": "The conference room is being renovated. _______, this week's meeting will be held in the cafeteria.",
+    "options": [
+      "However",
+      "Otherwise",
+      "Nevertheless",
+      "Therefore"
+    ],
+    "answer": 3,
+    "hint": "前の文が「原因」、後ろの文が「結果」になっていないか確かめよう。",
+    "explanation": "Therefore（したがって）は因果を表す。However・Nevertheless は逆接、Otherwise は「さもなければ」。"
+  },
+  {
+    "id": "x05",
+    "type": "接続副詞",
+    "ja": "金曜日までに経費報告書を提出してください。さもなければ、払い戻しが来月まで遅れる可能性があります。",
+    "sentence": "Please submit your expense report by Friday. _______, your reimbursement may be delayed until next month.",
+    "options": [
+      "Therefore",
+      "Moreover",
+      "Otherwise",
+      "Similarly"
+    ],
+    "answer": 2,
+    "hint": "後ろの文は、前の文の指示を守らなかった場合に起こることになっている。",
+    "explanation": "Otherwise（そうしなければ）。Therefore は因果、Moreover は追加、Similarly は「同様に」。"
+  },
+  {
+    "id": "x06",
+    "type": "接続副詞",
+    "ja": "そのホテルは空港の近くにある。さらに、市内中心部への無料シャトルサービスも提供している。",
+    "sentence": "The hotel is located near the airport. _______, it offers a free shuttle service to the city center.",
+    "options": [
+      "Moreover",
+      "However",
+      "Otherwise",
+      "Instead"
+    ],
+    "answer": 0,
+    "hint": "前の文も後ろの文も、ホテルの「良い点」を述べている。",
+    "explanation": "Moreover（さらに）は情報を付け加える。However は逆接、Otherwise は「さもなければ」、Instead は「その代わりに」。"
+  },
+  {
+    "id": "x07",
+    "type": "接続副詞",
+    "ja": "第3四半期に売上はわずかに減少した。それにもかかわらず、会社はその年、黒字を維持した。",
+    "sentence": "Sales declined slightly in the third quarter. _______, the company remained profitable for the year.",
+    "options": [
+      "Consequently",
+      "Furthermore",
+      "Likewise",
+      "Nevertheless"
+    ],
+    "answer": 3,
+    "hint": "「売上が減った」と「黒字を維持した」は、予想に反する関係。",
+    "explanation": "Nevertheless（それにもかかわらず）は逆接。Consequently は結果、Furthermore は追加、Likewise は「同様に」。"
+  },
+  {
+    "id": "x08",
+    "type": "接続詞",
+    "ja": "部長の便が遅れない限り、会議は午前10時に始まる。",
+    "sentence": "The meeting will start at 10 A.M. _______ the director's flight is delayed.",
+    "options": [
+      "whereas",
+      "unless",
+      "otherwise",
+      "despite"
+    ],
+    "answer": 1,
+    "hint": "後ろは「主語＋動詞」の節なので接続詞が必要。会議が予定どおり始まるための「条件」になっている。",
+    "explanation": "unless（〜しない限り）は条件の接続詞。whereas は対比「〜である一方」で意味が合わない。otherwise は副詞、despite は前置詞で、節をつなげない。"
+  },
+  {
+    "id": "x09",
+    "type": "接続詞",
+    "ja": "割り当てられた業務をすべて期限内に終えることを条件に、社員は金曜日に在宅勤務をしてよい。",
+    "sentence": "Employees may work from home on Fridays, _______ they complete all assigned tasks on time.",
+    "options": [
+      "provided that",
+      "even though",
+      "so that",
+      "in spite of"
+    ],
+    "answer": 0,
+    "hint": "後半は、在宅勤務を許可するための「条件」になっている。",
+    "explanation": "provided that（〜という条件で）。even though は逆接、so that は目的、in spite of は前置詞で節をとれない。"
+  },
+  {
+    "id": "x10",
+    "type": "接続詞",
+    "ja": "チームが報告書をより慎重に見直せるように、マネージャーは締め切りを延長した。",
+    "sentence": "The manager extended the deadline _______ the team could review the report more carefully.",
+    "options": [
+      "even if",
+      "whereas",
+      "so that",
+      "because of"
+    ],
+    "answer": 2,
+    "hint": "空所の後ろに could がある。締め切りを延ばした「ねらい」を表す表現は？",
+    "explanation": "so that S can / could ～（〜できるように）は目的を表す。even if は譲歩、whereas は対比、because of は前置詞。"
+  },
+  {
+    "id": "x11",
+    "type": "接続詞",
+    "ja": "東京支社は営業に力を入れている一方で、大阪支社は製品開発を担当している。",
+    "sentence": "The Tokyo office focuses on sales, _______ the Osaka office handles product development.",
+    "options": [
+      "therefore",
+      "whereas",
+      "unless",
+      "despite"
+    ],
+    "answer": 1,
+    "hint": "2 つの支社の役割を「比べて」いる。節と節をつなげる語の中から選ぼう。",
+    "explanation": "whereas（〜である一方）は対比の接続詞。therefore は副詞で節をつなげない。unless は条件、despite は前置詞。"
+  },
+  {
+    "id": "x12",
+    "type": "接続詞",
+    "ja": "契約が締結されるとすぐに、新しい倉庫の建設が始まる。",
+    "sentence": "_______ the contract is signed, construction on the new warehouse will begin immediately.",
+    "options": [
+      "Despite",
+      "Meanwhile",
+      "Unless",
+      "Once"
+    ],
+    "answer": 3,
+    "hint": "「契約が結ばれた時点で」次のことが起こる、という時の流れになっている。",
+    "explanation": "Once は接続詞で「いったん〜すると・〜するとすぐに」。未来のことでも節の中は現在形（is signed）。Despite は前置詞、Meanwhile は副詞、Unless は意味が合わない。"
+  },
+  {
+    "id": "x13",
+    "type": "接続詞",
+    "ja": "改装が完了したので、図書館は開館時間を延長する。",
+    "sentence": "_______ the renovation is complete, the library will extend its opening hours.",
+    "options": [
+      "Even if",
+      "In case",
+      "Now that",
+      "Instead"
+    ],
+    "answer": 2,
+    "hint": "改装の完了は「すでに起きた事実」で、開館時間を延ばす理由になっている。",
+    "explanation": "Now that（今や〜なので）は理由。Even if は「たとえ〜でも」、In case は「〜の場合に備えて」、Instead は副詞。"
+  },
+  {
+    "id": "x14",
+    "type": "接続詞",
+    "ja": "工場見学の間に雨が降るといけないので、傘を持ってきてください。",
+    "sentence": "Please bring an umbrella _______ it rains during the factory tour.",
+    "options": [
+      "in case",
+      "unless",
+      "whereas",
+      "so"
+    ],
+    "answer": 0,
+    "hint": "雨はまだ降っていない。もしもの時のための準備を頼んでいる。",
+    "explanation": "in case（〜の場合に備えて）。unless は「〜しない限り」、whereas は対比、so は「だから」で意味が合わない。"
+  },
+  {
+    "id": "x15",
+    "type": "接続詞と前置詞",
+    "ja": "システムの更新中、顧客はオンラインアカウントにアクセスできない。",
+    "sentence": "_______ the system upgrade, customers will not be able to access their online accounts.",
+    "options": [
+      "While",
+      "Although",
+      "Unless",
+      "During"
+    ],
+    "answer": 3,
+    "hint": "空所の後ろは the system upgrade（名詞）。動詞がないことに注目。",
+    "explanation": "During は前置詞で名詞をとる。While は接続詞なので「主語＋動詞」が必要（While the system is being upgraded なら可）。Although・Unless も接続詞。"
+  },
+  {
+    "id": "x16",
+    "type": "接続詞と前置詞",
+    "ja": "強風のため、屋外イベントは延期された。",
+    "sentence": "The outdoor event was postponed _______ the strong winds.",
+    "options": [
+      "because",
+      "because of",
+      "since",
+      "so that"
+    ],
+    "answer": 1,
+    "hint": "後ろは the strong winds という名詞のかたまり。",
+    "explanation": "because of は前置詞の働きで名詞をとる。because・since・so that は接続詞なので節が必要。"
+  },
+  {
+    "id": "x17",
+    "type": "接続詞",
+    "ja": "委員会は、年次会議をオンラインで開くか対面で開くかをまだ決めていない。",
+    "sentence": "The committee has not yet decided _______ the annual conference will be held online or in person.",
+    "options": [
+      "whether",
+      "unless",
+      "although",
+      "despite"
+    ],
+    "answer": 0,
+    "hint": "文の後半に or があることに注目。decided の目的語になるかたまりを作る語は？",
+    "explanation": "whether A or B（A か B か）。whether 節は名詞のかたまりとして decided の目的語になる。unless・although は副詞のかたまりしか作れず、despite は前置詞。"
+  },
+  {
+    "id": "x18",
+    "type": "接続詞と前置詞",
+    "ja": "修理が終わるまで、店は閉まったままになる。",
+    "sentence": "The store will remain closed _______ the repairs are finished.",
+    "options": [
+      "by",
+      "during",
+      "until",
+      "unless"
+    ],
+    "answer": 2,
+    "hint": "remain closed は「閉まった状態が続く」。後ろは「主語＋動詞」の節。",
+    "explanation": "until は接続詞にも前置詞にもなり「〜までずっと」（継続）。by は「〜までに」（期限）の前置詞で節をとれない。during は前置詞。"
+  },
+  {
+    "id": "x19",
+    "type": "副詞",
+    "ja": "メインロビーの改装には約3週間かかる。",
+    "sentence": "The renovation of the main lobby will take _______ three weeks.",
+    "options": [
+      "approximate",
+      "approximately",
+      "approximation",
+      "approximated"
+    ],
+    "answer": 1,
+    "hint": "空所の後ろは数字（three weeks）。数字の前に置いて「およそ」を表すのはどの品詞？",
+    "explanation": "approximately は副詞で数詞を修飾する。approximate は形容詞・動詞、approximation は名詞。"
+  },
+  {
+    "id": "x20",
+    "type": "副詞",
+    "ja": "基調講演は開会の挨拶のすぐ後に始まる。",
+    "sentence": "The keynote speech will begin _______ after the opening remarks.",
+    "options": [
+      "briefly",
+      "nearly",
+      "lately",
+      "shortly"
+    ],
+    "answer": 3,
+    "hint": "after の前に置いて「〜の直後に」を表す副詞は？",
+    "explanation": "shortly after（〜のすぐ後で）。briefly は「手短に」、nearly は「ほとんど」、lately は「最近」。"
+  },
+  {
+    "id": "x21",
+    "type": "副詞",
+    "ja": "以前は金融アナリストとして働いていたチェンさんは、現在はマーケティング部を率いている。",
+    "sentence": "Ms. Chen, who _______ worked as a financial analyst, now leads the marketing department.",
+    "options": [
+      "lately",
+      "soon",
+      "previously",
+      "yet"
+    ],
+    "answer": 2,
+    "hint": "worked（過去形）と now の対比に注目。",
+    "explanation": "previously（以前に）。lately は主に現在完了と使い「最近」、soon は「まもなく」、yet は否定文・疑問文で使う。"
+  },
+  {
+    "id": "x22",
+    "type": "副詞",
+    "ja": "顧客はすでに予算を承認しているので、来週プロジェクトを開始できる。",
+    "sentence": "The client has _______ approved the budget, so we can start the project next week.",
+    "options": [
+      "already",
+      "yet",
+      "still",
+      "ever"
+    ],
+    "answer": 0,
+    "hint": "肯定文の現在完了。「もう〜した」という意味になる語は？",
+    "explanation": "already は肯定文で「すでに」。yet は否定文・疑問文、still は「まだ（続いている）」、ever は疑問文や最上級と使う。"
+  },
+  {
+    "id": "x23",
+    "type": "副詞",
+    "ja": "合併は先月発表されたが、両社はまだ最終条件を交渉している。",
+    "sentence": "Although the merger was announced last month, the two companies are _______ negotiating the final terms.",
+    "options": [
+      "already",
+      "yet",
+      "ever",
+      "still"
+    ],
+    "answer": 3,
+    "hint": "進行形 are negotiating と一緒に、今も続いていることを表す。",
+    "explanation": "still（まだ・依然として）。already は「すでに」、yet は否定文・疑問文で使い、ever は意味が合わない。"
+  },
+  {
+    "id": "x24",
+    "type": "副詞",
+    "ja": "新しいプリンターはとても静かなので、動いている音がほとんど聞こえない。",
+    "sentence": "The new printer is so quiet that you can _______ hear it running.",
+    "options": [
+      "hard",
+      "hardly",
+      "nearly",
+      "almost"
+    ],
+    "answer": 1,
+    "hint": "「とても静か」なら、音は聞こえる？聞こえない？否定の意味を含む副詞を探そう。",
+    "explanation": "hardly（ほとんど〜ない）。hard は「懸命に・激しく」、nearly・almost は「もう少しで」で、聞こえる側の意味になる。"
+  },
+  {
+    "id": "x25",
+    "type": "副詞",
+    "ja": "パテルさんは入社以来、一貫して月間売上目標を上回っている。",
+    "sentence": "Ms. Patel has _______ exceeded her monthly sales targets since joining the company.",
+    "options": [
+      "consistently",
+      "consistent",
+      "consistency",
+      "consist"
+    ],
+    "answer": 0,
+    "hint": "has と exceeded の間。動詞を修飾するのはどの品詞？",
+    "explanation": "副詞 consistently（一貫して）が exceeded を修飾する。consistent は形容詞、consistency は名詞、consist は動詞。"
+  },
+  {
+    "id": "x26",
+    "type": "副詞",
+    "ja": "この駐車場はホテルの宿泊客専用になっている。",
+    "sentence": "This parking area is reserved _______ for hotel guests.",
+    "options": [
+      "exclusive",
+      "nearly",
+      "exclusively",
+      "rarely"
+    ],
+    "answer": 2,
+    "hint": "reserved for ～ を強めて「〜だけのために」とする語は？",
+    "explanation": "exclusively（もっぱら・〜専用に）は副詞。exclusive は形容詞、nearly は「ほとんど」、rarely は「めったに〜ない」。"
+  },
+  {
+    "id": "x27",
+    "type": "副詞",
+    "ja": "顧客からの問い合わせにはすべて迅速に回答すべきだ。",
+    "sentence": "All inquiries from customers should be answered _______.",
+    "options": [
+      "prompt",
+      "promptly",
+      "lately",
+      "nearly"
+    ],
+    "answer": 1,
+    "hint": "文は受動態で完成している。動詞 answered を後ろから修飾する語は？",
+    "explanation": "promptly（迅速に）は副詞。prompt は形容詞、lately は「最近」、nearly は「ほとんど」。"
+  },
+  {
+    "id": "x28",
+    "type": "副詞",
+    "ja": "新しい生産ラインにより、製造コストが大幅に削減された。",
+    "sentence": "The new production line has reduced manufacturing costs _______.",
+    "options": [
+      "considerable",
+      "consideration",
+      "considerate",
+      "considerably"
+    ],
+    "answer": 3,
+    "hint": "「主語＋動詞＋目的語」が完成している。文末で動詞を修飾するのはどの品詞？",
+    "explanation": "considerably（かなり）は副詞。considerable は形容詞、consideration は名詞、considerate は「思いやりのある」で別の語。"
+  },
+  {
+    "id": "x29",
+    "type": "接続副詞",
+    "ja": "CEOは式典に出席できなかった。代わりに副社長がスピーチを行った。",
+    "sentence": "The CEO could not attend the ceremony. _______, the vice president gave the speech.",
+    "options": [
+      "Otherwise",
+      "Moreover",
+      "Instead",
+      "Nevertheless"
+    ],
+    "answer": 2,
+    "hint": "前の文で「できなかったこと」を、後ろの文で別の人が埋めている。",
+    "explanation": "Instead（その代わりに）。Otherwise は「さもなければ」、Moreover は追加、Nevertheless は逆接。"
+  },
+  {
+    "id": "x30",
+    "type": "接続詞",
+    "ja": "たとえ明日天気が悪くても、配送は予定どおり行われる。",
+    "sentence": "_______ the weather is bad tomorrow, the delivery will be made as scheduled.",
+    "options": [
+      "Even if",
+      "Because",
+      "So that",
+      "As soon as"
+    ],
+    "answer": 0,
+    "hint": "「天気が悪い」と「予定どおり」は本来ぶつかる内容。",
+    "explanation": "Even if（たとえ〜でも）は譲歩。Because は理由、So that は目的、As soon as は「〜するとすぐに」。"
+  },
+  {
+    "id": "x31",
+    "type": "接続詞",
+    "ja": "当初の講演者が病気のため、キム博士が代わりにプレゼンテーションを行う。",
+    "sentence": "_______ the original speaker is ill, Dr. Kim will give the presentation instead.",
+    "options": [
+      "Despite",
+      "However",
+      "Unless",
+      "Since"
+    ],
+    "answer": 3,
+    "hint": "前半は後半の「理由」。後ろに「主語＋動詞」が続いている。",
+    "explanation": "Since（〜なので）は理由の接続詞。Despite は前置詞、However は副詞で節をつなげない。Unless は意味が合わない。"
+  },
+  {
+    "id": "x32",
+    "type": "副詞",
+    "ja": "参加者のほぼ全員がワークショップを有益だと評価した。",
+    "sentence": "_______ all of the participants rated the workshop as useful.",
+    "options": [
+      "Near",
+      "Nearly",
+      "Most",
+      "Mostly"
+    ],
+    "answer": 1,
+    "hint": "all を修飾して「ほとんどすべて」を作れる語は？",
+    "explanation": "Nearly all（ほぼすべて）。Near は形容詞・前置詞、Most は Most of the ～ の形で all とは並ばない、Mostly は all を修飾しない。"
+  }
+]
