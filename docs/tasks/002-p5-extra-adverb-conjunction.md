@@ -1,6 +1,6 @@
 # 002: Part 5 に副詞・接続詞の Extra ドリルを足す
 
-- 状態: 未着手
+- 状態: PR #7
 - ブランチ: `feat/002-p5-extra-adverb-conjunction`
 - 関連: `docs/tasks/001-p5-answered-state.md`（回答状態の復元・番号ストリップ・解き直す。この仕様はその仕組みをまねる）、問題データ `docs/tasks/data/002-extra-questions.json`
 
