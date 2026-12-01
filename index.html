@@ -568,7 +568,8 @@
             <span id="p5x-type" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600"></span>
             <span id="p5x-answer-status" data-state="unanswered" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500">未解答</span>
           </div>
-          <p id="p5x-translation" lang="ja" class="text-sm text-slate-600 leading-relaxed mb-2"></p>
+          <button id="btn-p5x-translation" type="button" aria-expanded="false" aria-controls="p5x-translation" class="mb-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 text-xs font-medium transition">日本語訳を見る</button>
+          <p id="p5x-translation" lang="ja" class="hidden text-sm text-slate-600 leading-relaxed mb-2"></p>
           <p id="p5x-sentence" lang="en" class="text-base sm:text-xl font-medium text-slate-900 leading-relaxed mb-6"></p>
           <div id="p5x-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
 
@@ -3453,6 +3454,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       if (isExtraActive()) {
         stopTimer();
         document.getElementById('timer-display').textContent = '--';
+        setExtraTranslationVisible(false);
         clearQuotedSelection();
         renderExtraQuestion();
         renderExtraChat();
@@ -3502,6 +3504,20 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         const rec = extraProgress.answers[q.id];
         return mode === 'unanswered' ? !rec : rec && !rec.isCorrect;
       });
+    }
+
+    function setExtraTranslationVisible(visible) {
+      const translation = document.getElementById('p5x-translation');
+      const btn = document.getElementById('btn-p5x-translation');
+      translation.classList.toggle('hidden', !visible);
+      btn.setAttribute('aria-expanded', visible ? 'true' : 'false');
+      btn.textContent = visible ? '日本語訳を隠す' : '日本語訳を見る';
+    }
+
+    function toggleExtraTranslation() {
+      if (!currentExtraQuestion) return;
+      const visible = document.getElementById('p5x-translation').classList.contains('hidden');
+      setExtraTranslationVisible(visible);
     }
 
     function setExtraHintVisible(visible) {
@@ -3612,6 +3628,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
     function showExtraQuestion(q) {
       currentExtraQuestion = q || null;
+      setExtraTranslationVisible(false);
       setExtraHintVisible(false);
       clearQuotedSelection();
       renderExtraQuestion();
@@ -3642,6 +3659,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     function refreshExtraProgress() {
       const list = getFilteredExtraQuestions();
       if (!list.includes(currentExtraQuestion)) currentExtraQuestion = list[0] || null;
+      setExtraTranslationVisible(false);
       setExtraHintVisible(false);
       if (!isExtraActive()) renderExtraQuestion();
     }
@@ -5192,6 +5210,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       document.getElementById('btn-p5x-prev').addEventListener('click', () => moveExtraQuestion(-1));
       document.getElementById('btn-p5x-next').addEventListener('click', () => moveExtraQuestion(1));
       document.getElementById('btn-p5x-next-after').addEventListener('click', () => moveExtraQuestion(1));
+      document.getElementById('btn-p5x-translation').addEventListener('click', toggleExtraTranslation);
       document.getElementById('btn-p5x-hint').addEventListener('click', toggleExtraHint);
       document.getElementById('btn-p5x-retry').addEventListener('click', () => {
         const q = currentExtraQuestion;
@@ -5529,6 +5548,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
           const answered = Boolean(extraProgress.answers[currentExtraQuestion.id]);
           if (k === 'h') {
             toggleExtraHint();
+          } else if (k === 'j') {
+            toggleExtraTranslation();
           } else if (k === 'enter' && answered) {
             e.preventDefault();
             moveExtraQuestion(1);
