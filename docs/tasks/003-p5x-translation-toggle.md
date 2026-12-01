@@ -1,6 +1,6 @@
 # 003: Extra の日本語訳を最初は隠し、ボタンで表示する
 
-- 状態: 未着手
+- 状態: PR #11
 - ブランチ: `feat/003-p5x-translation-toggle`
 - 関連: `docs/tasks/002-p5-extra-adverb-conjunction.md`（Extra ページ本体。この仕様は 002 の「日本語訳は常に表示」を置き換える）
 
