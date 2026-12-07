@@ -164,6 +164,7 @@
     /* lime の光は主役のボタンと選択中のタブにだけ（暗い表示のみ。明るい表示では --glow が無いので付かない） */
     .part-tab-btn.bg-indigo-600 { box-shadow: var(--glow, none); }
     #api-modal, #data-modal { background-color: var(--backdrop); }
+    .mock-selection[aria-pressed="true"] { --c-white: var(--accent-ink); }
     input, select, textarea { background-color: var(--panel); color: var(--ink); }
     input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent); }
     ::selection { background: var(--emph-bg); color: var(--ink); }
@@ -314,7 +315,7 @@
         </div>
       </div>
 
-      <!-- Right Controls: Stats, Data Modal, API Settings -->
+      <!-- Right Controls: Stats, Mock Record, Data Modal, API Settings -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <!-- Accuracy Pill -->
         <div class="hidden md:flex items-center gap-2.5 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200 text-xs">
@@ -336,6 +337,13 @@
           </svg>
           <span id="timer-display">0.0s</span>
         </div>
+
+        <button id="btn-open-mock" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition" title="模試記録" aria-label="模試記録">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-6 0V4a1 1 0 011-1h4a1 1 0 011 1v1m-6 0a1 1 0 001 1h4a1 1 0 001-1m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="hidden sm:inline">模試記録</span>
+        </button>
 
         <!-- Data & Deck Button -->
         <button id="btn-open-data-modal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition shadow-2xs" title="学習履歴・問題データ管理">
@@ -865,7 +873,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">1. 学習データの一括バックアップ（APIキーは除外）</h3>
           <p class="text-xs text-slate-600">
-            正誤履歴・追加した問題デッキ・問題ごとのAIチャット履歴を1つのJSONファイルに保存・復元できます。
+            正誤履歴・追加した問題デッキ・問題ごとのAIチャット履歴・模試記録を1つのJSONファイルに保存・復元できます。
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
@@ -912,6 +920,49 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== MOCK ANSWER SHEET ==================== -->
+  <section id="mock-panel" class="fixed inset-0 z-50 hidden overflow-hidden flex-col bg-slate-50 text-slate-900" role="dialog" aria-modal="true" aria-labelledby="mock-title">
+    <div class="shrink-0 border-b border-slate-200 bg-white">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
+        <h2 id="mock-title" class="text-base font-semibold">模試記録</h2>
+        <button id="btn-close-mock" type="button" class="min-h-10 px-3 rounded-xl border border-slate-200 text-sm hover:bg-slate-50">閉じる</button>
+      </div>
+    </div>
+    <div id="mock-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pt-36">
+      <div class="max-w-3xl mx-auto px-3 sm:px-5">
+        <div class="my-3 grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="mock-test-select" class="block mb-1 text-xs font-semibold">模試</label>
+            <select id="mock-test-select" class="w-full min-h-10 rounded-xl border border-slate-300 px-2 text-base sm:text-sm"></select>
+          </div>
+          <div class="min-w-0">
+            <label for="mock-test-name" class="block mb-1 text-xs font-semibold">模試の名前</label>
+            <input id="mock-test-name" type="text" class="w-full min-h-10 rounded-xl border border-slate-300 px-2 text-base sm:text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:col-span-2">
+            <button id="btn-mock-new" type="button" class="min-h-10 px-2 rounded-xl border border-slate-200 hover:bg-slate-50">新しい模試</button>
+            <button id="btn-mock-export" type="button" class="min-h-10 px-2 rounded-xl border border-slate-200 hover:bg-slate-50">JSON を書き出す</button>
+            <button id="btn-mock-copy" type="button" class="min-h-10 px-2 rounded-xl border border-slate-200 hover:bg-slate-50">JSON をコピー</button>
+            <button id="btn-mock-delete" type="button" class="min-h-10 px-2 rounded-xl text-rose-700 hover:bg-rose-50" aria-controls="btn-mock-delete-confirm" aria-expanded="false">この模試を削除</button>
+            <button id="btn-mock-delete-confirm" type="button" class="hidden min-h-10 px-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-300 font-semibold">本当に削除する</button>
+          </div>
+        </div>
+        <div class="sticky top-0 z-10 space-y-2 bg-slate-50 py-2 border-b border-slate-200">
+          <p id="mock-summary" class="text-sm font-semibold" aria-live="polite"></p>
+          <div id="mock-parts" class="grid grid-cols-7 gap-1" role="group" aria-label="Part"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1" role="group" aria-label="入力モード">
+              <button type="button" data-mock-mode="mine" aria-pressed="true" class="mock-selection min-h-10 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white font-semibold">自分の答え</button>
+              <button type="button" data-mock-mode="key" aria-pressed="false" class="mock-selection min-h-10 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white font-semibold">正解</button>
+            </div>
+            <button id="btn-mock-next-blank" type="button" class="min-h-10 px-2.5 rounded-xl border border-indigo-300 bg-white text-indigo-600 hover:bg-indigo-50 font-semibold">次の未入力へ</button>
+          </div>
+        </div>
+        <div id="mock-questions" class="space-y-1.5 py-3"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
@@ -2946,6 +2997,23 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     const LS_EXTRA_PROGRESS = 'toeic_p5_byok_extra_progress_v1';
     const LS_CHATS = 'toeic_p5_byok_chats_v1';
     const LS_USAGE = 'toeic_p5_byok_usage_v1';
+    const LS_MOCK_RECORDS = 'toeic_mock_records_v1';
+
+    // ==================== MOCK ANSWER SHEET ====================
+    const MOCK_PARTS = [
+      { part: 1, from: 1, to: 6, choices: ['A', 'B', 'C', 'D'] },
+      { part: 2, from: 7, to: 31, choices: ['A', 'B', 'C'] },
+      { part: 3, from: 32, to: 70, choices: ['A', 'B', 'C', 'D'] },
+      { part: 4, from: 71, to: 100, choices: ['A', 'B', 'C', 'D'] },
+      { part: 5, from: 101, to: 130, choices: ['A', 'B', 'C', 'D'] },
+      { part: 6, from: 131, to: 146, choices: ['A', 'B', 'C', 'D'] },
+      { part: 7, from: 147, to: 200, choices: ['A', 'B', 'C', 'D'] }
+    ];
+    const MOCK_QUESTION_COUNT = MOCK_PARTS.at(-1).to;
+    const MOCK_NOTE_LIMIT = 500;
+    let mockRecords;
+    let mockMode = 'mine';
+    let mockHighlightTimer;
 
     // gemini-4-hydrogen 有料枠単価 (USD / 100万トークン) & 参考為替レート
     const PRICE_INPUT_PER_M = 1.50;
@@ -5038,6 +5106,394 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       }
     }
 
+    // ==================== MOCK RECORD STORAGE ====================
+    function nextMockTestName(names) {
+      let number = 1;
+      while (names.has(`模試 ${number}`)) number += 1;
+      return `模試 ${number}`;
+    }
+
+    function normalizeMockAnswer(answer, choices) {
+      const record = {};
+      if (choices.includes(answer?.mine)) record.mine = answer.mine;
+      if (choices.includes(answer?.key)) record.key = answer.key;
+      if (answer?.unsure === true) record.unsure = true;
+      if (typeof answer?.note === 'string' && answer.note.length) {
+        record.note = answer.note.slice(0, MOCK_NOTE_LIMIT);
+      }
+      return record;
+    }
+
+    function normalizeMockRecords(value) {
+      const records = { version: 1, activeTestId: null, tests: [] };
+      if (value?.version !== 1 || !Array.isArray(value.tests)) return records;
+
+      const tests = new Map();
+      for (const test of value.tests) {
+        if (typeof test?.id === 'string' && test.id.trim() && !tests.has(test.id)) {
+          tests.set(test.id, test);
+        }
+      }
+      const names = new Set([...tests.values()].map(test => typeof test.name === 'string' ? test.name.trim() : ''));
+      const now = new Date().toISOString();
+      const normalizeDate = (date, fallback) => {
+        const time = typeof date === 'string' ? Date.parse(date) : NaN;
+        return Number.isFinite(time) ? new Date(time).toISOString() : fallback;
+      };
+      for (const test of tests.values()) {
+        const name = (typeof test.name === 'string' && test.name.trim()) || nextMockTestName(names);
+        names.add(name);
+        const createdAt = normalizeDate(test.createdAt, now);
+        const storedAnswers = typeof test.answers === 'object' && !Array.isArray(test.answers) ? test.answers : null;
+        const answers = {};
+        for (const { from, to, choices } of MOCK_PARTS) {
+          for (let no = from; no <= to; no += 1) {
+            const answer = normalizeMockAnswer(storedAnswers?.[no], choices);
+            if (Object.keys(answer).length) answers[no] = answer;
+          }
+        }
+        records.tests.push({
+          id: test.id,
+          name,
+          createdAt,
+          updatedAt: normalizeDate(test.updatedAt, createdAt),
+          lastPart: MOCK_PARTS.some(({ part }) => part === test.lastPart) ? test.lastPart : 1,
+          answers
+        });
+      }
+      records.activeTestId = tests.has(value.activeTestId) ? value.activeTestId : records.tests[0]?.id ?? null;
+      return records;
+    }
+
+    function loadMockRecords() {
+      try {
+        return normalizeMockRecords(JSON.parse(localStorage.getItem(LS_MOCK_RECORDS)));
+      } catch {
+        return normalizeMockRecords(null);
+      }
+    }
+
+    function saveMockRecords(records) {
+      localStorage.setItem(LS_MOCK_RECORDS, JSON.stringify(records));
+    }
+
+    function persistMockRecords(test) {
+      if (test) test.updatedAt = new Date().toISOString();
+      try {
+        saveMockRecords(mockRecords);
+      } catch {
+        showToast('模試記録を端末に保存できませんでした');
+      }
+    }
+
+    function mergeMockBackup(value) {
+      const imported = normalizeMockRecords(value);
+      if (!imported.tests.length) return;
+      const current = loadMockRecords();
+      const tests = new Map(current.tests.map(test => [test.id, test]));
+      for (const test of imported.tests) tests.set(test.id, test);
+      current.tests = [...tests.values()];
+      current.activeTestId ??= imported.activeTestId;
+      saveMockRecords(current);
+    }
+
+    function activeMockTest() {
+      return mockRecords.tests.find(test => test.id === mockRecords.activeTestId);
+    }
+
+    function addMockTest() {
+      const now = new Date().toISOString();
+      const id = `m_${crypto.randomUUID?.() ?? `${Date.now()}_${Math.random().toString(36).slice(2)}`}`;
+      const name = nextMockTestName(new Set(mockRecords.tests.map(test => test.name)));
+      mockRecords.tests.push({ id, name, createdAt: now, updatedAt: now, lastPart: 1, answers: {} });
+      mockRecords.activeTestId = id;
+    }
+
+    // ==================== MOCK ANSWER SHEET UI ====================
+    function getMockCorrect({ mine, key }) {
+      return mine && key ? mine === key : null;
+    }
+
+    function getMockStats(test) {
+      let graded = 0;
+      const parts = MOCK_PARTS.map(({ part, from, to }) => {
+        const stats = { part, from, to, total: to - from + 1, entered: 0, unsure: 0, keyed: 0, correct: 0 };
+        for (let no = from; no <= to; no += 1) {
+          const answer = test.answers[no];
+          if (!answer) continue;
+          if (answer.mine) stats.entered += 1;
+          if (answer.unsure) stats.unsure += 1;
+          if (answer.key) stats.keyed += 1;
+          const correct = getMockCorrect(answer);
+          if (correct !== null) graded += 1;
+          if (correct) stats.correct += 1;
+        }
+        return stats;
+      });
+      const summary = { entered: 0, unsure: 0, keyed: 0, correct: 0, parts };
+      for (const { entered, unsure, keyed, correct } of parts) {
+        summary.entered += entered;
+        summary.unsure += unsure;
+        summary.keyed += keyed;
+        summary.correct += correct;
+      }
+      return { summary, graded };
+    }
+
+    function renderMockSummary(test) {
+      const { summary, graded } = getMockStats(test);
+      const score = summary.keyed ? `　正解 ${summary.correct} / ${graded}` : '';
+      document.getElementById('mock-summary').textContent =
+        `入力 ${summary.entered} / ${MOCK_QUESTION_COUNT}　迷った ${summary.unsure}${score}`;
+      for (const { part, entered, total } of summary.parts) {
+        const button = document.querySelector(`[data-mock-part="${part}"]`);
+        button.setAttribute('aria-pressed', part === test.lastPart);
+        button.lastElementChild.textContent = `${entered}/${total}`;
+      }
+    }
+
+    function updateMockRow(row, answer = {}) {
+      for (const button of row.querySelectorAll('[data-mock-choice]')) {
+        const choice = button.dataset.mockChoice;
+        const isKey = choice === answer.key;
+        button.setAttribute('aria-pressed', choice === answer.mine);
+        if (isKey) button.dataset.key = 'true';
+        else delete button.dataset.key;
+        button.setAttribute('aria-label', isKey ? `${choice}（正解）` : choice);
+      }
+      row.querySelector('[data-mock-unsure]').setAttribute('aria-pressed', answer.unsure === true);
+      row.querySelector('[data-mock-note-toggle]').dataset.filled = Boolean(answer.note);
+      const correct = getMockCorrect(answer);
+      const result = row.querySelector('[data-mock-result]');
+      result.textContent = '';
+      result.removeAttribute('aria-label');
+      if (correct === null) {
+        delete row.dataset.result;
+      } else {
+        row.dataset.result = correct ? 'correct' : 'wrong';
+        result.textContent = correct ? '✓' : '✕';
+        result.setAttribute('aria-label', correct ? '正解' : '不正解');
+      }
+    }
+
+    function renderMockQuestions(test) {
+      const { from, to, choices } = MOCK_PARTS[test.lastPart - 1];
+      const questions = document.getElementById('mock-questions');
+      const buttons = choices.map(choice => `
+        <button type="button" data-mock-choice="${choice}" style="min-width: 40px; min-height: 40px"
+          class="mock-selection h-11 w-10 shrink-0 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-sm font-semibold aria-pressed:bg-indigo-600 aria-pressed:text-white data-[key=true]:ring-2 data-[key=true]:ring-inset data-[key=true]:ring-emerald-600">${choice}</button>
+      `).join('');
+      const rows = [];
+      for (let no = from; no <= to; no += 1) {
+        rows.push(`
+          <div data-mock-q="${no}" role="group" aria-label="問題 ${no}"
+            class="group rounded-2xl border border-slate-200 bg-white p-2 data-[highlight=true]:bg-indigo-50 data-[highlight=true]:ring-2 data-[highlight=true]:ring-inset data-[highlight=true]:ring-indigo-600">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-7 font-mono text-sm font-semibold">${no}</span>
+              <div class="flex gap-1">${buttons}</div>
+              <span data-mock-result role="img" class="w-4 text-center text-sm font-bold group-data-[result=correct]:text-emerald-700 group-data-[result=wrong]:text-rose-700"></span>
+              <div class="ml-auto flex items-center gap-1">
+                <button type="button" data-mock-unsure class="min-h-10 px-1.5 rounded-lg border border-slate-200 text-xs hover:bg-slate-50 aria-pressed:border-amber-300 aria-pressed:bg-amber-50 aria-pressed:text-amber-700">迷った</button>
+                <button type="button" data-mock-note-toggle aria-expanded="false" aria-controls="mock-note-${no}"
+                  class="group/note relative min-h-10 px-1.5 rounded-lg border border-slate-200 text-xs hover:bg-slate-50 data-[filled=true]:border-indigo-400 data-[filled=true]:bg-indigo-50">
+                  メモ<span aria-hidden="true" class="absolute -right-1 -top-1 hidden text-[11px] text-indigo-600 group-data-[filled=true]/note:inline">●</span>
+                </button>
+              </div>
+            </div>
+            <textarea id="mock-note-${no}" data-mock-note rows="2" maxlength="${MOCK_NOTE_LIMIT}" aria-label="問題 ${no} のメモ"
+              class="hidden mt-2 w-full rounded-xl border border-slate-300 p-2 text-base sm:text-sm"></textarea>
+          </div>
+        `);
+      }
+      questions.innerHTML = rows.join('');
+      for (const row of questions.children) {
+        const answer = test.answers[row.dataset.mockQ];
+        updateMockRow(row, answer);
+        row.querySelector('[data-mock-note]').value = answer?.note ?? '';
+      }
+    }
+
+    function showMockDeleteConfirmation(show) {
+      document.getElementById('btn-mock-delete').setAttribute('aria-expanded', show);
+      document.getElementById('btn-mock-delete-confirm').classList.toggle('hidden', !show);
+    }
+
+    function renderMockTest() {
+      const test = activeMockTest();
+      const select = document.getElementById('mock-test-select');
+      select.replaceChildren(...mockRecords.tests.map(record => new Option(record.name, record.id)));
+      select.value = test.id;
+      document.getElementById('mock-test-name').value = test.name;
+      showMockDeleteConfirmation(false);
+      renderMockSummary(test);
+      renderMockQuestions(test);
+      document.getElementById('mock-scroll').scrollTop = 0;
+    }
+
+    function setMockMode(mode) {
+      mockMode = mode;
+      for (const button of document.querySelectorAll('[data-mock-mode]')) {
+        button.setAttribute('aria-pressed', button.dataset.mockMode === mode);
+      }
+    }
+
+    function openMockPanel() {
+      mockRecords = loadMockRecords();
+      if (!mockRecords.tests.length) {
+        addMockTest();
+        persistMockRecords();
+      }
+      setMockMode('mine');
+      const panel = document.getElementById('mock-panel');
+      panel.classList.replace('hidden', 'flex');
+      renderMockTest();
+      document.getElementById('btn-close-mock').focus();
+    }
+
+    function closeMockPanel() {
+      document.getElementById('mock-panel').classList.replace('flex', 'hidden');
+      document.getElementById('btn-open-mock').focus();
+    }
+
+    function setMockPart(part) {
+      const test = activeMockTest();
+      if (test.lastPart === part) return;
+      test.lastPart = part;
+      persistMockRecords(test);
+      renderMockSummary(test);
+      renderMockQuestions(test);
+      document.getElementById('mock-scroll').scrollTop = 0;
+    }
+
+    function saveMockAnswer(row, field, value) {
+      const test = activeMockTest();
+      const no = row.dataset.mockQ;
+      const answer = normalizeMockAnswer({ ...test.answers[no], [field]: value }, MOCK_PARTS[test.lastPart - 1].choices);
+      if (Object.keys(answer).length) test.answers[no] = answer;
+      else delete test.answers[no];
+      persistMockRecords(test);
+      updateMockRow(row, answer);
+      if (field !== 'note') renderMockSummary(test);
+    }
+
+    function goToNextMockBlank() {
+      const test = activeMockTest();
+      const start = MOCK_PARTS[test.lastPart - 1].from;
+      for (let offset = 0; offset < MOCK_QUESTION_COUNT; offset += 1) {
+        const no = (start + offset - 1) % MOCK_QUESTION_COUNT + 1;
+        if (test.answers[no]?.mine) continue;
+        setMockPart(MOCK_PARTS.find(({ to }) => no <= to).part);
+        const row = document.querySelector(`[data-mock-q="${no}"]`);
+        row.scrollIntoView({ block: 'center' });
+        const previous = document.querySelector('[data-mock-q][data-highlight]');
+        if (previous) delete previous.dataset.highlight;
+        clearTimeout(mockHighlightTimer);
+        row.dataset.highlight = 'true';
+        mockHighlightTimer = setTimeout(() => delete row.dataset.highlight, 1500);
+        return;
+      }
+      showToast('すべて入力済みです');
+    }
+
+    function buildMockExport(test) {
+      const { id, name, createdAt, updatedAt, answers } = test;
+      const { summary } = getMockStats(test);
+      const questions = [];
+      for (const { part, from, to } of MOCK_PARTS) {
+        for (let no = from; no <= to; no += 1) {
+          const { mine = null, key = null, unsure = false, note = '' } = answers[no] ?? {};
+          questions.push({ no, part, mine, key, correct: getMockCorrect({ mine, key }), unsure, note });
+        }
+      }
+      return {
+        app: 'toeic_mock_record',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        test: { id, name, createdAt, updatedAt },
+        summary,
+        questions
+      };
+    }
+
+    function bindMockEvents() {
+      const panel = document.getElementById('mock-panel');
+      document.getElementById('mock-parts').innerHTML = MOCK_PARTS.map(({ part }) => `
+        <button type="button" data-mock-part="${part}" aria-pressed="false"
+          class="mock-selection min-h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white font-semibold text-xs">
+          P${part}<span class="block text-[11px] tabular-nums font-normal"></span>
+        </button>
+      `).join('');
+      document.getElementById('btn-open-mock').addEventListener('click', openMockPanel);
+      document.getElementById('btn-close-mock').addEventListener('click', closeMockPanel);
+      const select = document.getElementById('mock-test-select');
+      select.addEventListener('change', () => {
+        mockRecords.activeTestId = select.value;
+        persistMockRecords();
+        renderMockTest();
+      });
+      const name = document.getElementById('mock-test-name');
+      name.addEventListener('input', () => {
+        const test = activeMockTest();
+        const otherNames = new Set(mockRecords.tests.filter(record => record !== test).map(record => record.name));
+        test.name = name.value.trim() || nextMockTestName(otherNames);
+        select.selectedOptions[0].textContent = test.name;
+        persistMockRecords(test);
+      });
+      name.addEventListener('blur', () => { name.value = activeMockTest().name; });
+      document.getElementById('btn-mock-new').addEventListener('click', () => {
+        addMockTest();
+        persistMockRecords();
+        renderMockTest();
+      });
+      const confirmDelete = document.getElementById('btn-mock-delete-confirm');
+      document.getElementById('btn-mock-delete').addEventListener('click', () => {
+        showMockDeleteConfirmation(confirmDelete.classList.contains('hidden'));
+      });
+      confirmDelete.addEventListener('click', () => {
+        mockRecords.tests = mockRecords.tests.filter(test => test.id !== mockRecords.activeTestId);
+        if (mockRecords.tests.length) mockRecords.activeTestId = mockRecords.tests[0].id;
+        else addMockTest();
+        persistMockRecords();
+        renderMockTest();
+        select.focus();
+      });
+      document.getElementById('btn-mock-next-blank').addEventListener('click', goToNextMockBlank);
+      document.getElementById('btn-mock-export').addEventListener('click', () => {
+        const payload = buildMockExport(activeMockTest());
+        downloadJsonFile(JSON.stringify(payload, null, 2), `toeic-mock-${payload.exportedAt.slice(0, 10)}.json`);
+        showToast('模試記録のJSONを書き出しました');
+      });
+      document.getElementById('btn-mock-copy').addEventListener('click', () => {
+        copyTextToClipboard(JSON.stringify(buildMockExport(activeMockTest()), null, 2), '模試記録のJSONをコピーしました');
+      });
+      panel.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        const { mockPart, mockMode: mode, mockChoice } = button.dataset;
+        if (mockPart) setMockPart(Number(mockPart));
+        if (mode) setMockMode(mode);
+        const row = button.closest('[data-mock-q]');
+        if (!row) return;
+        const answer = activeMockTest().answers[row.dataset.mockQ] ?? {};
+        if (mockChoice) {
+          saveMockAnswer(row, mockMode, answer[mockMode] === mockChoice ? null : mockChoice);
+        } else if (button.hasAttribute('data-mock-unsure')) {
+          saveMockAnswer(row, 'unsure', !answer.unsure);
+        } else if (button.hasAttribute('data-mock-note-toggle')) {
+          const note = row.querySelector('[data-mock-note]');
+          const hidden = note.classList.toggle('hidden');
+          button.setAttribute('aria-expanded', !hidden);
+        }
+      });
+      panel.addEventListener('input', (e) => {
+        if (e.target.matches('[data-mock-note]')) {
+          const note = e.target;
+          if (note.value.length > MOCK_NOTE_LIMIT) note.value = note.value.slice(0, MOCK_NOTE_LIMIT);
+          saveMockAnswer(note.closest('[data-mock-q]'), 'note', note.value);
+        }
+      });
+    }
+
     // ==================== MODALS & BACKUP / DECK ====================
     function openApiModal() {
       document.getElementById('input-api-key').value = apiKey;
@@ -5065,19 +5521,23 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         progress,
         extraProgress,
         chatHistories,
-        usageStats
+        usageStats,
+        mockRecords: loadMockRecords()
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadJsonFile(JSON.stringify(payload, null, 2), `toeic-part5-backup-${payload.exportedAt.slice(0, 10)}.json`);
+      showToast('学習データのJSONバックアップを書き出しました');
+    }
+
+    function downloadJsonFile(json, filename) {
+      const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `toeic-part5-backup-${dateStr}.json`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('学習データのJSONバックアップを書き出しました');
     }
 
     function importBackupJson(file) {
@@ -5125,6 +5585,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
             localStorage.setItem(LS_THINKING_LEVEL, thinkingLevel);
             updateApiUI();
           }
+          if (Object.hasOwn(data, 'mockRecords')) mergeMockBackup(data.mockRecords);
 
           const removedAnswers = removeOutdatedAnswers();
           if (data.extraProgress || removedAnswers) refreshExtraProgress();
@@ -5461,6 +5922,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       });
 
       document.getElementById('btn-open-data-modal').addEventListener('click', openDataModal);
+      bindMockEvents();
       document.getElementById('btn-close-data-modal').addEventListener('click', closeDataModal);
       document.getElementById('btn-export-backup').addEventListener('click', exportBackupJson);
       document.getElementById('input-import-backup').addEventListener('change', (e) => {
@@ -5557,6 +6019,22 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       });
 
       document.addEventListener('keydown', (e) => {
+        const mockPanel = document.getElementById('mock-panel');
+        if (!mockPanel.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMockPanel();
+          } else if (e.key === 'Tab') {
+            const controls = [...mockPanel.querySelectorAll('button, input, select, textarea')]
+              .filter(control => control.getClientRects().length);
+            const boundary = e.shiftKey ? controls[0] : controls.at(-1);
+            if (document.activeElement === boundary || !mockPanel.contains(document.activeElement)) {
+              e.preventDefault();
+              (e.shiftKey ? controls.at(-1) : controls[0]).focus();
+            }
+          }
+          return;
+        }
         if (activePart !== 'part5') return;
         if (!document.getElementById('api-modal').classList.contains('hidden')) return;
         if (!document.getElementById('data-modal').classList.contains('hidden')) return;
