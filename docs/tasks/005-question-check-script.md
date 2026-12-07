@@ -1,6 +1,6 @@
 # 005: 問題データの形式を機械で検査するスクリプトと CI を足す
 
-- 状態: 未着手
+- 状態: PR #17
 - ブランチ: `feat/005-question-check-script`
 - 関連: `docs/plan/question-maintenance.md`、`docs/tasks/004-question-data-update.md`
 
