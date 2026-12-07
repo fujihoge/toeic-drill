@@ -92,6 +92,13 @@
 
 問題と回答に整数の `rev` がない場合は版 1 として扱う。現在の問題と版が異なる回答だけが起動時やバックアップ復元時に外れ、解き直しになる。累計・AI チャット履歴・外した問題の回答記録は維持する。
 
+### 問題データの検査
+
+- 問題を追加・修正したら、Node.js 18 以上で `node tools/check-questions.mjs` を必ず実行する。写しを検査する場合は `node tools/check-questions.mjs <index.html のパス>` のように指定する。
+- 終了コード `0` は合格、`1` は形式違反、`2` はファイルの読み込み・目印の検出・データの評価のいずれかの失敗を表す。
+- `index.html`・`tools/**`・検査ワークフローを変更する PR と、`main` への push では CI でも同じ検査が走る。
+- 問題追加とレビューの手順は [問題マスタを AI でメンテする流れ](docs/plan/question-maintenance.md) を参照する。
+
 ### AIチューター仕様（BYOK）
 - **エンドポイント**: `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent`
 - **設定**: `thinkingConfig.thinkingLevel` を `LOW` / `MEDIUM` / `HIGH` で切替可能（デフォルト `LOW`）。
