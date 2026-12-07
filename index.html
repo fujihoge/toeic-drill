@@ -1338,6 +1338,9 @@
       }
     ];
 
+    // 内蔵問題を外すときは、ここに ID を足す。ID は使い回さない。
+    const RETIRED_QUESTION_IDS = [];
+
     const EXTRA_P5_QUESTIONS = [
       {
         "id": "x01",
@@ -2986,7 +2989,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     // ==================== INITIALIZATION ====================
     function init() {
       try {
-        loadAllState();
+        const deckUpdated = loadAllState();
+        const removedAnswers = removeOutdatedAnswers();
         const promptBox = document.getElementById('gen-prompt-box');
         if (promptBox) promptBox.value = DECK_GEN_PROMPT;
         bindEvents();
@@ -2999,6 +3003,11 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
         updatePartTabsUI();
         renderExtraQuestion();
         renderCurrentView();
+        if (deckUpdated !== null && (deckUpdated || removedAnswers)) {
+          showToast(removedAnswers
+            ? `内蔵問題を更新しました（解き直しになった問題: ${removedAnswers}問）`
+            : '内蔵問題を更新しました');
+        }
       } catch (err) {
         console.error('Initialization error:', err);
         const qSentence = document.getElementById('question-sentence');
@@ -3159,6 +3168,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     }
 
     function loadAllState() {
+      let deckUpdated = null;
       try {
         apiKey = localStorage.getItem(LS_API_KEY) || '';
         const savedLevel = localStorage.getItem(LS_THINKING_LEVEL);
@@ -3170,18 +3180,19 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
       try {
         const qRaw = localStorage.getItem(LS_QUESTIONS);
-        if (qRaw) {
-          const parsed = JSON.parse(qRaw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            questions = mergeDefaultQuestions(parsed);
-          } else {
-            questions = [...DEFAULT_QUESTIONS];
-          }
+        const savedList = JSON.parse(qRaw);
+        if (Array.isArray(savedList)) {
+          questions = mergeDefaultQuestions(savedList);
+          deckUpdated = JSON.stringify(questions) !== JSON.stringify(savedList);
+          if (deckUpdated) saveQuestions();
         } else {
-          questions = [...DEFAULT_QUESTIONS];
+          questions = mergeDefaultQuestions([]);
+          deckUpdated = qRaw === null ? null : false;
+          saveQuestions();
         }
       } catch (e) {
-        questions = [...DEFAULT_QUESTIONS];
+        questions = mergeDefaultQuestions([]);
+        deckUpdated = false;
       }
 
       try {
@@ -3211,44 +3222,44 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       } catch (e) {
         usageStats = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, costUsd: 0 };
       }
+      return deckUpdated;
     }
 
     function mergeDefaultQuestions(savedList) {
       const defaultMap = new Map(DEFAULT_QUESTIONS.map(q => [q.id, q]));
-      let updated = false;
-
-      const merged = savedList.map(q => {
-        const def = defaultMap.get(q.id);
-        if (!def || !def.miniQuiz || !q.miniQuiz) return q;
-
-        const needsTranslation = !q.miniQuiz.translation && def.miniQuiz.translation;
-        const needsOptTrans = !Array.isArray(q.miniQuiz.optionTranslations) && Array.isArray(def.miniQuiz.optionTranslations);
-        if (needsTranslation || needsOptTrans) {
-          updated = true;
-          return {
-            ...q,
-            miniQuiz: {
-              ...q.miniQuiz,
-              translation: q.miniQuiz.translation || def.miniQuiz.translation,
-              optionTranslations: q.miniQuiz.optionTranslations || def.miniQuiz.optionTranslations
-            }
-          };
-        }
-        return q;
-      });
-
+      const retiredIds = new Set(RETIRED_QUESTION_IDS);
+      const merged = savedList
+        .filter(q => !retiredIds.has(q.id))
+        .map(q => defaultMap.get(q.id) || q);
       const existingIds = new Set(merged.map(q => q.id));
-      DEFAULT_QUESTIONS.forEach(defQ => {
-        if (!existingIds.has(defQ.id)) {
-          merged.push(defQ);
-          updated = true;
-        }
-      });
+      return merged.concat(DEFAULT_QUESTIONS.filter(q => !existingIds.has(q.id) && !retiredIds.has(q.id)));
+    }
 
-      if (updated) {
-        try { localStorage.setItem(LS_QUESTIONS, JSON.stringify(merged)); } catch (e) { console.error(e); }
+    function getRevision(rev) {
+      return Number.isInteger(rev) ? rev : 1;
+    }
+
+    function removeOutdatedAnswers() {
+      const currentQuestions = [
+        ...questions,
+        ...EXTRA_P5_QUESTIONS,
+        ...PART6_SETS.flatMap(set => set.questions),
+        ...PART7_SETS.flatMap(set => set.questions)
+      ];
+      const revisions = new Map(currentQuestions.map(q => [q.id, getRevision(q.rev)]));
+      let removedCount = 0;
+      for (const [answers, save] of [[progress.answers, saveProgress], [extraProgress.answers, saveExtraProgress]]) {
+        let changed = false;
+        for (const [id, rec] of Object.entries(answers)) {
+          if (revisions.has(id) && getRevision(rec?.rev) !== revisions.get(id)) {
+            delete answers[id];
+            removedCount++;
+            changed = true;
+          }
+        }
+        if (changed) save();
       }
-      return merged;
+      return removedCount;
     }
 
     function saveQuestions() {
@@ -3483,12 +3494,20 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
 
     // ==================== PART 5 EXTRA ====================
     function normalizeExtraProgress(data) {
-      const answers = {};
+      const savedAnswers = data?.answers;
+      const answers = savedAnswers && typeof savedAnswers === 'object' && !Array.isArray(savedAnswers)
+        ? { ...savedAnswers }
+        : {};
       for (const q of EXTRA_P5_QUESTIONS) {
-        const rec = data?.answers?.[q.id];
-        if (Number.isInteger(rec?.selected) && rec.selected >= 0 && rec.selected < q.options.length &&
-            typeof rec.isCorrect === 'boolean' && typeof rec.hintUsed === 'boolean') {
+        const rec = answers[q.id];
+        // 選択肢が減った場合も、旧版の回答は版の照合で取り除く。
+        const outdated = rec && getRevision(rec.rev) !== getRevision(q.rev);
+        if (outdated || (Number.isInteger(rec?.selected) && rec.selected >= 0 && rec.selected < q.options.length &&
+            typeof rec.isCorrect === 'boolean' && typeof rec.hintUsed === 'boolean')) {
           answers[q.id] = { selected: rec.selected, isCorrect: rec.isCorrect, hintUsed: rec.hintUsed };
+          if (Number.isInteger(rec.rev)) answers[q.id].rev = rec.rev;
+        } else {
+          delete answers[q.id];
         }
       }
       return { answers };
@@ -3638,7 +3657,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
     function handleExtraAnswer(idx) {
       const q = currentExtraQuestion;
       if (!q || extraProgress.answers[q.id]) return;
-      extraProgress.answers[q.id] = { selected: idx, isCorrect: idx === q.answer, hintUsed: extraHintsUsed.has(q.id) };
+      extraProgress.answers[q.id] = { selected: idx, isCorrect: idx === q.answer, hintUsed: extraHintsUsed.has(q.id), rev: getRevision(q.rev) };
       extraHintsUsed.delete(q.id);
       saveExtraProgress();
       renderExtraQuestion();
@@ -3908,7 +3927,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       const elapsedMs = Math.max(500, performance.now() - questionStartTime);
       const isCorrect = selectedIdx === sq.answer;
 
-      progress.answers[sq.id] = { selected: selectedIdx, isCorrect, timeMs: elapsedMs };
+      progress.answers[sq.id] = { selected: selectedIdx, isCorrect, timeMs: elapsedMs, rev: getRevision(sq.rev) };
       progress.totalAnswered += 1;
       progress.totalTimeMs += elapsedMs;
       if (isCorrect) progress.totalCorrect += 1;
@@ -3997,7 +4016,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
       const elapsedMs = performance.now() - questionStartTime;
 
       const isCorrect = selectedIdx === q.answer;
-      progress.answers[q.id] = { selected: selectedIdx, isCorrect, timeMs: elapsedMs };
+      progress.answers[q.id] = { selected: selectedIdx, isCorrect, timeMs: elapsedMs, rev: getRevision(q.rev) };
       progress.totalAnswered += 1;
       progress.totalTimeMs += elapsedMs;
       if (isCorrect) progress.totalCorrect += 1;
@@ -5069,8 +5088,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
           const data = JSON.parse(e.target.result);
           if (!data || typeof data !== 'object') throw new Error('無効なJSON形式です');
 
-          if (Array.isArray(data.questions) && data.questions.length > 0) {
-            questions = data.questions;
+          if (Array.isArray(data.questions)) {
+            questions = mergeDefaultQuestions(data.questions);
             saveQuestions();
           }
           if (data.progress && typeof data.progress === 'object') {
@@ -5086,7 +5105,6 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
             extraProgress = normalizeExtraProgress(data.extraProgress);
             extraHintsUsed.clear();
             saveExtraProgress();
-            refreshExtraProgress();
           }
           if (data.chatHistories && typeof data.chatHistories === 'object') {
             chatHistories = data.chatHistories;
@@ -5108,6 +5126,8 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
             updateApiUI();
           }
 
+          const removedAnswers = removeOutdatedAnswers();
+          if (data.extraProgress || removedAnswers) refreshExtraProgress();
           currentIndex = 0;
           updateStatsAndFiltersUI();
           renderCurrentView();

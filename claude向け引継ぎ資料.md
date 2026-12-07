@@ -80,7 +80,17 @@
   }
 }
 ```
-※起動時に `mergeDefaultQuestions()` が走り、`localStorage` に古いデータが残っていても学習履歴を消さずに新問題（`q13`〜`q15`）や類題の和訳・選択肢訳を自動マージする仕様になっている。
+起動時とバックアップ復元時に、`mergeDefaultQuestions()` が保存デッキの内蔵問題を同じ ID の最新データにまるごと置き換える。保存デッキの並びと追加問題を維持し、削除対象の ID を外し、足りない内蔵問題を末尾に追加する。
+
+### 問題を直す・足す・外すときの決まり
+
+- 文言・解説・訳は、対象の問題データをその場で修正する。
+- 選択肢や正解を変えるときは、その問題の整数の版番号 `rev` を 1 上げる。初めて指定するときは `rev: 2` を足す。Part 6/7 では小問ごとに指定する。
+- 問題を足すときは新しい ID を付ける。
+- 本編の内蔵問題を外すときは、`DEFAULT_QUESTIONS` から削除し、`RETIRED_QUESTION_IDS` に ID を足す。
+- 外した問題の ID は使い回さない。
+
+問題と回答に整数の `rev` がない場合は版 1 として扱う。現在の問題と版が異なる回答だけが起動時やバックアップ復元時に外れ、解き直しになる。累計・AI チャット履歴・外した問題の回答記録は維持する。
 
 ### AIチューター仕様（BYOK）
 - **エンドポイント**: `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent`
@@ -111,7 +121,8 @@
 | `toeic_p5_api_key` | ユーザーが入力した Gemini APIキー（エクスポート対象外） |
 | `toeic_p5_thinking_level` | `'LOW'` \| `'MEDIUM'` \| `'HIGH'` |
 | `toeic_p5_byok_questions_v1` | 問題デッキ配列（初期15問＋追加問題） |
-| `toeic_p5_byok_progress_v1` | `{ answers: { [qId]: { selected, isCorrect, timeMs } }, totalAnswered, totalCorrect, totalTimeMs }` |
+| `toeic_p5_byok_progress_v1` | `{ answers: { [qId]: { selected, isCorrect, timeMs, rev } }, totalAnswered, totalCorrect, totalTimeMs }`（本編・Part 6/7） |
+| `toeic_p5_byok_extra_progress_v1` | `{ answers: { [qId]: { selected, isCorrect, hintUsed, rev } } }`（Extra） |
 | `toeic_p5_byok_chats_v1` | `{ [qId]: [ { role: 'user'\|'model', text, usage? } ] }` |
 | `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
 
@@ -123,7 +134,7 @@
 2. AIチューターの回答下にコピーボタンを追加（Clipboard API＋フォールバック対応）。
 3. 質問デッキに時制3問（`q13` 現在完了形、`q14` 未来完了形、`q15` 時・条件の副詞節）を追加。
 4. 類題チェック解答後に「完成英文＋和訳」と「各選択肢の訳・意味」を表示するよう拡張。
-5. `localStorage` に古いデッキが保存されている端末向けに、`mergeDefaultQuestions()` で履歴を消さずに新問題と類題訳を自動補完する処理を追加。
+5. 起動時とバックアップ復元時に、`mergeDefaultQuestions()` で本編の内蔵問題の修正・追加・削除を反映し、本編・Extra・Part 6/7 で現在の問題と版が異なる回答を解き直せるようにした。
 
 ---
 
