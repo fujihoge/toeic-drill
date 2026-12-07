@@ -5088,7 +5088,7 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
           const data = JSON.parse(e.target.result);
           if (!data || typeof data !== 'object') throw new Error('無効なJSON形式です');
 
-          if (Array.isArray(data.questions)) {
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
             questions = mergeDefaultQuestions(data.questions);
             saveQuestions();
           }
