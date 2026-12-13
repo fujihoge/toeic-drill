@@ -14,7 +14,8 @@
   1. タスク仕様を書いて PR にし、マージする（下の「PR とマージ」）。
   2. 依頼を出す。手元の PC（FUJIPC）で `[run]` のセッションが動いていればそこへ依頼文を送る。動いていなければ、Remote Control を `C:\Users\zimad\workspace`（dev-workspace）で開き、`bin\run-outsource.ps1` で流す。依頼文の書式と下見は `outsource-request` の手順に従う。
      - リポジトリ名は `toeic-drill`（手元の `products\toeic-drill` に clone 済み）。
-     - モデルは既定（codex の `gpt-6.2-sol`）でよい。使えないと言われたら `[env]` に使えるモデルを聞く。
+     - 外注先の既定は agy（2026-12-05 から。codex の契約は切れている）。agy のモデルは依頼ごとに `gemini-4-hydrogen-high` か `gemini-4-neon-medium` を保守者が選ぶ（dev-workspace の env.md 6-37・6-38）。指定が無ければ保守者に聞く。
+     - 判定役（実装後の受入条件の判定）も agy で動く（既定 `gemini-4-neon-medium`。env.md 6-40）。codex で流すときだけ依頼の 1 行目の末尾に `codex` を付ける。
   3. 外注の PR ができたら、仕様の受入条件どおりかをレビューする（E2E を自分でも流す）。判定役の結果が無いときは、自分のレビューで代える。
   4. 仕様の状態欄（`- 状態:`）を `PR #N` に更新する。
 - 外注のブランチ（`feat/NNN-*`）には Claude から push しない。直したい点は、マージ後に別の PR で直す。
