@@ -54,12 +54,14 @@
 - 回答とヒントの利用状況は `toeic_p5_byok_extra_progress_v1` に保存する。バックアップと全回答リセットの対象で、本番形式の集計とは独立する。
 - 問題を足す場合は `EXTRA_P5_QUESTIONS` に既存の問題と同じ形式で追加する。
 
-### 模試記録（タスク 006）
+### 模試記録（タスク 006・008）
 
 - ヘッダーの「模試記録」から全画面パネルを開き、模試ごとに TOEIC L&R の 200 問を記録する。閉じるボタンと Esc に対応し、パネル内で既存の演習用ショートカットは反応しない。
 - Part 1〜7 を切り替え、自分の答え・正解・「迷った」・500 文字までのメモを入力できる。Part 2 の選択肢は A〜C。答えと正解がそろった行を採点し、「次の未入力へ」は現在の Part の先頭から自分の答えが空の問題を探す。
-- 模試名・入力内容・模試ごとに最後に開いた Part を `toeic_mock_records_v1` に随時保存する。パネルを開くと入力モードは「自分の答え」から始まる。
-- 選んだ模試は全 200 問の回答・採点情報を分析用 JSON としてダウンロード・コピーできる。データ管理のバックアップは全模試を `mockRecords` に含め、復元時は ID が同じ模試を置き換え、端末固有の模試も残す。既存の演習のリセットと初期デッキへの復元からは独立している。
+- 不正解（✕）の行にはミスの原因タグ（複数選択可）を表示し、✕になったときに閉じていたメモ欄を自動で開く。原因タグもメモも空の✕行は未記入として強調表示し、サマリーに「ミスの原因未記入 N」を表示、「未記入のミスへ」で最初の未記入✕行へ移動できる。
+  - 原因タグ（固定 8 種・順固定）: `hasty`（先に見つけた選択肢で決めた）、`paraphrase`（言い換えを読み違えた）、`changed`（迷って答えを変えた）、`vocab`（知らない語・表現）、`grammar`（文の型・品詞を見ていない）、`time`（時間切れ・焦り）、`careless`（ケアレス（読み落とし・マーク違い））、`other`（その他）。
+- 模試名・入力内容・模試ごとに最後に開いた Part を `toeic_mock_records_v1` に随時保存する（`answers[<番号>].reasons` は選択中の `id` を表の順で保持し、空のときは持たせない。✕でなくなっても保持する）。パネルを開くと入力モードは「自分の答え」から始まる。
+- 選んだ模試は全 200 問の回答・採点情報を分析用 JSON としてダウンロード・コピーできる。`questions[]` に `reasons`（配列、無ければ `[]`）、`summary` に `reasons`（8 種の `id` をキーにした✕問題での件数オブジェクト）と `missWithoutReason`（✕でタグもメモも空の問題数）を含む。データ管理のバックアップは全模試を `mockRecords` に含め、復元時は ID が同じ模試を置き換え、端末固有の模試も残す。既存の演習のリセットと初期デッキへの復元からは独立している。
 
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
@@ -140,7 +142,7 @@
 | `toeic_p5_byok_extra_progress_v1` | `{ answers: { [qId]: { selected, isCorrect, hintUsed, rev } } }`（Extra） |
 | `toeic_p5_byok_chats_v1` | `{ [qId]: [ { role: 'user'\|'model', text, usage? } ] }` |
 | `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
-| `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`note` の入力済み項目を保存） |
+| `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`reasons`・`note` の入力済み項目を保存） |
 
 ---
 
