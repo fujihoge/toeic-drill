@@ -1,6 +1,6 @@
 # 008: 模試記録で、間違えた問題に「ミスの原因」を残す
 
-- 状態: 未着手
+- 状態: PR #33
 - ブランチ: `feat/008-mock-miss-reason-memo`
 - 関連: `docs/tasks/006-mock-answer-sheet.md`（模試記録の画面と保存）
 
