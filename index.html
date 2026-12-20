@@ -3716,6 +3716,133 @@ Employees enjoy free access to all center classes, discounts at the cafeteria, a
             optionAnalysis: ["(A) 【正解】有給休暇の記載はありません。", "(B) 本文の free access to all center classes の言い換え。", "(C) 本文の discounts at the cafeteria と同じ内容。", "(D) 本文の flexible scheduling の言い換え。"]
           }
         ]
+      },
+      {
+        id: "p7_s8",
+        part: "part7",
+        docType: "ダブルパッセージ（広告 ＋ 利用者レビュー）",
+        title: "予約管理アプリの広告と利用者レビュー",
+        docs: [
+          {
+            label: "Advertisement",
+            meta: "GreenLoop Scheduling App | www.greenloop.example",
+            body: `GreenLoop: Scheduling Made Simple for Small Studios
+
+Do you run a salon, clinic, or fitness studio with up to ten staff members? GreenLoop lets your clients book appointments online, sends automatic text reminders, and syncs with your calendar in seconds.
+
+Plans start at $15 per month, plus $4 for each staff member. Try it free for 14 days at www.greenloop.example/start. Live chat support is available every day from 8 A.M. to 8 P.M.`
+          },
+          {
+            label: "Customer Review",
+            meta: "Posted by Mara Kline, Owner, Bloom Hair Studio | Product reviewed: GreenLoop | Date posted: June 9",
+            body: `I bought GreenLoop last month because it is designed for businesses like mine. My studio has six stylists, and the price fits our budget. The text reminders have already cut our missed appointments in half.
+
+At first, I had trouble importing our old client list. I used the live chat feature, and a support agent solved the problem within a few minutes. My only complaint is that the app sometimes shows appointment times an hour off after the clocks change. I hope the company fixes this soon.`
+          }
+        ],
+        translations: ["GreenLoop：小規模スタジオのための、かんたん予約管理\n\n従業員が10人までのサロン、クリニック、フィットネススタジオを経営していませんか。GreenLoop なら、お客さまがオンラインで予約でき、自動で SMS のリマインドを送り、数秒でカレンダーと同期します。\n\nプランは月額15ドルから、従業員1人につき4ドルが加算されます。14日間は無料でお試しいただけます（www.greenloop.example/start）。ライブチャットのサポートは毎日午前8時から午後8時まで利用できます。", "私は先月 GreenLoop を購入しました。うちのような事業向けに作られているからです。うちのスタジオにはスタイリストが6人いて、価格も予算に合っています。SMS のリマインドのおかげで、すっぽかしの予約はすでに半分になりました。\n\n最初は、古い顧客リストの取り込みで苦労しました。ライブチャット機能を使うと、サポート担当者が数分で問題を解決してくれました。唯一の不満は、時計の切り替え後に、予約の時刻が1時間ずれて表示されることがある点です。会社が早く直してくれることを望みます。"],
+        questions: [
+          {
+            id: "p7_s8_q1",
+            category: "複数文書のクロス参照",
+            prompt: "What can be concluded about Bloom Hair Studio?",
+            options: ["It was opened last month.", "It offers a free trial to new clients.", "It has more staff than GreenLoop recommends.", "It is the type of business GreenLoop is designed for."],
+            answer: 3,
+            evidence: "広告：a salon, clinic, or fitness studio with up to ten staff members／レビュー：My studio has six stylists, ... designed for businesses like mine.",
+            corePoint: "2つの文書の情報を結びつける問題です。広告の対象（スタッフ10人までのサロンなど）と、レビューの「スタイリストが6人」の美容室を合わせると、(D) になります。",
+            optionAnalysis: ["(A) 先月購入したのはアプリで、開業ではありません。", "(B) 無料お試しは GreenLoop が提供するものです。", "(C) 6人は広告の上限（10人）より少なく、合いません。", "(D) 【正解】広告の対象と一致する事業。"]
+          },
+          {
+            id: "p7_s8_q2",
+            category: "詳細問題（言い換え）",
+            prompt: "How was Ms. Kline's problem with the client list solved?",
+            options: ["A technician visited her studio.", "She received help through the app's chat feature.", "She watched a training video.", "She changed to a different price plan."],
+            answer: 1,
+            evidence: "レビュー：I used the live chat feature, and a support agent solved the problem within a few minutes.",
+            corePoint: "本文の live chat feature が選択肢では the app's chat feature に、a support agent solved が received help に言い換えられています。",
+            optionAnalysis: ["(A) 訪問の記載はありません。", "(B) 【正解】ライブチャットで解決。", "(C) 動画の記載はありません。", "(D) プラン変更の記載はありません。"]
+          },
+          {
+            id: "p7_s8_q3",
+            category: "計算を伴う問題（複数情報）",
+            prompt: "How much does Bloom Hair Studio most likely pay for GreenLoop each month?",
+            options: ["$15", "$24", "$39", "$60"],
+            answer: 2,
+            evidence: "広告：Plans start at $15 per month, plus $4 for each staff member.／レビュー：My studio has six stylists.",
+            corePoint: "基本料金15ドルと、スタッフ1人あたり4ドルの追加（4ドル×6人＝24ドル）を足して39ドルです。料金は広告、人数はレビューにあります。",
+            optionAnalysis: ["(A) 基本料金だけで、スタッフ分が入っていません。", "(B) スタッフ分だけで、基本料金が入っていません。", "(C) 【正解】15＋4×6＝39ドル。", "(D) 計算が合いません。"]
+          },
+          {
+            id: "p7_s8_q4",
+            category: "NOT問題（詳細照合）",
+            prompt: "What is NOT mentioned as a feature of GreenLoop?",
+            options: ["Payment processing", "Online booking by clients", "Automatic text reminders", "Calendar syncing"],
+            answer: 0,
+            evidence: "広告：lets your clients book appointments online, sends automatic text reminders, and syncs with your calendar",
+            corePoint: "NOT問題は、選択肢を本文と1つずつ照合します。(B)(C)(D) は広告の第2文にあり、決済機能の記載はありません。",
+            optionAnalysis: ["(A) 【正解】決済機能の記載はありません。", "(B) 本文の book appointments online の言い換え。", "(C) 本文の automatic text reminders と同じ内容。", "(D) 本文の syncs with your calendar の言い換え。"]
+          }
+        ]
+      },
+      {
+        id: "p7_s9",
+        part: "part7",
+        docType: "パンフレット（宿泊施設の案内）",
+        title: "Marlow 湖畔の Pine Hollow ロッジのご案内",
+        docs: [
+          {
+            label: "Brochure",
+            meta: "Pine Hollow Lodge at Marlow Lake",
+            body: `Marlow Lake welcomes visitors in every season. Many come in winter to explore the trails of nearby Tall Fir State Park on skis, and the park is the largest in the region. For quiet, comfortable lodging near the park, choose Pine Hollow Lodge.
+
+The lodge offers twelve rooms in the main house and five cottages by the water. Every cottage has a kitchen, a wood stove, and a deck with a grill. Guests may borrow canoes, snowshoes, and board games at no charge. A playground and a children's craft room are open daily, and children under five stay free. Free parking is available. The lodge is open from December 1 to September 30.
+
+Rates are as follows: $120 per night for a room and $210 per night for a cottage. A $25 cleaning fee applies to each cottage stay. To reserve, visit www.pinehollowlodge.example.`
+          }
+        ],
+        translations: ["Marlow 湖には、どの季節にも多くの人が訪れます。冬には、多くの人が近くの Tall Fir 州立公園の遊歩道をスキーで巡りに訪れ、この公園は地域で最大です。公園の近くで静かで快適に過ごすなら、Pine Hollow ロッジをお選びください。\n\nロッジには、本館に12室、水辺にコテージが5棟あります。コテージにはすべて、キッチン、薪ストーブ、グリル付きのデッキがあります。カヌー、スノーシュー、ボードゲームは無料でお貸しします。遊び場と子ども向け工作室は毎日利用でき、5歳未満のお子さまは無料です。無料駐車場もあります。ロッジは12月1日から9月30日まで営業しています。\n\n料金は、客室が1泊120ドル、コテージが1泊210ドルです。コテージのご利用には、1回につき25ドルの清掃料がかかります。ご予約は www.pinehollowlodge.example まで。"],
+        questions: [
+          {
+            id: "p7_s9_q1",
+            category: "詳細問題（言い換え）",
+            prompt: "What activity at Tall Fir State Park is mentioned?",
+            options: ["Fishing", "Boating", "Camping", "Skiing"],
+            answer: 3,
+            evidence: "第1段落：explore the trails of nearby Tall Fir State Park on skis",
+            corePoint: "本文の on skis（スキーで）が、選択肢では名詞の Skiing に変わっています。動詞や前置詞句が名詞に言い換えられるパターンです。",
+            optionAnalysis: ["(A) 釣りの記載はありません。", "(B) ボートの記載はありません（カヌーはロッジの貸し出し）。", "(C) キャンプの記載はありません。", "(D) 【正解】on skis の言い換え。"]
+          },
+          {
+            id: "p7_s9_q2",
+            category: "推論問題（複数の記述から）",
+            prompt: "What is suggested about Pine Hollow Lodge?",
+            options: ["It requires a minimum stay of one week.", "It is popular with families traveling with children.", "It is located inside the state park.", "It serves meals to guests."],
+            answer: 1,
+            evidence: "第2段落：A playground and a children's craft room are open daily, and children under five stay free.",
+            corePoint: "「遊び場」「子ども向け工作室」「5歳未満は無料」と、子どもに向けた記述が複数あります。1文ではなく複数の記述を束ねて、家族連れを歓迎していると推論します。",
+            optionAnalysis: ["(A) 最低宿泊日数の記載はありません。", "(B) 【正解】子ども向けの設備と料金。", "(C) 公園の「近く」であって、公園内ではありません。", "(D) 食事の提供の記載はありません。"]
+          },
+          {
+            id: "p7_s9_q3",
+            category: "計算を伴う問題",
+            prompt: "How much would a guest pay for a two-night stay in a cottage?",
+            options: ["$445", "$420", "$470", "$235"],
+            answer: 0,
+            evidence: "第3段落：$210 per night for a cottage. A $25 cleaning fee applies to each cottage stay.",
+            corePoint: "1泊210ドル×2泊＝420ドルに、1回の滞在につき25ドルの清掃料を足して445ドルです。清掃料は1泊ごとではなく、1回の滞在にかかります。",
+            optionAnalysis: ["(A) 【正解】210×2＋25＝445ドル。", "(B) 清掃料が入っていません。", "(C) 清掃料を泊数分（2回）で計算した誤り。", "(D) 1泊分の料金と清掃料の合計です。"]
+          },
+          {
+            id: "p7_s9_q4",
+            category: "NOT問題（詳細照合）",
+            prompt: "What is NOT mentioned as an amenity at Pine Hollow Lodge?",
+            options: ["A children's craft room", "A deck with a grill", "A swimming pool", "Board games"],
+            answer: 2,
+            evidence: "第2段落：a deck with a grill／board games at no charge／a children's craft room",
+            corePoint: "NOT問題は、選択肢を本文と1つずつ照合します。(A)(B)(D) は第2段落にあり、プールの記載はありません。",
+            optionAnalysis: ["(A) 本文の a children's craft room と同じ。", "(B) 本文の a deck with a grill と同じ。", "(C) 【正解】プールの記載はありません。", "(D) 本文の board games と同じ。"]
+          }
+        ]
       }
     ];
 
