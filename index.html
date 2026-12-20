@@ -297,6 +297,23 @@
       background-color: var(--ok-bg);
       color: var(--ok);
     }
+    #cheatsheet-panel.hidden,
+    #cheatsheet-detail.hidden,
+    #cheatsheet-list.hidden,
+    #cheatsheet-practice-wrap.hidden,
+    #p5-cheatsheet-links.hidden,
+    #p5x-cheatsheet-links.hidden {
+      display: none;
+    }
+    #btn-close-cheatsheet,
+    #btn-cheatsheet-back,
+    #btn-cheatsheet-practice,
+    [data-cheatsheet-item] {
+      min-height: 40px;
+    }
+    #btn-cheatsheet-practice {
+      --c-white: var(--accent-ink);
+    }
   </style>
 </head>
 <body class="flex flex-col overflow-hidden">
@@ -337,6 +354,13 @@
           </svg>
           <span id="timer-display">0.0s</span>
         </div>
+
+        <button id="btn-open-cheatsheet" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition" title="チートシート" aria-label="チートシート">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span class="hidden sm:inline">チートシート</span>
+        </button>
 
         <button id="btn-open-mock" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition" title="模試記録" aria-label="模試記録">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -535,6 +559,8 @@
             <div id="miniquiz-feedback" class="hidden mt-3 p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5"></div>
           </div>
 
+          <div id="p5-cheatsheet-links" class="hidden flex flex-wrap gap-2"></div>
+
           <button id="btn-p5-retry" type="button" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-xs sm:text-sm font-medium transition">この問題を解き直す</button>
 
           <!-- Bottom Navigation -->
@@ -586,6 +612,7 @@
 
           <div id="p5x-result" role="status" class="hidden"></div>
           <p id="p5x-explanation" class="hidden mt-3 text-sm text-slate-800 leading-relaxed"></p>
+          <div id="p5x-cheatsheet-links" class="hidden mt-3 flex flex-wrap gap-2"></div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button id="btn-p5x-retry" type="button" class="hidden mt-4 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-xs sm:text-sm font-medium transition">この問題を解き直す</button>
             <button id="btn-p5x-next-after" type="button" class="hidden mt-4 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-2xs">次へ</button>
@@ -963,6 +990,35 @@
           </div>
         </div>
         <div id="mock-questions" class="space-y-1.5 py-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WEAKNESS CHEATSHEETS ==================== -->
+  <section id="cheatsheet-panel" class="fixed inset-0 z-50 hidden overflow-hidden flex-col bg-slate-50 text-slate-900" role="dialog" aria-modal="true" aria-labelledby="cheatsheet-title">
+    <div class="shrink-0 border-b border-slate-200 bg-white">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
+        <h2 id="cheatsheet-title" class="text-base font-semibold">チートシート</h2>
+        <button id="btn-close-cheatsheet" type="button" style="min-height: 40px" class="min-h-10 px-3 rounded-xl border border-slate-200 text-sm hover:bg-slate-50">閉じる</button>
+      </div>
+    </div>
+    <div id="cheatsheet-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="max-w-3xl mx-auto px-3 py-4 sm:px-5 space-y-5">
+        <div id="cheatsheet-list" class="space-y-5"></div>
+        <div id="cheatsheet-detail" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-cheatsheet-back" type="button" style="min-height: 40px" class="min-h-10 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+              ← 一覧へ戻る
+            </button>
+            <div id="cheatsheet-practice-wrap" class="flex items-center gap-2">
+              <span id="cheatsheet-practice-kind" class="text-xs font-semibold text-slate-500"></span>
+              <button id="btn-cheatsheet-practice" type="button" style="min-height: 40px" class="min-h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                関連問題を解く
+              </button>
+            </div>
+          </div>
+          <div id="cheatsheet-detail-body" class="space-y-5"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2607,6 +2663,406 @@
         "explanation": "現在完了と一緒に、過去の起点（2019年）を示すのは since。for の後ろは期間（for ten years）で、from は現在完了と合わず、during は出来事の間を表す。"
       }
     ];
+
+    const CHEATSHEETS = {
+      "version": 1,
+      "sheets": [
+        {
+          "id": "meaning-map",
+          "title": "同じ意味の 前置詞・接続詞・副詞",
+          "group": "前置詞・接続詞・副詞",
+          "summary": "意味が同じでも、後ろの形で入る語が決まる。前置詞＋名詞（句）、接続詞＋主語・動詞、副詞は文と文の間（. や ; の後ろ）に置き、カンマを付ける。",
+          "related": ["q12", "x01", "x02", "x03", "x04", "x05", "x06", "x07", "x15", "x16", "x18", "x29", "x31", "x41", "x42", "x43", "x45", "x46", "x66", "x69"],
+          "sections": [
+            {
+              "heading": "意味ごとの対応表",
+              "note": "空所の後ろが名詞だけなら前置詞の列、主語＋動詞なら接続詞の列、前の文で一度切れていれば副詞の列から選ぶ。",
+              "columns": ["意味", "前置詞（＋名詞）", "接続詞（＋主語・動詞）", "副詞（文と文の間）"],
+              "rows": [
+                ["〜だけれども（譲歩）", "despite / in spite of / notwithstanding", "although / though / even though / even if", "however / nevertheless / nonetheless / still"],
+                ["〜なので（理由）", "because of / due to / owing to / thanks to / on account of", "because / since / as / now that", "―（結果側の therefore を使う）"],
+                ["その結果（結果）", "―", "so（〜, so ...）/ so that（目的）", "therefore / consequently / as a result / thus"],
+                ["〜の間", "during（＋期間の名詞）/ throughout", "while（＋主語・動詞）", "meanwhile / in the meantime"],
+                ["〜まで（継続）", "until / till", "until / till", "―"],
+                ["〜する前に", "before / prior to", "before", "beforehand / previously"],
+                ["〜した後で", "after / following", "after / once / as soon as", "afterward(s) / subsequently / later"],
+                ["〜に加えて", "in addition to / besides / as well as / along with", "―", "moreover / furthermore / in addition / besides / also"],
+                ["〜の代わりに", "instead of / rather than", "―", "instead"],
+                ["〜の場合に備えて・条件", "in case of / in the event of", "if / unless / provided (that) / as long as / in case", "otherwise（さもないと）"],
+                ["〜に対して（対比）", "unlike / in contrast to", "whereas / while", "on the other hand / in contrast / by contrast"],
+                ["〜を除いて", "except (for) / aside from", "except that", "―"]
+              ]
+            },
+            {
+              "heading": "見分け方",
+              "note": "",
+              "columns": ["空所の後ろ", "入る品詞", "例"],
+              "rows": [
+                ["名詞（句）・動名詞だけ", "前置詞", "Despite the heavy rain, the parade went ahead."],
+                ["主語＋動詞（節）", "接続詞", "Although the venue is small, it attracts many visitors."],
+                ["前の文がピリオドで終わり、空所＋カンマ", "副詞（接続副詞）", "The software is expensive. However, it saves time."],
+                ["; の直後＋カンマ", "副詞（接続副詞）", "She has worked here for ten years; therefore, she knows the system."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "however・therefore は副詞なので、2 つの節をカンマだけでつなげない。",
+            "because of の of を落とした because は接続詞。後ろが名詞なら because of / due to。",
+            "while は接続詞、during は前置詞。後ろが the training session（名詞）なら during。",
+            "until（継続）と by（期限）は意味が違う。シート「前置詞：時」を参照。"
+          ]
+        },
+        {
+          "id": "prep-time",
+          "title": "前置詞：時（期限・継続・期間・時点）",
+          "group": "前置詞",
+          "summary": "締め切りまでに 1 回終わるのは by、その時までずっと続くのは until。期間の長さは for、いつの間かは during、起点からずっとは since。",
+          "related": ["q13", "q14", "x15", "x18", "x40", "x41", "x45", "x63", "x72"],
+          "sections": [
+            {
+              "heading": "期限と継続",
+              "note": "動詞が 1 回で終わる動作（submit, arrive, finish）なら by、続く状態（remain, stay, be closed, wait）なら until。",
+              "columns": ["語", "意味・用途", "例"],
+              "rows": [
+                ["by", "〜までに（期限。それまでに 1 回終わればよい）", "Applications must be received by the end of the month."],
+                ["until / till", "〜までずっと（継続）", "The office will remain closed until Monday."],
+                ["no later than", "遅くとも〜までに（by と同じ期限）", "Please reply no later than May 3."],
+                ["within", "〜以内に（期間の内側）", "The refund will be issued within five business days."],
+                ["prior to", "〜より前に（before の硬い言い方）", "Please arrive 15 minutes prior to the interview."]
+              ]
+            },
+            {
+              "heading": "期間",
+              "note": "",
+              "columns": ["語", "意味・用途", "例"],
+              "rows": [
+                ["for", "〜の間（長さ。数字が来る）", "He has worked here for ten years."],
+                ["during", "〜の間に（いつの間か。行事・期間の名詞が来る）", "During the training session, lunch will be served."],
+                ["since", "〜以来ずっと（起点。現在完了と使う）", "She has worked in finance since 2019."],
+                ["over / in", "（この）〜の間に（over the past year / in the last decade）", "Sales have doubled over the past year."],
+                ["throughout", "〜の間じゅうずっと（初めから終わりまで）", "The museum is open throughout the year."],
+                ["from A to B", "A から B まで", "The sale runs from June 1 to June 7."]
+              ]
+            },
+            {
+              "heading": "時点",
+              "note": "",
+              "columns": ["語", "使う相手", "例"],
+              "rows": [
+                ["at", "時刻・行事の時点（at noon / at the end of / at the conference）", "The meeting starts at 10 A.M."],
+                ["on", "日付・曜日（on May 3 / on Friday）", "The store opens on Monday."],
+                ["in", "月・年・季節・朝晩（in May / in 2027 / in the morning）", "The policy took effect in April."],
+                ["in（＋期間）", "今から〜後に（in two weeks）", "The results will be announced in two weeks."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "remain / stay / be closed（続く）の後ろは until。submit / arrive（1 回）の後ろは by。",
+            "since は起点（2019, last year）、for は長さ（ten years）。",
+            "during は前置詞なので後ろは名詞。主語＋動詞なら while。",
+            "Friday at the latest（遅くとも金曜）は by と組む。"
+          ]
+        },
+        {
+          "id": "prep-place",
+          "title": "前置詞：場所・場面",
+          "group": "前置詞",
+          "summary": "点は at、面・線は on、囲まれた中は in。位置を表す語は前置詞か副詞かで、後ろに名詞を置けるかが決まる。",
+          "related": ["x44", "x65", "x71"],
+          "sections": [
+            {
+              "heading": "at / on / in",
+              "note": "",
+              "columns": ["語", "イメージ・用途", "例"],
+              "rows": [
+                ["at", "点（交差点・住所・行事・場面）", "The branch is located at the intersection of Main Street and Oak Avenue."],
+                ["at（場面）", "行事やその区切りの場で（at the conference / at the end of the symposium）", "At the close of the event, awards were presented."],
+                ["on", "面・線・階（on the wall / on Main Street / on the third floor）", "The office is on the third floor."],
+                ["in", "囲まれた中・都市・国（in the room / in Tokyo）", "The meeting will be held in Room B."]
+              ]
+            },
+            {
+              "heading": "位置と方向",
+              "note": "",
+              "columns": ["語", "意味", "例"],
+              "rows": [
+                ["next to / beside", "〜の隣に（前置詞。後ろに名詞）", "Visitors may park in the lot next to the main entrance."],
+                ["near", "〜の近くに（前置詞としても使える）", "The hotel is near the airport."],
+                ["nearby", "近くの・近くに（形容詞・副詞。後ろに名詞を置いて「〜の近くに」とは使わない）", "There is a café nearby."],
+                ["between / among", "（2 つの）間に / （3 つ以上の）中に", "The award was shared between two teams."],
+                ["across / throughout", "〜を横切って・〜の向こう側に / 〜じゅうに", "The company has stores across the country."],
+                ["along", "〜に沿って", "Trees were planted along the river."],
+                ["to", "〜へ（到達点・宛先）", "Please address all complaints to the manager."],
+                ["into", "〜の中へ（内側への動き）", "Move the boxes into the storage room."]
+              ]
+            },
+            {
+              "heading": "抽象的な場所",
+              "note": "",
+              "columns": ["語", "意味", "例"],
+              "rows": [
+                ["under", "〜の下で（制度・規則・管理・条件）", "Under the new policy, employees may work from home."],
+                ["within", "〜の範囲内で（within the budget）", "The project was completed within the budget."],
+                ["beyond", "〜を超えて（beyond our control）", "The delay was beyond our control."],
+                ["over", "〜について（話題）・〜を越えて", "They argued over the budget."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "next（副詞・形容詞）と next to（前置詞）。後ろに名詞があれば next to。",
+            "address A to B（A を B 宛てに出す）の to は宛先。by は「〜によって・〜までに」。",
+            "at the end of / at the close of の at は「その場面で」。語の連想（over など）で選ばない。"
+          ]
+        },
+        {
+          "id": "prep-phrases",
+          "title": "前置詞：理由・譲歩・追加など（群前置詞）",
+          "group": "前置詞",
+          "summary": "2〜3 語で 1 つの前置詞として働く語。後ろは名詞（句）か動名詞。of や to を落とすと前置詞ではなくなる。",
+          "related": ["q12", "x02", "x16", "x42", "x61", "x66", "x67", "x68", "x69", "x70"],
+          "sections": [
+            {
+              "heading": "用途ごとの群前置詞",
+              "note": "",
+              "columns": ["用途", "語", "例"],
+              "rows": [
+                ["理由（〜のせいで）", "because of / due to / owing to / on account of", "The concert was postponed because of the forecast of thunderstorms."],
+                ["理由（〜のおかげで）", "thanks to", "She was promoted thanks to her outstanding sales record."],
+                ["譲歩（〜にもかかわらず）", "despite / in spite of / notwithstanding", "Despite the heavy rain, the parade went ahead."],
+                ["追加（〜に加えて）", "in addition to / besides / as well as / along with", "In addition to editing the newsletter, she manages the website."],
+                ["代替（〜の代わりに）", "instead of / rather than / in place of", "Use the side door instead of the main entrance."],
+                ["基準（〜に従って・〜に応じて）", "according to / in accordance with / depending on", "Ticket prices vary according to the seat location."],
+                ["無関係（〜に関係なく）", "regardless of / irrespective of", "The training is open to all employees regardless of their department."],
+                ["話題（〜に関して）", "regarding / concerning / with regard to / in terms of", "Please contact us regarding your order."],
+                ["条件（〜の場合には）", "in case of / in the event of", "In the event of rain, the event will be held indoors."],
+                ["目的（〜のために）", "for the purpose of / with a view to（＋動名詞）", "The survey was conducted for the purpose of improving service."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "due（形容詞）と due to（前置詞）、according と according to、regardless（副詞）と regardless of。後ろに名詞があれば to / of 付き。",
+            "in spite of は 3 語セット。despite of とは言わない。",
+            "in case（接続詞）は後ろに主語＋動詞、in case of は後ろに名詞。",
+            "群前置詞の後ろに動詞を置くときは -ing（In addition to editing）。"
+          ]
+        },
+        {
+          "id": "after-prep",
+          "title": "前置詞の後ろの形（動名詞・to が前置詞の熟語）",
+          "group": "前置詞",
+          "summary": "前置詞の後ろに動詞を置くときは -ing（動名詞）。to が前置詞の熟語では、to の後ろも -ing になる。",
+          "related": ["x57", "x58", "x59", "x60", "x61", "x62"],
+          "sections": [
+            {
+              "heading": "前置詞＋動名詞",
+              "note": "動名詞は後ろに目的語をとれる（joining us / making any changes）。名詞形（completion）は後ろに目的語を直接とれない。",
+              "columns": ["形", "例", "訳"],
+              "rows": [
+                ["after / before ＋ -ing", "After reviewing the report, Mr. Kim sent it to the director.", "報告書を見直した後で"],
+                ["for ＋ -ing", "Thank you for completing the survey.", "アンケートに答えてくれて"],
+                ["by ＋ -ing", "You can save time by using the app.", "アプリを使うことで"],
+                ["without ＋ -ing", "He left without saying goodbye.", "あいさつせずに"],
+                ["in ＋ -ing（be interested in など）", "We are interested in joining the program.", "参加することに興味がある"]
+              ]
+            },
+            {
+              "heading": "to が前置詞の熟語（to の後ろは -ing）",
+              "note": "",
+              "columns": ["熟語", "意味", "例"],
+              "rows": [
+                ["look forward to", "〜を楽しみにする", "I look forward to meeting you."],
+                ["be committed to / be dedicated to", "〜に力を注ぐ・〜を約束する", "The company is committed to reducing emissions."],
+                ["contribute to", "〜に貢献する", "This will contribute to improving quality."],
+                ["be used to / get used to", "〜に慣れている・慣れる", "She is used to working late."],
+                ["object to", "〜に反対する", "They objected to changing the schedule."],
+                ["in addition to", "〜に加えて", "In addition to editing the newsletter, she manages the website."],
+                ["with a view to", "〜する目的で", "They met with a view to forming a partnership."],
+                ["when it comes to", "〜のことになると", "When it comes to cooking, he is an expert."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "be committed to reduce としない。to が前置詞なら reducing。",
+            "be used to -ing（慣れている）と used to ＋原形（以前は〜した）は別物。",
+            "前置詞の直後の空所で、名詞形と動名詞が並んだら、後ろに目的語があるかを見る（目的語があれば動名詞）。"
+          ]
+        },
+        {
+          "id": "adverbs",
+          "title": "まぎらわしい副詞",
+          "group": "副詞",
+          "summary": "形が似ていて意味が違う副詞と、数量・程度を表す副詞。-ly が付くと意味が変わるものに注意。",
+          "related": ["q16", "x19", "x20", "x21", "x22", "x23", "x24", "x25", "x26", "x27", "x28", "x32"],
+          "sections": [
+            {
+              "heading": "already / yet / still",
+              "note": "",
+              "columns": ["語", "使う文・意味", "例"],
+              "rows": [
+                ["already", "肯定文。もう〜した", "The client has already approved the budget."],
+                ["yet", "否定文・疑問文。まだ（〜ない）/ もう（〜したか）", "The report has not been finished yet."],
+                ["still", "まだ〜している（続いている）", "The two companies are still negotiating."]
+              ]
+            },
+            {
+              "heading": "-ly で意味が変わる語",
+              "note": "",
+              "columns": ["語", "意味", "例"],
+              "rows": [
+                ["hard / hardly", "熱心に / ほとんど〜ない", "You can hardly hear the printer running."],
+                ["late / lately", "遅く / 最近（現在完了と）", "Sales have improved lately."],
+                ["near / nearly", "近くに / ほとんど・ほぼ", "Nearly all participants rated it useful."],
+                ["short / shortly", "短く / まもなく（shortly after 〜の直後に）", "The speech will begin shortly after the opening remarks."],
+                ["most / mostly", "最も・大部分の / 主に", "The staff are mostly engineers."],
+                ["close / closely", "近くに / 綿密に・密接に", "Please read the contract closely."]
+              ]
+            },
+            {
+              "heading": "数量・程度・時の副詞",
+              "note": "",
+              "columns": ["語", "意味・使い方", "例"],
+              "rows": [
+                ["nearly / almost", "ほぼ（all・every・数字の前に置ける）", "Nearly all of the participants agreed."],
+                ["approximately / about / roughly", "約（数字の前）", "The renovation will take approximately three weeks."],
+                ["previously / formerly", "以前は", "Ms. Chen previously worked as an analyst."],
+                ["shortly / soon", "まもなく", "The train will arrive shortly."],
+                ["exclusively / solely", "もっぱら・〜だけ", "This area is reserved exclusively for guests."],
+                ["considerably / significantly / substantially", "大幅に（増減・変化の動詞と）", "Costs have been reduced considerably."],
+                ["promptly", "すぐに・時間どおりに", "Inquiries should be answered promptly."],
+                ["consistently", "一貫して・常に", "She has consistently exceeded her targets."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "Most all とは言わない。all の前は Nearly / Almost。Most of the 〜 なら可。",
+            "lately は「遅く」ではない。「最近」。",
+            "hardly はそれだけで否定。not と一緒に使わない。"
+          ]
+        },
+        {
+          "id": "parts-of-speech",
+          "title": "品詞の見分け（語尾と空所の位置）",
+          "group": "品詞",
+          "summary": "選択肢が同じ語の品詞違いなら、意味より先に空所の位置で決める。語尾で品詞の見当をつける。",
+          "related": ["q16", "x19", "x25", "x27", "x28", "x33", "x34", "x35", "x36", "x37", "x38", "x39"],
+          "sections": [
+            {
+              "heading": "空所の位置で決まる品詞",
+              "note": "",
+              "columns": ["空所の位置", "入る品詞", "例"],
+              "rows": [
+                ["冠詞・所有格 ＋ ___ ＋ 前置詞 / 文の終わり", "名詞", "The construction of the bridge was completed."],
+                ["前置詞・他動詞 ＋ ___（後ろに名詞なし）", "名詞", "To ensure safety, wear gloves."],
+                ["冠詞 ＋ ___ ＋ 名詞", "形容詞", "a significant reduction"],
+                ["be 動詞・become ＋ ___", "形容詞（または分詞）", "Mr. Okada is responsible for the schedule."],
+                ["動詞（＋目的語）の後ろ・文の終わり", "副詞", "Inquiries should be answered promptly."],
+                ["be ＋ ___ ＋ 過去分詞 / have ＋ ___ ＋ 過去分詞", "副詞", "Employees are strongly encouraged to attend."],
+                ["___ ＋ 形容詞・副詞・数字", "副詞", "It took approximately three weeks."]
+              ]
+            },
+            {
+              "heading": "語尾の目安",
+              "note": "例外もある（friendly は形容詞、costly も形容詞）。迷ったら位置を優先する。",
+              "columns": ["品詞", "よくある語尾", "例"],
+              "rows": [
+                ["名詞", "-tion / -sion / -ment / -ness / -ity / -ance / -ence / -ship / -er / -or", "construction, appreciation, safety, responsibility"],
+                ["形容詞", "-ive / -ous / -ful / -able / -ible / -al / -ent / -ant / -ic / -ary", "constructive, significant, responsible, appreciative"],
+                ["副詞", "形容詞 ＋ -ly", "efficiently, strongly, considerably"],
+                ["動詞", "-ize / -ify / -en / -ate", "signify, strengthen, appreciate"]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "前置詞 to / in の後ろの空所は名詞（to the initiative / in popularity）。形容詞（initial / popular）を選ばない。",
+            "be 動詞の後ろでも、後ろに過去分詞が続くなら副詞（are strongly encouraged）。",
+            "名詞が 2 つ候補（responsibility / responsibilities）なら、冠詞や動詞の数で単数・複数を決める。"
+          ]
+        },
+        {
+          "id": "determiners",
+          "title": "数量を表す語（each・any・both など）",
+          "group": "文の骨組み",
+          "summary": "後ろの名詞が単数か複数か、数えられるか、動詞が単数か複数かで入る語が決まる。",
+          "related": ["q19", "x48", "x49", "x50", "x51"],
+          "sections": [
+            {
+              "heading": "後ろの名詞の形",
+              "note": "",
+              "columns": ["語", "後ろの名詞", "例"],
+              "rows": [
+                ["each / every", "数えられる名詞の単数（動詞も単数）", "Each applicant must provide two letters."],
+                ["another", "単数（もう 1 つの）", "Please choose another date."],
+                ["all / both / several / few / many", "複数（both は 2 つ）", "Both candidates accepted the offer."],
+                ["much / little", "数えられない名詞", "There is little time left."],
+                ["any", "疑問・否定・if の文 / 肯定文では「どんな〜でも」（単数・複数・不可算どれも可）", "Please submit any questions to HR."],
+                ["no", "単数・複数・不可算", "No changes were made."]
+              ]
+            },
+            {
+              "heading": "代名詞として使う形（of を付ける）",
+              "note": "",
+              "columns": ["形", "動詞", "例"],
+              "rows": [
+                ["each of the 複数名詞", "単数", "Each of the rooms has a view."],
+                ["one of the 複数名詞", "単数", "One of the printers is broken."],
+                ["neither / either of the two 〜", "単数が基本", "Neither of the two candidates has accepted the offer."],
+                ["both / all / several / few of the 〜", "複数", "All of the staff were present."],
+                ["none of the 〜", "単数・複数どちらも", "None of the files was damaged."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "Every of とは言わない。each of は可。",
+            "none は代名詞。名詞の前（none season）には置けない。any season なら可。",
+            "Neither of 〜 has（否定の意味は neither がもつので not を付けない）。",
+            "主語が each / every / one of 〜 なら動詞に -s（receives）。"
+          ]
+        },
+        {
+          "id": "collocations",
+          "title": "形容詞・名詞と前置詞の組み合わせ",
+          "group": "コロケーション",
+          "summary": "語ごとに決まった前置詞と一緒に覚える。空所が前置詞なら前の語から、空所が語なら後ろの前置詞から逆算する。",
+          "related": ["x38", "x52", "x53", "x54", "x55", "x56"],
+          "sections": [
+            {
+              "heading": "形容詞＋前置詞",
+              "note": "",
+              "columns": ["形", "意味", "例"],
+              "rows": [
+                ["be eligible for", "〜の資格がある", "Full-time staff are eligible for the bonus."],
+                ["be entitled to", "〜を受ける権利がある", "Employees are entitled to a discount."],
+                ["be responsible for", "〜の責任がある・担当している", "Mr. Okada is responsible for the schedule."],
+                ["be consistent with", "〜と一致している", "The policy is consistent with our goals."],
+                ["be familiar with", "〜をよく知っている", "Are you familiar with this software?"],
+                ["be aware of", "〜に気づいている", "Please be aware of the new rules."],
+                ["be subject to", "〜を受けることがある・〜次第である", "Prices are subject to change."],
+                ["be capable of", "〜する能力がある（＋-ing）", "The machine is capable of printing 100 pages per minute."]
+              ]
+            },
+            {
+              "heading": "名詞・動詞＋前置詞",
+              "note": "",
+              "columns": ["形", "意味", "例"],
+              "rows": [
+                ["a wide range of", "幅広い〜", "We offer a wide range of programs."],
+                ["commitment to", "〜への献身・取り組み", "She is known for her commitment to customer service."],
+                ["depend on / rely on", "〜次第である・〜に頼る", "Success depends on cooperation."],
+                ["comply with", "〜に従う（規則）", "All staff must comply with the safety rules."],
+                ["access to", "〜の利用・〜への接近", "Members have access to the gym."],
+                ["demand for", "〜の需要", "Demand for the product has increased."],
+                ["in charge of", "〜を担当して", "Ms. Lee is in charge of the project."]
+              ]
+            }
+          ],
+          "pitfalls": [
+            "eligible は for（資格）、entitled は to（権利）。空所の後ろの前置詞で選ぶ。",
+            "commitment to の to は前置詞。後ろに動詞なら -ing。",
+            "available for や permissible は、人を主語にして「資格がある」の意味では使わない。"
+          ]
+        }
+      ]
+    };
 
     /**
      * 900+ Level Curated TOEIC Part 6 Sets (Text Completion: 2 sets x 4 questions)
@@ -4964,6 +5420,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       const explanation = document.getElementById('p5x-explanation');
       explanation.textContent = rec ? q.explanation : '';
       explanation.classList.toggle('hidden', !rec);
+      renderExplanationCheatsheetLinks('p5x-cheatsheet-links', rec ? q.id : null);
       document.getElementById('btn-p5x-next-after').classList.toggle('hidden', !rec);
       document.getElementById('btn-p5x-retry').classList.toggle('hidden', !rec);
     }
@@ -5285,6 +5742,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         document.getElementById('question-counter').textContent = 'Q 0 / 0';
         isAnsweredCurrent = false;
         currentSelectedOption = null;
+        renderExplanationCheatsheetLinks('p5-cheatsheet-links', null);
         renderP5QuestionStrip();
         renderChatForQuestion(null);
         return;
@@ -5325,6 +5783,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       });
 
       document.getElementById('explanation-panel').classList.add('hidden');
+      renderExplanationCheatsheetLinks('p5-cheatsheet-links', null);
       if (rec) {
         stopTimer();
         renderAnsweredState(q, rec);
@@ -5421,6 +5880,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       });
 
       renderMiniQuiz(q.miniQuiz);
+      renderExplanationCheatsheetLinks('p5-cheatsheet-links', q.id);
       updateSpoilerBadge();
 
       document.getElementById('explanation-panel').classList.remove('hidden');
@@ -6827,6 +7287,341 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       });
     }
 
+    // ==================== WEAKNESS CHEATSHEETS ====================
+    function getCheatsheetQuestionLookup() {
+      return {
+        extraMap: new Map(EXTRA_P5_QUESTIONS.map(q => [q.id, q])),
+        mainMap: new Map(questions.map(q => [q.id, q]))
+      };
+    }
+
+    function getCheatsheetStats(sheet, lookup = getCheatsheetQuestionLookup()) {
+      let relatedCount = 0;
+      let missCount = 0;
+      for (const id of sheet.related || []) {
+        if (lookup.extraMap.has(id)) {
+          relatedCount += 1;
+          if (extraProgress.answers[id]?.isCorrect === false) missCount += 1;
+        } else if (lookup.mainMap.has(id)) {
+          relatedCount += 1;
+          if (progress.answers[id]?.isCorrect === false) missCount += 1;
+        }
+      }
+      return { relatedCount, missCount };
+    }
+
+    function pickCheatsheetPracticeTarget(sheet, lookup = getCheatsheetQuestionLookup()) {
+      const candidates = [];
+      for (const id of sheet.related || []) {
+        if (lookup.extraMap.has(id)) {
+          candidates.push({ mode: 'extra', question: lookup.extraMap.get(id), rec: extraProgress.answers[id] });
+        } else if (lookup.mainMap.has(id)) {
+          candidates.push({ mode: 'main', question: lookup.mainMap.get(id), rec: progress.answers[id] });
+        }
+      }
+      if (!candidates.length) return null;
+      const miss = candidates.find(item => item.rec && item.rec.isCorrect === false);
+      if (miss) return { ...miss, kindLabel: '要復習から' };
+      const unanswered = candidates.find(item => !item.rec);
+      if (unanswered) return { ...unanswered, kindLabel: '未解答から' };
+      return { ...candidates[0], kindLabel: '最初から' };
+    }
+
+    function createCheatsheetListItem(entry) {
+      const { sheet, relatedCount, missCount } = entry;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.cheatsheetItem = sheet.id;
+      btn.style.minHeight = '40px';
+      btn.className = 'w-full text-left rounded-2xl border border-slate-200 bg-white p-4 hover:border-indigo-400 hover:bg-indigo-50/30 transition space-y-2';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex flex-wrap items-center gap-2';
+
+      const groupBadge = document.createElement('span');
+      groupBadge.className = 'px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600';
+      groupBadge.textContent = sheet.group;
+      topRow.appendChild(groupBadge);
+
+      const relatedBadge = document.createElement('span');
+      relatedBadge.className = 'text-xs font-medium text-slate-500';
+      relatedBadge.textContent = `関連 ${relatedCount} 問`;
+      topRow.appendChild(relatedBadge);
+
+      if (missCount >= 1) {
+        const missBadge = document.createElement('span');
+        missBadge.dataset.cheatsheetMiss = String(missCount);
+        missBadge.className = 'ml-auto px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        missBadge.textContent = `要復習 ${missCount}`;
+        topRow.appendChild(missBadge);
+      }
+
+      const titleEl = document.createElement('p');
+      titleEl.className = 'text-sm sm:text-base font-semibold text-slate-900';
+      titleEl.textContent = sheet.title;
+
+      const summaryEl = document.createElement('p');
+      summaryEl.className = 'text-xs sm:text-sm text-slate-600 leading-relaxed';
+      summaryEl.textContent = sheet.summary;
+
+      btn.append(topRow, titleEl, summaryEl);
+      btn.addEventListener('click', () => renderCheatsheetDetail(sheet.id));
+      return btn;
+    }
+
+    function createCheatsheetSectionGroup(headingText, entries) {
+      const wrap = document.createElement('section');
+      wrap.className = 'space-y-2.5';
+      if (headingText) {
+        const h3 = document.createElement('h3');
+        h3.className = 'text-sm font-semibold text-slate-800';
+        h3.textContent = headingText;
+        wrap.appendChild(h3);
+      }
+      const list = document.createElement('div');
+      list.className = 'space-y-2.5';
+      for (const entry of entries) {
+        list.appendChild(createCheatsheetListItem(entry));
+      }
+      wrap.appendChild(list);
+      return wrap;
+    }
+
+    function renderCheatsheetList() {
+      const listEl = document.getElementById('cheatsheet-list');
+      const detailEl = document.getElementById('cheatsheet-detail');
+      detailEl.classList.add('hidden');
+      delete detailEl.dataset.sheetId;
+      listEl.classList.remove('hidden');
+      listEl.replaceChildren();
+
+      const lookup = getCheatsheetQuestionLookup();
+      const entries = (CHEATSHEETS.sheets || []).map((sheet, index) => ({
+        sheet,
+        index,
+        ...getCheatsheetStats(sheet, lookup)
+      }));
+
+      const weak = entries
+        .filter(entry => entry.missCount >= 1)
+        .sort((a, b) => (b.missCount - a.missCount) || (a.index - b.index));
+      const others = entries.filter(entry => entry.missCount === 0);
+
+      if (weak.length > 0) {
+        listEl.appendChild(createCheatsheetSectionGroup('今の弱点', weak));
+        if (others.length > 0) {
+          listEl.appendChild(createCheatsheetSectionGroup('ほかのシート', others));
+        }
+      } else {
+        const notice = document.createElement('p');
+        notice.className = 'rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700';
+        notice.textContent = '要復習の問題はありません。どのシートからでも見直せます。';
+        listEl.appendChild(notice);
+        listEl.appendChild(createCheatsheetSectionGroup('', entries));
+      }
+
+      document.getElementById('cheatsheet-scroll').scrollTop = 0;
+    }
+
+    function renderCheatsheetDetail(sheetId) {
+      const sheet = (CHEATSHEETS.sheets || []).find(item => item.id === sheetId);
+      if (!sheet) {
+        renderCheatsheetList();
+        return;
+      }
+
+      const listEl = document.getElementById('cheatsheet-list');
+      const detailEl = document.getElementById('cheatsheet-detail');
+      const bodyEl = document.getElementById('cheatsheet-detail-body');
+      listEl.classList.add('hidden');
+      detailEl.classList.remove('hidden');
+      detailEl.dataset.sheetId = sheet.id;
+
+      const target = pickCheatsheetPracticeTarget(sheet);
+      const practiceWrap = document.getElementById('cheatsheet-practice-wrap');
+      const practiceBtn = document.getElementById('btn-cheatsheet-practice');
+      const practiceKind = document.getElementById('cheatsheet-practice-kind');
+      if (!target) {
+        practiceWrap.classList.add('hidden');
+        practiceBtn.classList.add('hidden');
+        practiceKind.textContent = '';
+      } else {
+        practiceWrap.classList.remove('hidden');
+        practiceBtn.classList.remove('hidden');
+        practiceKind.textContent = target.kindLabel;
+      }
+
+      bodyEl.replaceChildren();
+
+      const headerCard = document.createElement('section');
+      headerCard.className = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-2';
+      const groupEl = document.createElement('span');
+      groupEl.className = 'inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600';
+      groupEl.textContent = sheet.group;
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'text-base sm:text-lg font-semibold text-slate-900';
+      titleEl.textContent = sheet.title;
+      const summaryEl = document.createElement('p');
+      summaryEl.className = 'text-sm text-slate-700 leading-relaxed';
+      summaryEl.textContent = sheet.summary;
+      headerCard.append(groupEl, titleEl, summaryEl);
+      bodyEl.appendChild(headerCard);
+
+      for (const sec of sheet.sections || []) {
+        const secEl = document.createElement('section');
+        secEl.className = 'min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3';
+        const secHeading = document.createElement('h4');
+        secHeading.className = 'text-sm sm:text-base font-semibold text-slate-900';
+        secHeading.textContent = sec.heading;
+        secEl.appendChild(secHeading);
+
+        if (sec.note) {
+          const noteEl = document.createElement('p');
+          noteEl.className = 'text-xs sm:text-sm text-slate-600 leading-relaxed';
+          noteEl.textContent = sec.note;
+          secEl.appendChild(noteEl);
+        }
+
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'overflow-x-auto max-w-full rounded-xl border border-slate-200';
+        tableWrap.style.overflowX = 'auto';
+        tableWrap.style.maxWidth = '100%';
+
+        const table = document.createElement('table');
+        table.className = 'w-full border-collapse text-left text-xs sm:text-sm';
+
+        const thead = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        headRow.className = 'bg-slate-50 border-b border-slate-200';
+        for (const col of sec.columns || []) {
+          const th = document.createElement('th');
+          th.scope = 'col';
+          th.className = 'px-3 py-2 font-semibold text-slate-700 align-top';
+          th.textContent = col;
+          headRow.appendChild(th);
+        }
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        for (const row of sec.rows || []) {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t border-slate-200';
+          row.forEach((cell, colIdx) => {
+            const td = document.createElement('td');
+            td.className = colIdx === 0
+              ? 'px-3 py-2 align-top font-semibold text-slate-900'
+              : 'px-3 py-2 align-top text-slate-700';
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        secEl.appendChild(tableWrap);
+        bodyEl.appendChild(secEl);
+      }
+
+      if (Array.isArray(sheet.pitfalls) && sheet.pitfalls.length > 0) {
+        const pitfallSec = document.createElement('section');
+        pitfallSec.className = 'rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5 space-y-2';
+        const pitfallHeading = document.createElement('h4');
+        pitfallHeading.className = 'text-sm sm:text-base font-semibold text-slate-900';
+        pitfallHeading.textContent = '間違えやすい点';
+        const ul = document.createElement('ul');
+        ul.className = 'list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed';
+        for (const item of sheet.pitfalls) {
+          const li = document.createElement('li');
+          li.textContent = item;
+          ul.appendChild(li);
+        }
+        pitfallSec.append(pitfallHeading, ul);
+        bodyEl.appendChild(pitfallSec);
+      }
+
+      document.getElementById('cheatsheet-scroll').scrollTop = 0;
+      document.getElementById('btn-cheatsheet-back').focus();
+    }
+
+    function openCheatsheetPanel(sheetId = null) {
+      const panel = document.getElementById('cheatsheet-panel');
+      panel.classList.replace('hidden', 'flex');
+      if (sheetId) {
+        renderCheatsheetDetail(sheetId);
+        document.getElementById('btn-cheatsheet-back').focus();
+      } else {
+        renderCheatsheetList();
+        document.getElementById('btn-close-cheatsheet').focus();
+      }
+    }
+
+    function closeCheatsheetPanel() {
+      document.getElementById('cheatsheet-panel').classList.replace('flex', 'hidden');
+      document.getElementById('btn-open-cheatsheet').focus();
+    }
+
+    function practiceCurrentCheatsheet() {
+      const sheetId = document.getElementById('cheatsheet-detail').dataset.sheetId;
+      const sheet = (CHEATSHEETS.sheets || []).find(item => item.id === sheetId);
+      const target = sheet ? pickCheatsheetPracticeTarget(sheet) : null;
+      if (!target) return;
+
+      closeCheatsheetPanel();
+      if (activeMobileTab === 'ai') switchMobileTab('quiz');
+
+      if (target.mode === 'extra') {
+        switchPart('part5');
+        switchP5Mode('extra');
+        extraFilterMode = 'all';
+        showExtraQuestion(target.question);
+      } else {
+        switchPart('part5');
+        switchP5Mode('main');
+        filterMode = 'all';
+        currentIndex = getFilteredQuestions().findIndex(item => item.id === target.question.id);
+        updateStatsAndFiltersUI();
+        renderCurrentQuestion();
+      }
+      document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderExplanationCheatsheetLinks(containerId, questionId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.replaceChildren();
+      if (!questionId) {
+        container.classList.add('hidden');
+        return;
+      }
+      const matched = (CHEATSHEETS.sheets || []).filter(sheet => Array.isArray(sheet.related) && sheet.related.includes(questionId));
+      if (!matched.length) {
+        container.classList.add('hidden');
+        return;
+      }
+      for (const sheet of matched) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.openCheatsheet = sheet.id;
+        btn.style.minHeight = '40px';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-medium transition';
+        btn.textContent = `チートシート: ${sheet.title}`;
+        btn.addEventListener('click', () => openCheatsheetPanel(sheet.id));
+        container.appendChild(btn);
+      }
+      container.classList.remove('hidden');
+    }
+
+    function bindCheatsheetEvents() {
+      document.getElementById('btn-open-cheatsheet').addEventListener('click', () => openCheatsheetPanel());
+      document.getElementById('btn-close-cheatsheet').addEventListener('click', closeCheatsheetPanel);
+      document.getElementById('btn-cheatsheet-back').addEventListener('click', () => {
+        renderCheatsheetList();
+        document.getElementById('btn-close-cheatsheet').focus();
+      });
+      document.getElementById('btn-cheatsheet-practice').addEventListener('click', practiceCurrentCheatsheet);
+    }
+
     // ==================== MODALS & BACKUP / DECK ====================
     function openApiModal() {
       document.getElementById('input-api-key').value = apiKey;
@@ -7256,6 +8051,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
       document.getElementById('btn-open-data-modal').addEventListener('click', openDataModal);
       bindMockEvents();
+      bindCheatsheetEvents();
       document.getElementById('btn-close-data-modal').addEventListener('click', closeDataModal);
       document.getElementById('btn-export-backup').addEventListener('click', exportBackupJson);
       document.getElementById('input-import-backup').addEventListener('change', (e) => {
@@ -7352,6 +8148,24 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       });
 
       document.addEventListener('keydown', (e) => {
+        const cheatsheetPanel = document.getElementById('cheatsheet-panel');
+        if (!cheatsheetPanel.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeCheatsheetPanel();
+          } else if (e.key === 'Tab') {
+            const controls = [...cheatsheetPanel.querySelectorAll('button, input, select, textarea, a[href]')]
+              .filter(control => !control.disabled && control.getClientRects().length);
+            if (controls.length) {
+              const boundary = e.shiftKey ? controls[0] : controls.at(-1);
+              if (document.activeElement === boundary || !cheatsheetPanel.contains(document.activeElement)) {
+                e.preventDefault();
+                (e.shiftKey ? controls.at(-1) : controls[0]).focus();
+              }
+            }
+          }
+          return;
+        }
         const mockPanel = document.getElementById('mock-panel');
         if (!mockPanel.classList.contains('hidden')) {
           if (e.key === 'Escape') {

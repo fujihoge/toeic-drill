@@ -63,6 +63,14 @@
 - 模試名・入力内容・模試ごとに最後に開いた Part を `toeic_mock_records_v1` に随時保存する（`answers[<番号>].reasons` は選択中の `id` を表の順で保持し、空のときは持たせない。✕でなくなっても保持する）。パネルを開くと入力モードは「自分の答え」から始まる。
 - 選んだ模試は全 200 問の回答・採点情報を分析用 JSON としてダウンロード・コピーできる。`questions[]` に `reasons`（配列、無ければ `[]`）、`summary` に `reasons`（8 種の `id` をキーにした✕問題での件数オブジェクト）と `missWithoutReason`（✕でタグもメモも空の問題数）を含む。データ管理のバックアップは全模試を `mockRecords` に含め、復元時は ID が同じ模試を置き換え、端末固有の模試も残す。既存の演習のリセットと初期デッキへの復元からは独立している。
 
+### 弱点別チートシート（タスク 009）
+
+- ヘッダーの「チートシート」（`#btn-open-cheatsheet`）から全画面パネル（`#cheatsheet-panel`、`role="dialog"`）を開く。閉じるボタン（`#btn-close-cheatsheet`）と Esc で閉じて `#btn-open-cheatsheet` にフォーカスを戻し、Tab はパネル内で循環し、開いている間は既存の演習用ショートカットが反応しない。開いたシートや一覧の並びは保存せず、新しい `localStorage` キーも作らない。
+- シートデータは `index.html` 内の定数 `CHEATSHEETS`（`{ version, sheets }`、全 9 枚、正本は `docs/tasks/data/009-cheatsheets.json`）に持つ。各シートは `id` / `title` / `group` / `summary` / `related`（Extra の `x..` と本編 Part 5 の `q..` の配列）/ `sections`（`heading`, `note`, `columns`, `rows`）/ `pitfalls` を持ち、表示文字列はすべて `textContent` で描画する。シートを足すときは `CHEATSHEETS.sheets` に同じ形で追加する（`related` にアプリ内の `EXTRA_P5_QUESTIONS` や `questions` に存在しない ID が含まれていても無視し、エラーにしない）。
+- パネルを開くたびに各シートの `related` の実在 ID について弱点を数え直す。`x..` は `extraProgress.answers`、`q..` は `progress.answers` を参照し、回答があり `isCorrect === false` の件数を `missCount` とする。`missCount >= 1` のシートは見出し「今の弱点」の下に `missCount` 降順（同数はデータ順）で並べ「要復習 N」を表示し、残りを「ほかのシート」の下にデータ順で並べる。要復習が 0 件のときは「今の弱点」を出さず、案内文を出して全シートをデータ順で並べる。
+- シート詳細（`#cheatsheet-detail`）の「関連問題を解く」（`#btn-cheatsheet-practice`、`relatedCount === 0` のときは非表示）は、`related` の順に「要復習」→「未解答」→「最初」の優先順で 1 問を選び（横に「要復習から」「未解答から」「最初から」を表示）、パネルを閉じて Extra または本編 Part 5 の該当問題を開く。
+- Extra（`#p5x-explanation` 下）および本編 Part 5（`#explanation-panel` 内の `#btn-p5-retry` 付近）で回答後に解説が出ている間、その問題 ID を `related` に含むシートへのボタン `[data-open-cheatsheet="<id>"]` をデータ順に表示し、押すとパネルを開いて該当シートを直接表示する。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
