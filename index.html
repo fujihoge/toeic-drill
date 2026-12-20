@@ -3577,6 +3577,145 @@ Additionally, Marcus Vance is unfortunately unable to travel due to a flight can
             ]
           }
         ]
+      },
+      {
+        id: "p7_s6",
+        part: "part7",
+        docType: "テキストメッセージ（チャット）",
+        title: "配送時間の変更と店舗の開店対応",
+        docs: [
+          {
+            label: "Text-Message Chain",
+            meta: "Dana Whitfield and Luis Ortega | Tuesday",
+            body: `Dana Whitfield [4:42 P.M.]
+Luis, are you still at the Harbor Street store?
+
+Luis Ortega [4:43 P.M.]
+Yes, I'm just closing up. Do you need something?
+
+Dana Whitfield [4:44 P.M.]
+I forgot to tell you that the delivery truck is coming at 7:00 A.M. tomorrow, not at 9:00. Someone has to unlock the back door.
+
+Luis Ortega [4:45 P.M.]
+Oh no. I'm opening at 8:00 tomorrow, so I can't be there before then.
+
+Dana Whitfield [4:46 P.M.]
+I'm sorry I didn't mention it earlier.
+
+Luis Ortega [4:47 P.M.]
+It's fine, Dana. Leave it with me. Have a good evening.
+
+Dana Whitfield [4:48 P.M.]
+Thanks, Luis. And thanks again for covering my Saturday shift last week. I owe you one.`
+          }
+        ],
+        translations: ["Dana Whitfield [午後4時42分]\nLuis、まだ Harbor Street 店にいますか。\n\nLuis Ortega [午後4時43分]\nはい、ちょうど閉店作業をしているところです。何か用ですか。\n\nDana Whitfield [午後4時44分]\n伝え忘れていましたが、配送トラックが明日は9時ではなく午前7時に来ます。誰かが裏口の鍵を開ける必要があります。\n\nLuis Ortega [午後4時45分]\nそれは困りました。明日は8時に開けるので、それより前には行けません。\n\nDana Whitfield [午後4時46分]\nもっと早く伝えなくてごめんなさい。\n\nLuis Ortega [午後4時47分]\n大丈夫ですよ、Dana。こちらで対応します。いい夜を。\n\nDana Whitfield [午後4時48分]\nありがとう、Luis。それと、先週の土曜日のシフトを代わってくれて改めてありがとう。借りができました。"],
+        questions: [
+          {
+            id: "p7_s6_q1",
+            category: "意図問題（チャット）",
+            prompt: "At 4:47 P.M., what does Mr. Ortega most likely mean when he writes, \"Leave it with me\"?",
+            options: ["He will leave some items at the store for Ms. Whitfield.", "He will make sure that someone is there to receive the delivery.", "He will ask Ms. Whitfield to change the delivery time.", "He will leave work early tomorrow."],
+            answer: 1,
+            evidence: "4:44 の Dana の発言（誰かが裏口を開ける必要がある）に対し、4:45 で自分は8時まで行けないと述べ、4:47 で Leave it with me と応答している。",
+            corePoint: "意図問題は、その発言の直前のやりとりから「it」が何を指すかを特定します。ここでの it は「午前7時の配送に対応する件」です。「Leave it with me」は「私に任せて」という意味で、字面どおり「置いていく」ではありません。",
+            optionAnalysis: ["(A) leave を字面どおりに取った誤り。", "(B) 【正解】it ＝配送の受け取り。自分が対応すると伝えている。", "(C) 配送時間の変更を頼む発言はありません。", "(D) 早退するという話は出ていません。"]
+          },
+          {
+            id: "p7_s6_q2",
+            category: "詳細問題（原因・理由）",
+            prompt: "Why is Ms. Whitfield sorry?",
+            options: ["She forgot to tell Mr. Ortega about a change in the schedule.", "She cannot work on Saturday.", "She locked the back door by mistake.", "She will arrive at the store late."],
+            answer: 0,
+            evidence: "4:44 の I forgot to tell you that the delivery truck is coming at 7:00 A.M. tomorrow, not at 9:00. と、4:46 の I'm sorry I didn't mention it earlier.",
+            corePoint: "I'm sorry の理由は直前の I didn't mention it earlier（もっと早く伝えなかった）です。it ＝配送時間の変更。",
+            optionAnalysis: ["(A) 【正解】配送時間の変更を伝え忘れたことを謝っている。", "(B) 土曜のシフトは Luis が代わってくれた過去の話です。", "(C) 鍵をかけてしまったという話はありません。", "(D) 自分の到着が遅れるという話はありません。"]
+          },
+          {
+            id: "p7_s6_q3",
+            category: "推論問題",
+            prompt: "What is suggested about Mr. Ortega?",
+            options: ["He manages the Harbor Street store.", "He usually opens the store at 7:00 A.M.", "He works at the store only on weekends.", "He recently worked a shift for Ms. Whitfield."],
+            answer: 3,
+            evidence: "4:48 の thanks again for covering my Saturday shift last week（先週の土曜のシフトを代わってくれた）。",
+            corePoint: "covering my shift（私のシフトを代わる）が、worked a shift for ～（～の代わりにシフトに入った）に言い換えられています。",
+            optionAnalysis: ["(A) 店長かどうかは書かれていません。", "(B) 通常の開店は8時で、7時ではありません。", "(C) 平日の閉店作業をしているので、週末だけとは言えません。", "(D) 【正解】先週の土曜に Dana の代わりに働いた。"]
+          },
+          {
+            id: "p7_s6_q4",
+            category: "詳細問題（変更前の内容）",
+            prompt: "What was the delivery originally scheduled for?",
+            options: ["8:00 A.M.", "7:00 A.M.", "9:00 A.M.", "4:42 P.M."],
+            answer: 2,
+            evidence: "4:44 の the delivery truck is coming at 7:00 A.M. tomorrow, not at 9:00.",
+            corePoint: "not at 9:00 の部分から、元の予定は9時だったと分かります。7時は変更後、8時は Luis の開店時刻です。",
+            optionAnalysis: ["(A) Luis が明日開店する時刻です。", "(B) 変更後の時刻です。", "(C) 【正解】元の予定は9時。", "(D) メッセージが始まった時刻です。"]
+          }
+        ]
+      },
+      {
+        id: "p7_s7",
+        part: "part7",
+        docType: "求人票（Job Posting）",
+        title: "コミュニティセンターの職員募集",
+        docs: [
+          {
+            label: "Job Posting",
+            meta: "Cedar Ridge Community Center | Boulder",
+            body: `Cedar Ridge Community Center in Boulder offers classes and events for residents of all ages. We are seeking to fill the following positions.
+
+Front Desk Coordinator: Greets visitors, answers phone inquiries, and manages room reservations. At least one year of customer service experience is required.
+
+Fitness Instructor: Leads group exercise classes for adults and seniors. Candidates must hold a valid certification. We will train the right candidate on our class-registration system.
+
+Facilities Assistant: Sets up tables and chairs for events and reports repair needs to the maintenance supervisor. This is a part-time position, and some evening hours are required.
+
+Employees enjoy free access to all center classes, discounts at the cafeteria, and flexible scheduling. To apply, visit www.cedarridgecenter.org/careers by March 31.`
+          }
+        ],
+        translations: ["ボルダーの Cedar Ridge コミュニティセンターは、あらゆる年齢の住民向けに講座とイベントを提供しています。当センターでは、次の職種の募集をしています。\n\n受付コーディネーター：来訪者の応対、電話での問い合わせへの対応、会議室の予約管理を行います。顧客サービスの経験が1年以上必要です。\n\nフィットネスインストラクター：成人とシニア向けのグループ運動クラスを指導します。有効な資格をお持ちであることが条件です。適切な候補者には、当センターの講座登録システムについての研修を行います。\n\n施設アシスタント：イベント用のテーブルと椅子の設営を行い、修理が必要な箇所を保守責任者に報告します。パートタイムの職で、夜間の勤務もあります。\n\n従業員は、センターの全講座を無料で受講でき、カフェテリアの割引や柔軟な勤務時間も利用できます。応募は、3月31日までに www.cedarridgecenter.org/careers をご覧ください。"],
+        questions: [
+          {
+            id: "p7_s7_q1",
+            category: "目的問題（求人）",
+            prompt: "What is the main purpose of the posting?",
+            options: ["To advertise new classes", "To seek workers for several jobs", "To announce an expansion of the center", "To report on a recent event"],
+            answer: 1,
+            evidence: "冒頭の We are seeking to fill the following positions. と、その後の3つの職種の説明。",
+            corePoint: "目的問題は、冒頭の一文と全体の構成から判断します。3つの職種が並んでいるので、「複数の職種の募集」が目的です。細部（講座の無料受講など）に引きずられないようにします。",
+            optionAnalysis: ["(A) 講座の宣伝ではありません。", "(B) 【正解】複数の職種の人材募集。", "(C) 増設の話はありません。", "(D) 過去の出来事の報告ではありません。"]
+          },
+          {
+            id: "p7_s7_q2",
+            category: "同義語問題",
+            prompt: "The word \"valid\" in paragraph 3, line 2, is closest in meaning to",
+            options: ["official", "logical", "current", "reasonable"],
+            answer: 2,
+            evidence: "第3段落：Candidates must hold a valid certification.（有効な資格を持っていること）",
+            corePoint: "同義語問題は、辞書の第一の意味ではなく、文脈での意味で選びます。valid certification は「有効な（期限が切れていない）資格」で、current（現在有効な）が近い意味です。",
+            optionAnalysis: ["(A) official：「公式の」で、「有効」の意味とは異なります。", "(B) logical：「論理的な」で、資格には使いません。", "(C) 【正解】current＝現在有効な。", "(D) reasonable：「妥当な」で、資格には使いません。"]
+          },
+          {
+            id: "p7_s7_q3",
+            category: "推論問題（求人条件）",
+            prompt: "What is indicated about the fitness instructor position?",
+            options: ["It requires at least one year of experience.", "It involves managing room reservations.", "It is for evening hours only.", "It does not require prior experience."],
+            answer: 3,
+            evidence: "受付は At least one year of customer service experience is required. と明記。インストラクターには経験の記載がなく、We will train the right candidate ... とある。",
+            corePoint: "経験が必須の職種（受付）と、記載がない職種（インストラクター）を読み分けます。必須条件として書かれていないので、経験は求められておらず、研修も行われると分かります。",
+            optionAnalysis: ["(A) 1年以上の経験が必要なのは受付です。", "(B) 会議室の予約管理も受付の仕事です。", "(C) 夜間のみの勤務という記載はありません（夜間勤務が必要なのは施設アシスタント）。", "(D) 【正解】経験の要件がなく、研修もある。"]
+          },
+          {
+            id: "p7_s7_q4",
+            category: "NOT問題（詳細照合）",
+            prompt: "What is NOT mentioned as a benefit of working at the center?",
+            options: ["Paid vacation time", "Free access to classes", "Discounts at the cafeteria", "A flexible work schedule"],
+            answer: 0,
+            evidence: "最終段落：free access to all center classes, discounts at the cafeteria, and flexible scheduling.",
+            corePoint: "NOT問題は、選択肢を本文の該当箇所と1つずつ照合します。(B)(C)(D) は最終段落に言い換えで書かれていて、(A) だけ記載がありません。",
+            optionAnalysis: ["(A) 【正解】有給休暇の記載はありません。", "(B) 本文の free access to all center classes の言い換え。", "(C) 本文の discounts at the cafeteria と同じ内容。", "(D) 本文の flexible scheduling の言い換え。"]
+          }
+        ]
       }
     ];
 
