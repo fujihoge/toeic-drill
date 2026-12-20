@@ -311,6 +311,11 @@
     [data-cheatsheet-item] {
       min-height: 40px;
     }
+    /* 狭い幅で列が 1 文字ずつ折り返さないよう、列に最小幅を持たせる。入りきらない表は枠の中で横にスクロールする */
+    #cheatsheet-detail th,
+    #cheatsheet-detail td {
+      min-width: 6.5em;
+    }
     #btn-cheatsheet-practice {
       --c-white: var(--accent-ink);
     }

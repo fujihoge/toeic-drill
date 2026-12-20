@@ -1,6 +1,6 @@
 # 009: 弱点別の復習チートシートを足す
 
-- 状態: 未着手
+- 状態: PR #36
 - ブランチ: `feat/009-weakness-cheatsheet`
 - 関連: `docs/tasks/002-p5-extra-adverb-conjunction.md`（Extra の画面と保存）、`docs/tasks/006-mock-answer-sheet.md`（全画面パネルの作り）、データ `docs/tasks/data/009-cheatsheets.json`
 
