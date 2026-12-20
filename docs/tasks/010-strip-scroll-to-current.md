@@ -1,6 +1,6 @@
 # 010: 問題番号ストリップを表示中の問題まで自動で横スクロールする
 
-- 状態: 未着手
+- 状態: PR #39
 - ブランチ: `feat/010-strip-scroll-to-current`
 - 関連: `docs/tasks/001-p5-answered-state.md`（本編の番号ストリップ）、`docs/tasks/002-p5-extra-adverb-conjunction.md`（Extra の番号ストリップ）
 
