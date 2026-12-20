@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "sheets": [
+    {
+      "id": "meaning-map",
+      "title": "同じ意味の 前置詞・接続詞・副詞",
+      "group": "前置詞・接続詞・副詞",
+      "summary": "意味が同じでも、後ろの形で入る語が決まる。前置詞＋名詞（句）、接続詞＋主語・動詞、副詞は文と文の間（. や ; の後ろ）に置き、カンマを付ける。",
+      "related": ["q12", "x01", "x02", "x03", "x04", "x05", "x06", "x07", "x15", "x16", "x18", "x29", "x31", "x41", "x42", "x43", "x45", "x46", "x66", "x69"],
+      "sections": [
+        {
+          "heading": "意味ごとの対応表",
+          "note": "空所の後ろが名詞だけなら前置詞の列、主語＋動詞なら接続詞の列、前の文で一度切れていれば副詞の列から選ぶ。",
+          "columns": ["意味", "前置詞（＋名詞）", "接続詞（＋主語・動詞）", "副詞（文と文の間）"],
+          "rows": [
+            ["〜だけれども（譲歩）", "despite / in spite of / notwithstanding", "although / though / even though / even if", "however / nevertheless / nonetheless / still"],
+            ["〜なので（理由）", "because of / due to / owing to / thanks to / on account of", "because / since / as / now that", "―（結果側の therefore を使う）"],
+            ["その結果（結果）", "―", "so（〜, so ...）/ so that（目的）", "therefore / consequently / as a result / thus"],
+            ["〜の間", "during（＋期間の名詞）/ throughout", "while（＋主語・動詞）", "meanwhile / in the meantime"],
+            ["〜まで（継続）", "until / till", "until / till", "―"],
+            ["〜する前に", "before / prior to", "before", "beforehand / previously"],
+            ["〜した後で", "after / following", "after / once / as soon as", "afterward(s) / subsequently / later"],
+            ["〜に加えて", "in addition to / besides / as well as / along with", "―", "moreover / furthermore / in addition / besides / also"],
+            ["〜の代わりに", "instead of / rather than", "―", "instead"],
+            ["〜の場合に備えて・条件", "in case of / in the event of", "if / unless / provided (that) / as long as / in case", "otherwise（さもないと）"],
+            ["〜に対して（対比）", "unlike / in contrast to", "whereas / while", "on the other hand / in contrast / by contrast"],
+            ["〜を除いて", "except (for) / aside from", "except that", "―"]
+          ]
+        },
+        {
+          "heading": "見分け方",
+          "note": "",
+          "columns": ["空所の後ろ", "入る品詞", "例"],
+          "rows": [
+            ["名詞（句）・動名詞だけ", "前置詞", "Despite the heavy rain, the parade went ahead."],
+            ["主語＋動詞（節）", "接続詞", "Although the venue is small, it attracts many visitors."],
+            ["前の文がピリオドで終わり、空所＋カンマ", "副詞（接続副詞）", "The software is expensive. However, it saves time."],
+            ["; の直後＋カンマ", "副詞（接続副詞）", "She has worked here for ten years; therefore, she knows the system."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "however・therefore は副詞なので、2 つの節をカンマだけでつなげない。",
+        "because of の of を落とした because は接続詞。後ろが名詞なら because of / due to。",
+        "while は接続詞、during は前置詞。後ろが the training session（名詞）なら during。",
+        "until（継続）と by（期限）は意味が違う。シート「前置詞：時」を参照。"
+      ]
+    },
+    {
+      "id": "prep-time",
+      "title": "前置詞：時（期限・継続・期間・時点）",
+      "group": "前置詞",
+      "summary": "締め切りまでに 1 回終わるのは by、その時までずっと続くのは until。期間の長さは for、いつの間かは during、起点からずっとは since。",
+      "related": ["q13", "q14", "x15", "x18", "x40", "x41", "x45", "x63", "x72"],
+      "sections": [
+        {
+          "heading": "期限と継続",
+          "note": "動詞が 1 回で終わる動作（submit, arrive, finish）なら by、続く状態（remain, stay, be closed, wait）なら until。",
+          "columns": ["語", "意味・用途", "例"],
+          "rows": [
+            ["by", "〜までに（期限。それまでに 1 回終わればよい）", "Applications must be received by the end of the month."],
+            ["until / till", "〜までずっと（継続）", "The office will remain closed until Monday."],
+            ["no later than", "遅くとも〜までに（by と同じ期限）", "Please reply no later than May 3."],
+            ["within", "〜以内に（期間の内側）", "The refund will be issued within five business days."],
+            ["prior to", "〜より前に（before の硬い言い方）", "Please arrive 15 minutes prior to the interview."]
+          ]
+        },
+        {
+          "heading": "期間",
+          "note": "",
+          "columns": ["語", "意味・用途", "例"],
+          "rows": [
+            ["for", "〜の間（長さ。数字が来る）", "He has worked here for ten years."],
+            ["during", "〜の間に（いつの間か。行事・期間の名詞が来る）", "During the training session, lunch will be served."],
+            ["since", "〜以来ずっと（起点。現在完了と使う）", "She has worked in finance since 2019."],
+            ["over / in", "（この）〜の間に（over the past year / in the last decade）", "Sales have doubled over the past year."],
+            ["throughout", "〜の間じゅうずっと（初めから終わりまで）", "The museum is open throughout the year."],
+            ["from A to B", "A から B まで", "The sale runs from June 1 to June 7."]
+          ]
+        },
+        {
+          "heading": "時点",
+          "note": "",
+          "columns": ["語", "使う相手", "例"],
+          "rows": [
+            ["at", "時刻・行事の時点（at noon / at the end of / at the conference）", "The meeting starts at 10 A.M."],
+            ["on", "日付・曜日（on May 3 / on Friday）", "The store opens on Monday."],
+            ["in", "月・年・季節・朝晩（in May / in 2027 / in the morning）", "The policy took effect in April."],
+            ["in（＋期間）", "今から〜後に（in two weeks）", "The results will be announced in two weeks."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "remain / stay / be closed（続く）の後ろは until。submit / arrive（1 回）の後ろは by。",
+        "since は起点（2019, last year）、for は長さ（ten years）。",
+        "during は前置詞なので後ろは名詞。主語＋動詞なら while。",
+        "Friday at the latest（遅くとも金曜）は by と組む。"
+      ]
+    },
+    {
+      "id": "prep-place",
+      "title": "前置詞：場所・場面",
+      "group": "前置詞",
+      "summary": "点は at、面・線は on、囲まれた中は in。位置を表す語は前置詞か副詞かで、後ろに名詞を置けるかが決まる。",
+      "related": ["x44", "x65", "x71"],
+      "sections": [
+        {
+          "heading": "at / on / in",
+          "note": "",
+          "columns": ["語", "イメージ・用途", "例"],
+          "rows": [
+            ["at", "点（交差点・住所・行事・場面）", "The branch is located at the intersection of Main Street and Oak Avenue."],
+            ["at（場面）", "行事やその区切りの場で（at the conference / at the end of the symposium）", "At the close of the event, awards were presented."],
+            ["on", "面・線・階（on the wall / on Main Street / on the third floor）", "The office is on the third floor."],
+            ["in", "囲まれた中・都市・国（in the room / in Tokyo）", "The meeting will be held in Room B."]
+          ]
+        },
+        {
+          "heading": "位置と方向",
+          "note": "",
+          "columns": ["語", "意味", "例"],
+          "rows": [
+            ["next to / beside", "〜の隣に（前置詞。後ろに名詞）", "Visitors may park in the lot next to the main entrance."],
+            ["near", "〜の近くに（前置詞としても使える）", "The hotel is near the airport."],
+            ["nearby", "近くの・近くに（形容詞・副詞。後ろに名詞を置いて「〜の近くに」とは使わない）", "There is a café nearby."],
+            ["between / among", "（2 つの）間に / （3 つ以上の）中に", "The award was shared between two teams."],
+            ["across / throughout", "〜を横切って・〜の向こう側に / 〜じゅうに", "The company has stores across the country."],
+            ["along", "〜に沿って", "Trees were planted along the river."],
+            ["to", "〜へ（到達点・宛先）", "Please address all complaints to the manager."],
+            ["into", "〜の中へ（内側への動き）", "Move the boxes into the storage room."]
+          ]
+        },
+        {
+          "heading": "抽象的な場所",
+          "note": "",
+          "columns": ["語", "意味", "例"],
+          "rows": [
+            ["under", "〜の下で（制度・規則・管理・条件）", "Under the new policy, employees may work from home."],
+            ["within", "〜の範囲内で（within the budget）", "The project was completed within the budget."],
+            ["beyond", "〜を超えて（beyond our control）", "The delay was beyond our control."],
+            ["over", "〜について（話題）・〜を越えて", "They argued over the budget."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "next（副詞・形容詞）と next to（前置詞）。後ろに名詞があれば next to。",
+        "address A to B（A を B 宛てに出す）の to は宛先。by は「〜によって・〜までに」。",
+        "at the end of / at the close of の at は「その場面で」。語の連想（over など）で選ばない。"
+      ]
+    },
+    {
+      "id": "prep-phrases",
+      "title": "前置詞：理由・譲歩・追加など（群前置詞）",
+      "group": "前置詞",
+      "summary": "2〜3 語で 1 つの前置詞として働く語。後ろは名詞（句）か動名詞。of や to を落とすと前置詞ではなくなる。",
+      "related": ["q12", "x02", "x16", "x42", "x61", "x66", "x67", "x68", "x69", "x70"],
+      "sections": [
+        {
+          "heading": "用途ごとの群前置詞",
+          "note": "",
+          "columns": ["用途", "語", "例"],
+          "rows": [
+            ["理由（〜のせいで）", "because of / due to / owing to / on account of", "The concert was postponed because of the forecast of thunderstorms."],
+            ["理由（〜のおかげで）", "thanks to", "She was promoted thanks to her outstanding sales record."],
+            ["譲歩（〜にもかかわらず）", "despite / in spite of / notwithstanding", "Despite the heavy rain, the parade went ahead."],
+            ["追加（〜に加えて）", "in addition to / besides / as well as / along with", "In addition to editing the newsletter, she manages the website."],
+            ["代替（〜の代わりに）", "instead of / rather than / in place of", "Use the side door instead of the main entrance."],
+            ["基準（〜に従って・〜に応じて）", "according to / in accordance with / depending on", "Ticket prices vary according to the seat location."],
+            ["無関係（〜に関係なく）", "regardless of / irrespective of", "The training is open to all employees regardless of their department."],
+            ["話題（〜に関して）", "regarding / concerning / with regard to / in terms of", "Please contact us regarding your order."],
+            ["条件（〜の場合には）", "in case of / in the event of", "In the event of rain, the event will be held indoors."],
+            ["目的（〜のために）", "for the purpose of / with a view to（＋動名詞）", "The survey was conducted for the purpose of improving service."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "due（形容詞）と due to（前置詞）、according と according to、regardless（副詞）と regardless of。後ろに名詞があれば to / of 付き。",
+        "in spite of は 3 語セット。despite of とは言わない。",
+        "in case（接続詞）は後ろに主語＋動詞、in case of は後ろに名詞。",
+        "群前置詞の後ろに動詞を置くときは -ing（In addition to editing）。"
+      ]
+    },
+    {
+      "id": "after-prep",
+      "title": "前置詞の後ろの形（動名詞・to が前置詞の熟語）",
+      "group": "前置詞",
+      "summary": "前置詞の後ろに動詞を置くときは -ing（動名詞）。to が前置詞の熟語では、to の後ろも -ing になる。",
+      "related": ["x57", "x58", "x59", "x60", "x61", "x62"],
+      "sections": [
+        {
+          "heading": "前置詞＋動名詞",
+          "note": "動名詞は後ろに目的語をとれる（joining us / making any changes）。名詞形（completion）は後ろに目的語を直接とれない。",
+          "columns": ["形", "例", "訳"],
+          "rows": [
+            ["after / before ＋ -ing", "After reviewing the report, Mr. Kim sent it to the director.", "報告書を見直した後で"],
+            ["for ＋ -ing", "Thank you for completing the survey.", "アンケートに答えてくれて"],
+            ["by ＋ -ing", "You can save time by using the app.", "アプリを使うことで"],
+            ["without ＋ -ing", "He left without saying goodbye.", "あいさつせずに"],
+            ["in ＋ -ing（be interested in など）", "We are interested in joining the program.", "参加することに興味がある"]
+          ]
+        },
+        {
+          "heading": "to が前置詞の熟語（to の後ろは -ing）",
+          "note": "",
+          "columns": ["熟語", "意味", "例"],
+          "rows": [
+            ["look forward to", "〜を楽しみにする", "I look forward to meeting you."],
+            ["be committed to / be dedicated to", "〜に力を注ぐ・〜を約束する", "The company is committed to reducing emissions."],
+            ["contribute to", "〜に貢献する", "This will contribute to improving quality."],
+            ["be used to / get used to", "〜に慣れている・慣れる", "She is used to working late."],
+            ["object to", "〜に反対する", "They objected to changing the schedule."],
+            ["in addition to", "〜に加えて", "In addition to editing the newsletter, she manages the website."],
+            ["with a view to", "〜する目的で", "They met with a view to forming a partnership."],
+            ["when it comes to", "〜のことになると", "When it comes to cooking, he is an expert."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "be committed to reduce としない。to が前置詞なら reducing。",
+        "be used to -ing（慣れている）と used to ＋原形（以前は〜した）は別物。",
+        "前置詞の直後の空所で、名詞形と動名詞が並んだら、後ろに目的語があるかを見る（目的語があれば動名詞）。"
+      ]
+    },
+    {
+      "id": "adverbs",
+      "title": "まぎらわしい副詞",
+      "group": "副詞",
+      "summary": "形が似ていて意味が違う副詞と、数量・程度を表す副詞。-ly が付くと意味が変わるものに注意。",
+      "related": ["q16", "x19", "x20", "x21", "x22", "x23", "x24", "x25", "x26", "x27", "x28", "x32"],
+      "sections": [
+        {
+          "heading": "already / yet / still",
+          "note": "",
+          "columns": ["語", "使う文・意味", "例"],
+          "rows": [
+            ["already", "肯定文。もう〜した", "The client has already approved the budget."],
+            ["yet", "否定文・疑問文。まだ（〜ない）/ もう（〜したか）", "The report has not been finished yet."],
+            ["still", "まだ〜している（続いている）", "The two companies are still negotiating."]
+          ]
+        },
+        {
+          "heading": "-ly で意味が変わる語",
+          "note": "",
+          "columns": ["語", "意味", "例"],
+          "rows": [
+            ["hard / hardly", "熱心に / ほとんど〜ない", "You can hardly hear the printer running."],
+            ["late / lately", "遅く / 最近（現在完了と）", "Sales have improved lately."],
+            ["near / nearly", "近くに / ほとんど・ほぼ", "Nearly all participants rated it useful."],
+            ["short / shortly", "短く / まもなく（shortly after 〜の直後に）", "The speech will begin shortly after the opening remarks."],
+            ["most / mostly", "最も・大部分の / 主に", "The staff are mostly engineers."],
+            ["close / closely", "近くに / 綿密に・密接に", "Please read the contract closely."]
+          ]
+        },
+        {
+          "heading": "数量・程度・時の副詞",
+          "note": "",
+          "columns": ["語", "意味・使い方", "例"],
+          "rows": [
+            ["nearly / almost", "ほぼ（all・every・数字の前に置ける）", "Nearly all of the participants agreed."],
+            ["approximately / about / roughly", "約（数字の前）", "The renovation will take approximately three weeks."],
+            ["previously / formerly", "以前は", "Ms. Chen previously worked as an analyst."],
+            ["shortly / soon", "まもなく", "The train will arrive shortly."],
+            ["exclusively / solely", "もっぱら・〜だけ", "This area is reserved exclusively for guests."],
+            ["considerably / significantly / substantially", "大幅に（増減・変化の動詞と）", "Costs have been reduced considerably."],
+            ["promptly", "すぐに・時間どおりに", "Inquiries should be answered promptly."],
+            ["consistently", "一貫して・常に", "She has consistently exceeded her targets."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Most all とは言わない。all の前は Nearly / Almost。Most of the 〜 なら可。",
+        "lately は「遅く」ではない。「最近」。",
+        "hardly はそれだけで否定。not と一緒に使わない。"
+      ]
+    },
+    {
+      "id": "parts-of-speech",
+      "title": "品詞の見分け（語尾と空所の位置）",
+      "group": "品詞",
+      "summary": "選択肢が同じ語の品詞違いなら、意味より先に空所の位置で決める。語尾で品詞の見当をつける。",
+      "related": ["q16", "x19", "x25", "x27", "x28", "x33", "x34", "x35", "x36", "x37", "x38", "x39"],
+      "sections": [
+        {
+          "heading": "空所の位置で決まる品詞",
+          "note": "",
+          "columns": ["空所の位置", "入る品詞", "例"],
+          "rows": [
+            ["冠詞・所有格 ＋ ___ ＋ 前置詞 / 文の終わり", "名詞", "The construction of the bridge was completed."],
+            ["前置詞・他動詞 ＋ ___（後ろに名詞なし）", "名詞", "To ensure safety, wear gloves."],
+            ["冠詞 ＋ ___ ＋ 名詞", "形容詞", "a significant reduction"],
+            ["be 動詞・become ＋ ___", "形容詞（または分詞）", "Mr. Okada is responsible for the schedule."],
+            ["動詞（＋目的語）の後ろ・文の終わり", "副詞", "Inquiries should be answered promptly."],
+            ["be ＋ ___ ＋ 過去分詞 / have ＋ ___ ＋ 過去分詞", "副詞", "Employees are strongly encouraged to attend."],
+            ["___ ＋ 形容詞・副詞・数字", "副詞", "It took approximately three weeks."]
+          ]
+        },
+        {
+          "heading": "語尾の目安",
+          "note": "例外もある（friendly は形容詞、costly も形容詞）。迷ったら位置を優先する。",
+          "columns": ["品詞", "よくある語尾", "例"],
+          "rows": [
+            ["名詞", "-tion / -sion / -ment / -ness / -ity / -ance / -ence / -ship / -er / -or", "construction, appreciation, safety, responsibility"],
+            ["形容詞", "-ive / -ous / -ful / -able / -ible / -al / -ent / -ant / -ic / -ary", "constructive, significant, responsible, appreciative"],
+            ["副詞", "形容詞 ＋ -ly", "efficiently, strongly, considerably"],
+            ["動詞", "-ize / -ify / -en / -ate", "signify, strengthen, appreciate"]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "前置詞 to / in の後ろの空所は名詞（to the initiative / in popularity）。形容詞（initial / popular）を選ばない。",
+        "be 動詞の後ろでも、後ろに過去分詞が続くなら副詞（are strongly encouraged）。",
+        "名詞が 2 つ候補（responsibility / responsibilities）なら、冠詞や動詞の数で単数・複数を決める。"
+      ]
+    },
+    {
+      "id": "determiners",
+      "title": "数量を表す語（each・any・both など）",
+      "group": "文の骨組み",
+      "summary": "後ろの名詞が単数か複数か、数えられるか、動詞が単数か複数かで入る語が決まる。",
+      "related": ["q19", "x48", "x49", "x50", "x51"],
+      "sections": [
+        {
+          "heading": "後ろの名詞の形",
+          "note": "",
+          "columns": ["語", "後ろの名詞", "例"],
+          "rows": [
+            ["each / every", "数えられる名詞の単数（動詞も単数）", "Each applicant must provide two letters."],
+            ["another", "単数（もう 1 つの）", "Please choose another date."],
+            ["all / both / several / few / many", "複数（both は 2 つ）", "Both candidates accepted the offer."],
+            ["much / little", "数えられない名詞", "There is little time left."],
+            ["any", "疑問・否定・if の文 / 肯定文では「どんな〜でも」（単数・複数・不可算どれも可）", "Please submit any questions to HR."],
+            ["no", "単数・複数・不可算", "No changes were made."]
+          ]
+        },
+        {
+          "heading": "代名詞として使う形（of を付ける）",
+          "note": "",
+          "columns": ["形", "動詞", "例"],
+          "rows": [
+            ["each of the 複数名詞", "単数", "Each of the rooms has a view."],
+            ["one of the 複数名詞", "単数", "One of the printers is broken."],
+            ["neither / either of the two 〜", "単数が基本", "Neither of the two candidates has accepted the offer."],
+            ["both / all / several / few of the 〜", "複数", "All of the staff were present."],
+            ["none of the 〜", "単数・複数どちらも", "None of the files was damaged."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Every of とは言わない。each of は可。",
+        "none は代名詞。名詞の前（none season）には置けない。any season なら可。",
+        "Neither of 〜 has（否定の意味は neither がもつので not を付けない）。",
+        "主語が each / every / one of 〜 なら動詞に -s（receives）。"
+      ]
+    },
+    {
+      "id": "collocations",
+      "title": "形容詞・名詞と前置詞の組み合わせ",
+      "group": "コロケーション",
+      "summary": "語ごとに決まった前置詞と一緒に覚える。空所が前置詞なら前の語から、空所が語なら後ろの前置詞から逆算する。",
+      "related": ["x38", "x52", "x53", "x54", "x55", "x56"],
+      "sections": [
+        {
+          "heading": "形容詞＋前置詞",
+          "note": "",
+          "columns": ["形", "意味", "例"],
+          "rows": [
+            ["be eligible for", "〜の資格がある", "Full-time staff are eligible for the bonus."],
+            ["be entitled to", "〜を受ける権利がある", "Employees are entitled to a discount."],
+            ["be responsible for", "〜の責任がある・担当している", "Mr. Okada is responsible for the schedule."],
+            ["be consistent with", "〜と一致している", "The policy is consistent with our goals."],
+            ["be familiar with", "〜をよく知っている", "Are you familiar with this software?"],
+            ["be aware of", "〜に気づいている", "Please be aware of the new rules."],
+            ["be subject to", "〜を受けることがある・〜次第である", "Prices are subject to change."],
+            ["be capable of", "〜する能力がある（＋-ing）", "The machine is capable of printing 100 pages per minute."]
+          ]
+        },
+        {
+          "heading": "名詞・動詞＋前置詞",
+          "note": "",
+          "columns": ["形", "意味", "例"],
+          "rows": [
+            ["a wide range of", "幅広い〜", "We offer a wide range of programs."],
+            ["commitment to", "〜への献身・取り組み", "She is known for her commitment to customer service."],
+            ["depend on / rely on", "〜次第である・〜に頼る", "Success depends on cooperation."],
+            ["comply with", "〜に従う（規則）", "All staff must comply with the safety rules."],
+            ["access to", "〜の利用・〜への接近", "Members have access to the gym."],
+            ["demand for", "〜の需要", "Demand for the product has increased."],
+            ["in charge of", "〜を担当して", "Ms. Lee is in charge of the project."]
+          ]
+        }
+      ],
+      "pitfalls": [
+        "eligible は for（資格）、entitled は to（権利）。空所の後ろの前置詞で選ぶ。",
+        "commitment to の to は前置詞。後ろに動詞なら -ing。",
+        "available for や permissible は、人を主語にして「資格がある」の意味では使わない。"
+      ]
+    }
+  ]
+}
