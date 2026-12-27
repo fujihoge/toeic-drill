@@ -32,6 +32,7 @@ function loadQuestions(filename) {
       PART6_SETS,
       PART7_SETS,
       RETIRED_QUESTION_IDS: typeof RETIRED_QUESTION_IDS !== 'undefined' ? RETIRED_QUESTION_IDS : [],
+      P5_REORDER: typeof P5_REORDER !== 'undefined' ? P5_REORDER : undefined,
     })`, {}, { filename });
 }
 
@@ -191,13 +192,165 @@ function validateQuestions(data) {
     }
   }
 
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function checkReorderItem(item, label, { expectedText, choices, requireJa }) {
+    if (!isPlainObject(item)) {
+      report(label, '並び替えデータはオブジェクトにしてください');
+      return;
+    }
+    if (requireJa) {
+      checkText(item.ja, label, 'ja');
+    }
+
+    const chunks = item.chunks;
+    if (!Array.isArray(chunks) || chunks.length < 4 || chunks.length > 7 ||
+        !chunks.every(isNonEmptyString)) {
+      report(label, 'chunks は 4〜7 個の空でない文字列を含む配列にしてください');
+      return;
+    }
+
+    const blankIndexes = [];
+    for (let i = 0; i < chunks.length; i++) {
+      if (chunks[i].includes('_______')) {
+        blankIndexes.push(i);
+      }
+    }
+    if (blankIndexes.length !== 1) {
+      report(label, 'chunks には _______ を含む語句をちょうど 1 つ入れてください');
+    }
+
+    if (expectedText !== null && isNonEmptyString(expectedText) && chunks.join(' ') !== expectedText) {
+      report(label, 'chunks を半角空白でつないだ文が問題文と一致しません');
+    }
+
+    if (blankIndexes.length === 1) {
+      const blankIndex = blankIndexes[0];
+      const blankChunk = chunks[blankIndex];
+      const seenChunks = new Set();
+      for (let i = 0; i < chunks.length; i++) {
+        if (i === blankIndex) continue;
+        const chunk = chunks[i];
+        if (seenChunks.has(chunk)) {
+          report(label, `chunks に重複した語句「${chunk}」があります`);
+        } else {
+          seenChunks.add(chunk);
+        }
+      }
+      for (const choice of choices) {
+        const filled = blankChunk.replace('_______', choice.trim());
+        if (seenChunks.has(filled)) {
+          report(label, `空所を「${choice}」で埋めた語句「${filled}」が他の語句と重複しています`);
+        }
+      }
+    }
+
+    if (Object.hasOwn(item, 'alts') && item.alts !== undefined) {
+      if (!Array.isArray(item.alts)) {
+        report(label, 'alts は配列にしてください');
+      } else {
+        for (const [altIndex, alt] of item.alts.entries()) {
+          if (!Array.isArray(alt) || alt.length !== chunks.length ||
+              !alt.every(idx => Number.isInteger(idx) && idx >= 0 && idx < chunks.length) ||
+              new Set(alt).size !== chunks.length) {
+            report(label, `alts[${altIndex}] は 0〜${chunks.length - 1} の並べ替えにしてください`);
+          } else if (alt.every((idx, pos) => idx === pos)) {
+            report(label, `alts[${altIndex}] が chunks の順そのものになっています`);
+          }
+        }
+      }
+    }
+  }
+
+  let reorderQuestionCount = 0;
+  let reorderMockCount = 0;
+  const reorder = data.P5_REORDER;
+  if (reorder === undefined) {
+    report('P5_REORDER', 'P5_REORDER が定義されていません');
+  } else if (!isPlainObject(reorder)) {
+    report('P5_REORDER', 'P5_REORDER はオブジェクトにしてください');
+  } else {
+    const reorderQuestions = reorder.questions;
+    if (!isPlainObject(reorderQuestions)) {
+      report('P5_REORDER.questions', 'questions はオブジェクトにしてください');
+    } else {
+      const defaultById = new Map();
+      for (const question of defaults) {
+        if (isNonEmptyString(question?.id) && !defaultById.has(question.id)) {
+          defaultById.set(question.id, question);
+        }
+      }
+      const extraById = new Map();
+      for (const question of extra) {
+        if (isNonEmptyString(question?.id) && !extraById.has(question.id)) {
+          extraById.set(question.id, question);
+        }
+      }
+
+      for (const [id, question] of defaultById.entries()) {
+        if (!Object.hasOwn(reorderQuestions, id)) {
+          report(id, 'P5_REORDER.questions に項目がありません');
+        } else {
+          const choices = Array.isArray(question?.options) ? question.options.filter(isNonEmptyString) : [];
+          checkReorderItem(reorderQuestions[id], id, {
+            expectedText: question?.question,
+            choices,
+            requireJa: true,
+          });
+        }
+      }
+
+      for (const [id, question] of extraById.entries()) {
+        if (!Object.hasOwn(reorderQuestions, id)) {
+          report(id, 'P5_REORDER.questions に項目がありません');
+        } else {
+          const choices = Array.isArray(question?.options) ? question.options.filter(isNonEmptyString) : [];
+          checkReorderItem(reorderQuestions[id], id, {
+            expectedText: question?.sentence,
+            choices,
+            requireJa: false,
+          });
+        }
+      }
+
+      const reorderKeys = Object.keys(reorderQuestions);
+      reorderQuestionCount = reorderKeys.length;
+      for (const id of reorderKeys) {
+        if (!defaultById.has(id) && !extraById.has(id)) {
+          report(id, 'P5_REORDER.questions に余分な ID があります');
+        }
+      }
+    }
+
+    const reorderMock = checkArray(reorder.mock, 'P5_REORDER.mock', '模試データ');
+    reorderMockCount = reorderMock.length;
+    for (const [index, item] of reorderMock.entries()) {
+      const label = checkId(item?.id, `P5_REORDER.mock[${index}]`);
+      for (const field of ['topic', 'answer', 'decoy', 'explanation']) {
+        checkText(item?.[field], label, field);
+      }
+      if (isNonEmptyString(item?.answer) && isNonEmptyString(item?.decoy) &&
+          item.answer.trim() === item.decoy.trim()) {
+        report(label, 'answer と decoy は違う文字列にしてください');
+      }
+      const choices = [item?.answer, item?.decoy].filter(isNonEmptyString);
+      checkReorderItem(item, label, {
+        expectedText: null,
+        choices,
+        requireJa: true,
+      });
+    }
+  }
+
   if (errors.length) {
     for (const error of errors) console.log(error);
     console.log(`NG: ${errors.length} 件`);
     return 1;
   }
 
-  console.log(`OK: 本編 ${defaults.length} 問 / Extra ${extra.length} 問 / Part 6 ${part6} / Part 7 ${part7}`);
+  console.log(`OK: 本編 ${defaults.length} 問 / Extra ${extra.length} 問 / Part 6 ${part6} / Part 7 ${part7} / 並び替え ${reorderQuestionCount} 問＋模試 ${reorderMockCount} 問`);
   return 0;
 }
 
