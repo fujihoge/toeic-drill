@@ -2,7 +2,7 @@
 
 - 状態: 未着手
 - ブランチ: `feat/013-p5-reorder`
-- 関連: `docs/tasks/data/013-reorder.json`（問題データの正本）、`docs/tasks/011-today-menu.md`・`docs/tasks/012-morning-push.md`（先に実装される。壊さない）
+- 関連: `docs/tasks/data/013-reorder.json`（問題データの正本）、`docs/tasks/014-menu-import.md`・`docs/tasks/015-today-bar.md`・`docs/tasks/016-morning-notification.md`（先に実装される。壊さない）
 
 ## 目的
 
@@ -88,7 +88,7 @@ Part 5 で間違えた問題を、同じ虫食いではなく「語句の並び�
 - 並び替えの表示中は、演習のショートカット（`a`〜`d`、`1`〜`4`、`h`、`j`、Enter での次へ）で隠れている本編・Extra に答えが入らないこと。並び替え専用のショートカットは作らない（ボタンの通常の Enter・Space は効く）。
 - `getActiveAiContext()` は並び替えの表示中は `null` を返し、AI の欄は Extra で問題が無いときと同じ表示にする。`#btn-ask-selection`（選択して AI に聞く）も出さない。
 - 「背景」に書いた `!isExtraActive()` の箇所は、本編の表示中だけ `renderCurrentQuestion()` を呼ぶように直す。
-- 011 の「今日のメニュー」・チートシートの「関連問題を解く」は、並び替えの表示中からでも、今までどおり本編・Extra の問題を開く。
+- 015 の「今日のメニュー」・チートシートの「関連問題を解く」は、並び替えの表示中からでも、今までどおり本編・Extra の問題を開く。
 
 ### 6. 検査スクリプト
 
