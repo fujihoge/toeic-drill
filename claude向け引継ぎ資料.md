@@ -71,6 +71,15 @@
 - シート詳細（`#cheatsheet-detail`）の「関連問題を解く」（`#btn-cheatsheet-practice`、`relatedCount === 0` のときは非表示）は、`related` の順に「要復習」→「未解答」→「最初」の優先順で 1 問を選び（横に「要復習から」「未解答から」「最初から」を表示）、パネルを閉じて Extra または本編 Part 5 の該当問題を開く。
 - Extra（`#p5x-explanation` 下）および本編 Part 5（`#explanation-panel` 内の `#btn-p5-retry` 付近）で回答後に解説が出ている間、その問題 ID を `related` に含むシートへのボタン `[data-open-cheatsheet="<id>"]` をデータ順に表示し、押すとパネルを開いて該当シートを直接表示する。
 
+### 語句の並び替え問題データ（タスク 013）
+
+- 定数 `P5_REORDER`（`index.html` の `EXTRA_P5_QUESTIONS` 直後、`{ version, questions, mock }`、正本は `docs/tasks/data/013-reorder.json`）。画面・記録・`localStorage` キーは未追加（017・018 で追加予定）。
+- `questions[<問題ID>]`: 本編 `q1`〜`q20` と Extra `x01`〜`x72` の全 92 問。
+  - `chunks`: 正しい順に並べた 4〜7 個の語句。半角空白でつなぐと元の問題文（本編は `question`、Extra は `sentence`）と一致し、`_______` を含むものがちょうど 1 つある（句読点付きもある）。
+  - `alts`（ある問題だけ）: ほかにも正解とする並び。`chunks` の添字の配列（`0`〜`chunks.length - 1` の並べ替えで、元の順そのものではない）。
+  - `ja`（本編だけ）: 和訳。Extra は元の問題の `ja` を使う。
+- `mock[]`: 16 問（`r01`〜`r16`、論点だけを合わせた自作の文）。`id` / `topic` / `ja` / `chunks` / `answer`（空所に入る語）/ `decoy`（使わない語）/ `explanation` / 任意の `alts` を持つ。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
@@ -105,6 +114,7 @@
 - 文言・解説・訳は、対象の問題データをその場で修正する。
 - 選択肢や正解を変えるときは、その問題の整数の版番号 `rev` を 1 上げる。初めて指定するときは `rev: 2` を足す。Part 6/7 では小問ごとに指定する。
 - 問題を足すときは新しい ID を付ける。
+- 本編・Extra の問題を足す・問題文を直す・外すときは、並び替えのデータ（`P5_REORDER.questions`）もあわせて足す・直す・外す（`chunks` を半角空白でつないだ文を問題文と一致させ、本編は `ja` も合わせる）。
 - 本編の内蔵問題を外すときは、`DEFAULT_QUESTIONS` から削除し、`RETIRED_QUESTION_IDS` に ID を足す。
 - 外した問題の ID は使い回さない。
 
