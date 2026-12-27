@@ -1,6 +1,6 @@
 # 013: 並び替え問題のデータと検査を足す
 
-- 状態: 未着手
+- 状態: PR #45
 - ブランチ: `feat/013-reorder-data`
 - 関連: `docs/tasks/data/013-reorder.json`（問題データの正本）、`docs/tasks/017-reorder-screen.md`（このデータを使う画面。このタスクでは作らない）
 
