@@ -152,11 +152,11 @@ Playwright（Chromium）で `index.html` を `file://` で開いて確かめる�
 
 | 操作 | 判定 | 手段 |
 |---|---|---|
-| 初めて開く | `#reorder-count-left` が `16`。並び替えを開くと `#reorder-card` の `data-item-id` が `r01`、`#reorder-pool [data-chunk]` が 8 個、`#reorder-topic` が見えない | E2E |
+| 初めて開く | `#reorder-count-left` が `16`。並び替えを開くと `#reorder-card` の `data-item-id` が `r01`、`#reorder-pool [data-chunk]` が 7 個、`#reorder-topic` が見えない | E2E |
 | r01 を正しく並べて答え合わせ | `#reorder-result` が `correct`、完成文に `Once the last truck leaves the site, the night supervisor locks the main gate.`、使わない語句に `locking`、`#reorder-count-left` が `15`、「次へ」で `r02` | E2E |
 | r01 で `locks` の代わりに `locking` を置いて答え合わせ | `wrong` で「左から 4 個目までは合っています」。直して正解しても `clearedAt` が入らず、残りは `16` | E2E |
 | r01 で「答えを見る」 | `revealed`、残りは `16`、語句のボタンが `disabled` | E2E |
-| 6 個だけ置く / 7 個置く / 8 個すべて置く | `#btn-reorder-check` が `disabled` / 押せる / `disabled` | E2E |
+| r01 で 5 個だけ置く / 6 個置く / 7 個すべて置く | `#btn-reorder-check` が `disabled` / 押せる / `disabled` | E2E |
 | Extra の x18 で `during`（番号 1）を選ぶ | `items.x18.picked` が 1。並び替えの先頭が `x18` で、語句に `during` と `until` があり、`by` と `unless` が無い | E2E |
 | 本編 q1 で誤答し、`#btn-p5-retry` のあと正解する | `items.q1` が残り、`clearedAt` が `null` | E2E |
 | `toeic_p5_byok_extra_progress_v1` に x18 の不正解、`toeic_p5_byok_progress_v1` に q3 の不正解と q4 の正解を入れて開く | `items` に `x18` と `q3` があり `q4` が無い。順番は `q3`、`x18`、`r01` | E2E |
