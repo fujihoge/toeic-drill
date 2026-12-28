@@ -1,6 +1,6 @@
 # 012: 毎朝 7:30 に合図の push を送る Worker を作る
 
-- 状態: 未着手
+- 状態: PR #54
 - ブランチ: `feat/012-push-worker`
 - 関連: `docs/tasks/016-morning-notification.md`（受け取る側。このタスクでは作らない）
 

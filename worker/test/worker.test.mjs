@@ -577,8 +577,8 @@ describe('toeic-drill-push Worker', () => {
     assert.match(toml, /compatibility_date\s*=\s*"2026-12-01"/);
     assert.match(toml, /crons\s*=\s*\["30 22 \* \* \*"\]/);
     assert.match(toml, /ALLOWED_ORIGIN\s*=\s*"https:\/\/fujihoge\.github\.io"/);
-    assert.match(toml, /VAPID_PUBLIC_KEY\s*=\s*""/);
-    assert.match(toml, /id\s*=\s*"REPLACE_WITH_KV_ID"/);
+    assert.match(toml, /VAPID_PUBLIC_KEY\s*=\s*"([A-Za-z0-9_-]{87})?"/);
+    assert.match(toml, /id\s*=\s*"(REPLACE_WITH_KV_ID|[0-9a-f]{32})"/);
 
     const gitignore = readFileSync(GITIGNORE_PATH, 'utf8');
     assert.match(gitignore, /^worker\/\.secrets\/$/m);
