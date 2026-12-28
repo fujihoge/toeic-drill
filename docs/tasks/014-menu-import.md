@@ -21,6 +21,7 @@
   - 本編 Part 5 `questions[].id`（`q1`〜`q20`）、回答は `progress.answers[id]`、答えたときの処理は `handleAnswer()`
   - Part 6/7 のセット（`p6_s1`〜`p6_s6`、`p7_s1`〜`p7_s11`）。`getPassageSets('part6' | 'part7')` で取れる。回答は小問ごとに `progress.answers[小問の id]`。表示中のセットは `passageIndex[part]`
 - 開き方の手本: Part 5 の問題は `practiceCurrentCheatsheet()`、セットの移動は `goNextPassage()`、シートは `openCheatsheetPanel(sheetId)`、シートの一覧は `openCheatsheetPanel()`。
+- Part 5 には並び替え（`p5Mode === 'reorder'`）もある。その表示中に問題を開くときも `switchP5Mode('main' | 'extra')` で切り替わる。並び替えで答えても済みにはしない（メニューの項目は本編・Extra の問題を指すため）。
 - 全画面パネルの作り（`role="dialog"`、Esc で閉じる、Tab をパネル内で回す、開いている間は演習のショートカットを止める）は `#cheatsheet-panel` が手本。
 
 ## 対象ファイル
@@ -143,7 +144,7 @@
 | `L` を登録した後、`#menu=2027-02-30~x01`、`#menu=abc`、`#menu=2027-03-01~zzz`、`#menu=%E0%A4%A` をそれぞれ読み込む | 保存の中身が変わらず、`#toast` に「読み取れませんでした」 | E2E |
 | `#menu=2027-03-01~x01,zzz,x01-x99999999,x01` | 5 秒以内に終わり、`days` が `[["x01"]]`、`#toast` に「2件」 | E2E |
 | パネルを開いて `a`・`1`・`Enter`、続けて Esc | 回答が増えない。パネルが閉じ、`document.activeElement.id` が `btn-menu-open` | E2E |
-| `L` を登録してバックアップを書き出す | トップレベルのキーが `app, exportedAt, thinkingLevel, questions, progress, extraProgress, chatHistories, usageStats, mockRecords` のまま | E2E |
+| `L` を登録してバックアップを書き出す | トップレベルのキーが変更前（main）と同じで、`toeic_weekly_menu_v1` の中身が増えていない | E2E |
 | 登録後、3/2 にパネルから `[data-menu-item="prep-time"]` を押す | `#menu-panel` が `hidden` になり `#cheatsheet-detail[data-sheet-id="prep-time"]` が見え、`done["2027-03-02"]` が `["prep-time"]` | E2E |
 | 3/2 にパネルから p7_s1 を押し、全小問に答える | p7_s1 が開く。1 問答えた時点では済みでなく、全問で `done["2027-03-01"]` に `p7_s1` | E2E |
 | 3/2 00:10（日本時間）に `L` を入れて開く | `aria-current="date"` が `2027-03-02` の日に付く | E2E |
