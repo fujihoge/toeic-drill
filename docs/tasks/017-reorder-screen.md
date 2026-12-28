@@ -1,6 +1,6 @@
 # 017: 並び替えの画面を足す（模試の弱点 16 問）
 
-- 状態: 未着手
+- 状態: PR #47
 - ブランチ: `feat/017-reorder-screen`
 - 関連: `docs/tasks/013-reorder-data.md`（先にマージされていること）、`docs/tasks/018-reorder-mistakes.md`（この上に、アプリで間違えた問題を足す。このタスクでは作らない）
 
