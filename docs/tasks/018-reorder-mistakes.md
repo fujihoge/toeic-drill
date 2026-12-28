@@ -1,6 +1,6 @@
 # 018: アプリで間違えた Part 5 の問題を、並び替えに自動で入れる
 
-- 状態: 未着手
+- 状態: PR #49
 - ブランチ: `feat/018-reorder-mistakes`
 - 関連: `docs/tasks/017-reorder-screen.md`（先にマージされていること）
 
