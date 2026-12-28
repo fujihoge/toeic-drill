@@ -73,21 +73,23 @@
 
 ### 語句の並び替え問題データ（タスク 013）
 
-- 定数 `P5_REORDER`（`index.html` の `EXTRA_P5_QUESTIONS` 直後、`{ version, questions, mock }`、正本は `docs/tasks/data/013-reorder.json`）。画面・記録・`localStorage` キーは未追加（017・018 で追加予定）。
+- 定数 `P5_REORDER`（`index.html` の `EXTRA_P5_QUESTIONS` 直後、`{ version, questions, mock }`、正本は `docs/tasks/data/013-reorder.json`）。画面・記録はタスク 017・018 で実装済み。
 - `questions[<問題ID>]`: 本編 `q1`〜`q20` と Extra `x01`〜`x72` の全 92 問。
   - `chunks`: 正しい順に並べた 4〜7 個の語句。半角空白でつなぐと元の問題文（本編は `question`、Extra は `sentence`）と一致し、`_______` を含むものがちょうど 1 つある（句読点付きもある）。
   - `alts`（ある問題だけ）: ほかにも正解とする並び。`chunks` の添字の配列（`0`〜`chunks.length - 1` の並べ替えで、元の順そのものではない）。
   - `ja`（本編だけ）: 和訳。Extra は元の問題の `ja` を使う。
 - `mock[]`: 16 問（`r01`〜`r16`、論点だけを合わせた自作の文）。`id` / `topic` / `ja` / `chunks` / `answer`（空所に入る語）/ `decoy`（使わない語）/ `explanation` / 任意の `alts` を持つ。
 
-### 語句の並び替え（タスク 017）
+### 語句の並び替え（タスク 017・018）
 
-- Part 5 のモード切替 `#p5-mode-switch` に 3 つ目のボタン `[data-p5-mode="reorder"]`（「並び替え (`#reorder-count-left`)」）を足し、`#p5-reorder-view` で `P5_REORDER.mock` の 16 問（`r01`〜`r16`）を語句の並び替えで解けるようにした。
-- 出題 1 件は `getReorderItem(id)`（出どころの表示名・論点・和訳・`chunks`・`alts`・正解の語・使わない語・解説）で作り、画面と判定はその戻り値だけを使う。語句は `chunks` の空所を正解の語で埋めたものと、同じ語句の空所を使わない語（`decoy`）で埋めた 1 つをシャッフルして出す（正しい順のまま出さない）。
-- 絞り込みは「残り」（`all`）と「できた」（`cleared`）で、データ順のまま抜き出す。論点（`#reorder-topic`）は終わってから表示する。
-- 問題を表示してから 1 回目の答え合わせで正解したときだけ `clearedAt` に今の時刻を入れて「できた」にする。1 回目が不正解、または答え合わせ前に「答えを見る」を押したときは記録を消して残りに戻し、2 回目以降の正解では記録を変えない。不正解のときは先頭から合っている個数を出し（`alts` がある場合は最も長く合う並びで数える）、語句を動かすと表示を消す。
+- Part 5 のモード切替 `#p5-mode-switch` に 3 つ目のボタン `[data-p5-mode="reorder"]`（「並び替え (`#reorder-count-left`)」）を足し、`#p5-reorder-view` で本編・Extra で間違えた問題（`P5_REORDER.questions` の 92 問が対象）と `P5_REORDER.mock` の 16 問（`r01`〜`r16`）を語句の並び替えで解けるようにした。
+- 出題 1 件は `getReorderItem(id)`（出どころの表示名・論点・和訳・`chunks`・`alts`・正解の語・使わない語・解説・チートシート対象 ID）で作り、画面と判定はその戻り値だけを使う。本編・Extra では正解の語に `options[answer]`、使わない語にそのとき選んだ誤答 `options[picked]` を使う。和訳は本編が `P5_REORDER.questions[id].ja`、Extra が元の問題の `ja`。`#reorder-source` は `Part 5 Q<番号>` / `Extra X<番号>` / `模試の弱点`、`#reorder-topic` は `category` / `type` / `topic`、解説は `corePoint` / `explanation`。語句は `chunks` の空所を正解の語で埋めたものと、同じ語句の空所を使わない語で埋めた 1 つをシャッフルして出す（正しい順のまま出さない）。
+- 絞り込みは「残り」（`all`・初期選択）・「アプリの間違い」（`missed`・残りのうち `q..`/`x..`）・「模試の弱点」（`mock`・残りのうち `r..`）・「できた」（`cleared`）の 4 つ。全体の順番は間違えた問題を `missedAt` の古い順（同じなら本編 → Extra のデータ順）、その後に模試の 16 問をデータ順とし、絞り込みはこの順のまま抜き出す。論点（`#reorder-topic`）は終わってから表示する。
+- 終わりの状態では、`renderExplanationCheatsheetLinks('reorder-cheatsheet-links', ...)` でチートシートへのボタンを表示し（`r..` では非表示）、`#reorder-result` が見える位置まで `scrollIntoView` でスクロールする。
+- 問題を表示してから 1 回目の答え合わせで正解したときだけ `clearedAt` に今の時刻を入れて「できた」にする。1 回目が不正解、または答え合わせ前に「答えを見る」を押したときは `r..` は記録を削除、`q..`/`x..` は `picked`/`rev`/`missedAt` を残したまま `clearedAt: null` にして残りに戻し、2 回目以降の正解では記録を変えない。不正解のときは先頭から合っている個数を出し（`alts` がある場合は最も長く合う並びで数える）、語句を動かすと表示を消す。
+- 本編・Extra で不正解になったとき、`P5_REORDER.questions` にある問題なら `picked`・`rev`・`missedAt`（今の時刻）・`clearedAt: null` で `items` を上書きする（正解時・解き直しでは消さない）。起動時（`removeOutdatedAnswers()` の後）とバックアップ復元の後に、`progress.answers` / `extraProgress.answers` の不正解のうち `items` に無いものを `missedAt: 0` で取り込む（すでに `items` にあるものは変更しない）。
 - 並び替えの表示中は本編のタイマーを止めて `#timer-display` を `--` にし、演習用ショートカットを無効にする。`getActiveAiContext()` は `null` を返し、`#btn-ask-selection`（およびモバイルの選択ドック）は表示しない。
-- 記録は `toeic_p5_reorder_v1`（`{ version: 1, items: { [id]: { clearedAt } } }`）に保存し、読み出し時に壊れたデータ・`P5_REORDER.mock` に無い ID・正の有限でない `clearedAt` を落とす。「正誤履歴のみリセット」（`#btn-reset-all-progress`）で `items` も空にする。本編・Extra の回答・累計・正答率には入れない。
+- 記録は `toeic_p5_reorder_v1`（`{ version: 1, items }`。`r..` は `{ clearedAt }`、`q..`/`x..` は `{ picked, rev, missedAt, clearedAt }`）に保存し、読み出し時に形が壊れていれば空として扱う。1 件ごとに問題の存在・`rev` の一致・`picked` が整数かつ範囲内で正解でないことを確認して不正な 1 件だけ捨て、`missedAt` が 0 以上の有限数でなければ `0`、`clearedAt` が正の有限数でなければ `null` とする。`r..` は `P5_REORDER.mock` にある ID だけ残す。バックアップ JSON には `reorder` を含め、復元時は `reorder` があれば検証して置き換え、無ければ今の記録を残したうえで不正解を取り込み、絞り込み・件数・表示を更新する。「正誤履歴のみリセット」（`#btn-reset-all-progress`）で `items` も空にする。本編・Extra の回答・累計・正答率には入れない。
 
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
@@ -170,7 +172,7 @@
 | `toeic_p5_byok_chats_v1` | `{ [qId]: [ { role: 'user'\|'model', text, usage? } ] }` |
 | `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
 | `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`reasons`・`note` の入力済み項目を保存） |
-| `toeic_p5_reorder_v1` | `{ version: 1, items: { [id]: { clearedAt } } }`（並び替えの「できた」記録。`id` は `P5_REORDER.mock` の ID、`clearedAt` は正の有限の時刻 ms） |
+| `toeic_p5_reorder_v1` | `{ version: 1, items }`（並び替えの記録。`r..` は `{ clearedAt }`、`q..`/`x..` は `{ picked, rev, missedAt, clearedAt }`。`clearedAt` が正の有限の時刻 ms なら「できた」、それ以外は「残り」） |
 
 ---
 

@@ -302,7 +302,8 @@
     #cheatsheet-list.hidden,
     #cheatsheet-practice-wrap.hidden,
     #p5-cheatsheet-links.hidden,
-    #p5x-cheatsheet-links.hidden {
+    #p5x-cheatsheet-links.hidden,
+    #reorder-cheatsheet-links.hidden {
       display: none;
     }
     #btn-close-cheatsheet,
@@ -654,6 +655,8 @@
       <div id="p5-reorder-view" class="hidden min-w-0">
         <div class="flex flex-wrap items-center gap-1.5 mb-4">
           <button type="button" data-filter="all" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">残り (<span id="reorder-filter-count-all">0</span>)</button>
+          <button type="button" data-filter="missed" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">アプリの間違い (<span id="reorder-filter-count-missed">0</span>)</button>
+          <button type="button" data-filter="mock" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">模試の弱点 (<span id="reorder-filter-count-mock">0</span>)</button>
           <button type="button" data-filter="cleared" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">できた (<span id="reorder-filter-count-cleared">0</span>)</button>
         </div>
 
@@ -678,6 +681,7 @@
 
           <div id="reorder-result" role="status" class="hidden rounded-xl border px-4 py-3 text-sm font-bold"></div>
           <div id="reorder-explanation" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-sm text-slate-800 leading-relaxed break-words"></div>
+          <div id="reorder-cheatsheet-links" class="hidden flex flex-wrap gap-2"></div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-reorder-again" type="button" class="hidden px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition">もう一度</button>
@@ -4964,6 +4968,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       try {
         const deckUpdated = loadAllState();
         const removedAnswers = removeOutdatedAnswers();
+        syncReorderMistakesFromAnswers();
         const promptBox = document.getElementById('gen-prompt-box');
         if (promptBox) promptBox.value = DECK_GEN_PROMPT;
         bindEvents();
@@ -5671,9 +5676,11 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     function handleExtraAnswer(idx) {
       const q = currentExtraQuestion;
       if (!q || extraProgress.answers[q.id]) return;
-      extraProgress.answers[q.id] = { selected: idx, isCorrect: idx === q.answer, hintUsed: extraHintsUsed.has(q.id), rev: getRevision(q.rev) };
+      const isCorrect = idx === q.answer;
+      extraProgress.answers[q.id] = { selected: idx, isCorrect, hintUsed: extraHintsUsed.has(q.id), rev: getRevision(q.rev) };
       extraHintsUsed.delete(q.id);
       saveExtraProgress();
+      if (!isCorrect) recordReorderMistake(q, idx);
       renderExtraQuestion();
       updateSpoilerBadge();
     }
@@ -5698,28 +5705,86 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     }
 
     // ==================== PART 5 REORDER ====================
+    function isReorderMockId(id) {
+      return (P5_REORDER.mock || []).some(item => item.id === id);
+    }
+
+    function getReorderSourceQuestionMap() {
+      const map = new Map();
+      const rqMap = P5_REORDER.questions && typeof P5_REORDER.questions === 'object' ? P5_REORDER.questions : {};
+      questions.forEach((q, index) => {
+        if (q && Object.hasOwn(rqMap, q.id)) {
+          map.set(q.id, { kind: 'main', question: q, index });
+        }
+      });
+      EXTRA_P5_QUESTIONS.forEach((q, index) => {
+        if (q && Object.hasOwn(rqMap, q.id) && !map.has(q.id)) {
+          map.set(q.id, { kind: 'extra', question: q, index });
+        }
+      });
+      return map;
+    }
+
     function getReorderAllIds() {
-      return (P5_REORDER.mock || []).map(item => item.id);
+      const mockIds = (P5_REORDER.mock || []).map(item => item.id);
+      const mockSet = new Set(mockIds);
+      const sourceMap = getReorderSourceQuestionMap();
+      const orderMap = new Map([...sourceMap.keys()].map((id, idx) => [id, idx]));
+      const missedIds = Object.keys(reorderProgress.items)
+        .filter(id => !mockSet.has(id) && sourceMap.has(id))
+        .sort((a, b) => {
+          const aTime = reorderProgress.items[a]?.missedAt;
+          const bTime = reorderProgress.items[b]?.missedAt;
+          const aMissed = typeof aTime === 'number' && Number.isFinite(aTime) && aTime >= 0 ? aTime : 0;
+          const bMissed = typeof bTime === 'number' && Number.isFinite(bTime) && bTime >= 0 ? bTime : 0;
+          if (aMissed !== bMissed) return aMissed - bMissed;
+          return (orderMap.get(a) ?? Infinity) - (orderMap.get(b) ?? Infinity);
+        });
+      return missedIds.concat(mockIds);
     }
 
     function getReorderItem(id) {
       const mockItem = (P5_REORDER.mock || []).find(item => item.id === id);
-      if (!mockItem) return null;
+      if (mockItem) {
+        return {
+          id: mockItem.id,
+          sourceLabel: '模試の弱点',
+          topic: mockItem.topic,
+          ja: mockItem.ja,
+          chunks: mockItem.chunks,
+          alts: Array.isArray(mockItem.alts) ? mockItem.alts : [],
+          answer: mockItem.answer,
+          decoy: mockItem.decoy,
+          explanation: mockItem.explanation,
+          cheatsheetQuestionId: null
+        };
+      }
+      const rec = Object.hasOwn(reorderProgress.items, id) ? reorderProgress.items[id] : null;
+      if (!rec) return null;
+      const src = getReorderSourceQuestionMap().get(id);
+      if (!src) return null;
+      const q = src.question;
+      const rq = P5_REORDER.questions[id];
+      if (!rq || !Number.isInteger(rec.rev) || rec.rev !== getRevision(q.rev)) return null;
+      if (!Number.isInteger(rec.picked) || rec.picked < 0 || rec.picked >= q.options.length || rec.picked === q.answer) return null;
+      const isMain = src.kind === 'main';
       return {
-        id: mockItem.id,
-        sourceLabel: '模試の弱点',
-        topic: mockItem.topic,
-        ja: mockItem.ja,
-        chunks: mockItem.chunks,
-        alts: Array.isArray(mockItem.alts) ? mockItem.alts : [],
-        answer: mockItem.answer,
-        decoy: mockItem.decoy,
-        explanation: mockItem.explanation
+        id,
+        sourceLabel: isMain ? `Part 5 Q${src.index + 1}` : `Extra X${src.index + 1}`,
+        topic: isMain ? (q.category || '') : (q.type || ''),
+        ja: isMain ? (rq.ja || '') : (q.ja || ''),
+        chunks: rq.chunks,
+        alts: Array.isArray(rq.alts) ? rq.alts : [],
+        answer: q.options[q.answer],
+        decoy: q.options[rec.picked],
+        explanation: isMain ? (q.corePoint || '') : (q.explanation || ''),
+        cheatsheetQuestionId: id
       };
     }
 
     function normalizeReorderProgress(data) {
-      const validIds = new Set(getReorderAllIds());
+      const mockIds = new Set((P5_REORDER.mock || []).map(item => item.id));
+      const sourceMap = getReorderSourceQuestionMap();
       const items = {};
       if (!data || typeof data !== 'object' || Array.isArray(data) || data.version !== 1) {
         return { version: 1, items };
@@ -5728,13 +5793,68 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         return { version: 1, items };
       }
       for (const [id, rec] of Object.entries(data.items)) {
-        if (!validIds.has(id)) continue;
-        const clearedAt = rec && typeof rec === 'object' ? rec.clearedAt : null;
-        if (typeof clearedAt === 'number' && Number.isFinite(clearedAt) && clearedAt > 0) {
-          items[id] = { clearedAt };
+        if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+        if (mockIds.has(id)) {
+          if (typeof rec.clearedAt === 'number' && Number.isFinite(rec.clearedAt) && rec.clearedAt > 0) {
+            items[id] = { clearedAt: rec.clearedAt };
+          }
+          continue;
         }
+        const src = sourceMap.get(id);
+        if (!src) continue;
+        const q = src.question;
+        const rev = getRevision(q.rev);
+        if (!Number.isInteger(rec.rev) || rec.rev !== rev) continue;
+        if (!Number.isInteger(rec.picked) || rec.picked < 0 || rec.picked >= q.options.length || rec.picked === q.answer) continue;
+        const missedAt = typeof rec.missedAt === 'number' && Number.isFinite(rec.missedAt) && rec.missedAt >= 0 ? rec.missedAt : 0;
+        const clearedAt = typeof rec.clearedAt === 'number' && Number.isFinite(rec.clearedAt) && rec.clearedAt > 0 ? rec.clearedAt : null;
+        items[id] = { picked: rec.picked, rev, missedAt, clearedAt };
       }
       return { version: 1, items };
+    }
+
+    function recordReorderMistake(question, selectedIdx) {
+      if (!question || !P5_REORDER.questions || !Object.hasOwn(P5_REORDER.questions, question.id)) return;
+      if (!Number.isInteger(selectedIdx) || selectedIdx < 0 || selectedIdx >= question.options.length || selectedIdx === question.answer) return;
+      reorderProgress.items[question.id] = {
+        picked: selectedIdx,
+        rev: getRevision(question.rev),
+        missedAt: Date.now(),
+        clearedAt: null
+      };
+      if (reorderSession && reorderSession.itemId === question.id) {
+        reorderSession = null;
+      }
+      saveReorderProgress();
+      updateReorderCounts();
+    }
+
+    function syncReorderMistakesFromAnswers() {
+      const sourceMap = getReorderSourceQuestionMap();
+      let changed = false;
+      for (const answers of [progress.answers, extraProgress.answers]) {
+        if (!answers || typeof answers !== 'object') continue;
+        for (const [id, rec] of Object.entries(answers)) {
+          if (!rec || rec.isCorrect !== false) continue;
+          if (Object.hasOwn(reorderProgress.items, id)) continue;
+          const src = sourceMap.get(id);
+          if (!src) continue;
+          const q = src.question;
+          const rev = getRevision(q.rev);
+          if (getRevision(rec.rev) !== rev) continue;
+          const picked = rec.selected;
+          if (!Number.isInteger(picked) || picked < 0 || picked >= q.options.length || picked === q.answer) continue;
+          reorderProgress.items[id] = {
+            picked,
+            rev,
+            missedAt: 0,
+            clearedAt: null
+          };
+          changed = true;
+        }
+      }
+      if (changed) saveReorderProgress();
+      return changed;
     }
 
     function saveReorderProgress() {
@@ -5749,16 +5869,24 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     function getFilteredReorderIds(mode = reorderFilterMode) {
       const allIds = getReorderAllIds();
       if (mode === 'cleared') return allIds.filter(id => isReorderCleared(id));
+      if (mode === 'missed') return allIds.filter(id => !isReorderCleared(id) && !isReorderMockId(id));
+      if (mode === 'mock') return allIds.filter(id => !isReorderCleared(id) && isReorderMockId(id));
       return allIds.filter(id => !isReorderCleared(id));
     }
 
     function updateReorderCounts() {
       const leftCount = getFilteredReorderIds('all').length;
+      const missedCount = getFilteredReorderIds('missed').length;
+      const mockCount = getFilteredReorderIds('mock').length;
       const clearedCount = getFilteredReorderIds('cleared').length;
       const modeCount = document.getElementById('reorder-count-left');
       if (modeCount) modeCount.textContent = leftCount;
       const allCountEl = document.getElementById('reorder-filter-count-all');
       if (allCountEl) allCountEl.textContent = leftCount;
+      const missedCountEl = document.getElementById('reorder-filter-count-missed');
+      if (missedCountEl) missedCountEl.textContent = missedCount;
+      const mockCountEl = document.getElementById('reorder-filter-count-mock');
+      if (mockCountEl) mockCountEl.textContent = mockCount;
       const clearedCountEl = document.getElementById('reorder-filter-count-cleared');
       if (clearedCountEl) clearedCountEl.textContent = clearedCount;
     }
@@ -6054,6 +6182,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       } else {
         expEl.replaceChildren();
       }
+      renderExplanationCheatsheetLinks('reorder-cheatsheet-links', finished ? item.cheatsheetQuestionId : null);
     }
 
     function checkReorderAnswer() {
@@ -6088,17 +6217,28 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         session.phase = 'correct';
         session.wrongMatchCount = null;
         if (isFirstAttempt) {
-          reorderProgress.items[item.id] = { clearedAt: Date.now() };
+          if (isReorderMockId(item.id)) {
+            reorderProgress.items[item.id] = { clearedAt: Date.now() };
+          } else if (reorderProgress.items[item.id]) {
+            reorderProgress.items[item.id] = { ...reorderProgress.items[item.id], clearedAt: Date.now() };
+          }
           saveReorderProgress();
         }
       } else {
         session.wrongMatchCount = maxMatch;
         if (isFirstAttempt) {
-          delete reorderProgress.items[item.id];
+          if (isReorderMockId(item.id)) {
+            delete reorderProgress.items[item.id];
+          } else if (reorderProgress.items[item.id]) {
+            reorderProgress.items[item.id] = { ...reorderProgress.items[item.id], clearedAt: null };
+          }
           saveReorderProgress();
         }
       }
       renderReorderView();
+      if (session.phase !== 'playing') {
+        document.getElementById('reorder-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function revealReorderAnswer() {
@@ -6108,12 +6248,17 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       if (!item) return;
 
       if (session.attempts === 0) {
-        delete reorderProgress.items[item.id];
+        if (isReorderMockId(item.id)) {
+          delete reorderProgress.items[item.id];
+        } else if (reorderProgress.items[item.id]) {
+          reorderProgress.items[item.id] = { ...reorderProgress.items[item.id], clearedAt: null };
+        }
         saveReorderProgress();
       }
       session.phase = 'revealed';
       session.wrongMatchCount = null;
       renderReorderView();
+      document.getElementById('reorder-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // ==================== TIMER ====================
@@ -6456,6 +6601,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       progress.totalTimeMs += elapsedMs;
       if (isCorrect) progress.totalCorrect += 1;
       saveProgress();
+      if (!isCorrect) recordReorderMistake(q, selectedIdx);
       updateStatsAndFiltersUI();
       renderAnsweredState(q, progress.answers[q.id]);
     }
@@ -8305,7 +8451,8 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         extraProgress,
         chatHistories,
         usageStats,
-        mockRecords: loadMockRecords()
+        mockRecords: loadMockRecords(),
+        reorder: reorderProgress
       };
       downloadJsonFile(JSON.stringify(payload, null, 2), `toeic-part5-backup-${payload.exportedAt.slice(0, 10)}.json`);
       showToast('学習データのJSONバックアップを書き出しました');
@@ -8371,6 +8518,27 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
           if (Object.hasOwn(data, 'mockRecords')) mergeMockBackup(data.mockRecords);
 
           const removedAnswers = removeOutdatedAnswers();
+          const reorderRestored = Object.hasOwn(data, 'reorder');
+          if (reorderRestored) {
+            reorderProgress = normalizeReorderProgress(data.reorder);
+            saveReorderProgress();
+          } else {
+            const normalizedReorder = normalizeReorderProgress(reorderProgress);
+            if (JSON.stringify(normalizedReorder) !== JSON.stringify(reorderProgress)) {
+              reorderProgress = normalizedReorder;
+              saveReorderProgress();
+            }
+          }
+          syncReorderMistakesFromAnswers();
+          if (reorderRestored) {
+            const filtered = getFilteredReorderIds();
+            reorderSession = filtered.includes(reorderSession?.itemId)
+              ? createReorderSession(reorderSession.itemId)
+              : (filtered.length ? createReorderSession(filtered[0]) : null);
+          } else {
+            resetReorderSessionForCurrentFilter();
+          }
+          updateReorderCounts();
           if (data.extraProgress || removedAnswers) refreshExtraProgress();
           currentIndex = 0;
           updateStatsAndFiltersUI();
