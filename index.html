@@ -319,6 +319,30 @@
     #btn-cheatsheet-practice {
       --c-white: var(--accent-ink);
     }
+    #p5-reorder-view.hidden,
+    #reorder-card.hidden,
+    #reorder-topic.hidden,
+    #reorder-result.hidden,
+    #reorder-explanation.hidden,
+    #reorder-empty.hidden,
+    #btn-reorder-clear.hidden,
+    #btn-reorder-reveal.hidden,
+    #btn-reorder-skip.hidden,
+    #btn-reorder-next.hidden,
+    #btn-reorder-again.hidden {
+      display: none;
+    }
+    #p5-mode-switch [data-p5-mode="reorder"],
+    #p5-reorder-view button {
+      min-height: 40px;
+    }
+    #p5-reorder-view [data-chunk] {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-align: left;
+    }
   </style>
 </head>
 <body class="flex flex-col overflow-hidden">
@@ -429,6 +453,7 @@
       <div id="p5-mode-switch" class="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Part 5 の出題形式">
         <button type="button" data-p5-mode="main" aria-pressed="true" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-2xs">本番形式</button>
         <button type="button" data-p5-mode="extra" aria-pressed="false" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Extra 副詞・接続詞</button>
+        <button type="button" data-p5-mode="reorder" aria-pressed="false" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">並び替え (<span id="reorder-count-left">0</span>)</button>
       </div>
       <div id="p5-main-view">
       <!-- Filter & Question Nav Bar -->
@@ -624,6 +649,43 @@
           </div>
         </section>
         <p id="p5x-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center text-base font-bold text-slate-800 shadow-2xs"></p>
+      </div>
+
+      <div id="p5-reorder-view" class="hidden min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 mb-4">
+          <button type="button" data-filter="all" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">残り (<span id="reorder-filter-count-all">0</span>)</button>
+          <button type="button" data-filter="cleared" class="reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">できた (<span id="reorder-filter-count-cleared">0</span>)</button>
+        </div>
+
+        <section id="reorder-card" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-7 min-w-0 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="reorder-source" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600">模試の弱点</span>
+            <span id="reorder-topic" class="hidden px-2.5 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-slate-900 border border-indigo-100"></span>
+          </div>
+
+          <p id="reorder-ja" lang="ja" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed break-words"></p>
+          <p class="text-xs text-slate-600">和訳に合うように語句を並べてください（使わない語句が 1 つあります）</p>
+
+          <div id="reorder-answer" aria-label="並べた語句" class="min-h-[60px] flex flex-wrap items-center gap-2 p-3 rounded-xl border-2 border-dashed border-slate-300 bg-white min-w-0"></div>
+          <div id="reorder-pool" aria-label="選べる語句" class="min-h-[60px] flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 min-w-0"></div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-reorder-clear" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">全部戻す</button>
+            <button id="btn-reorder-check" type="button" disabled class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">答え合わせ</button>
+            <button id="btn-reorder-reveal" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-amber-50 text-slate-700 text-xs sm:text-sm font-medium transition">答えを見る</button>
+            <button id="btn-reorder-skip" type="button" class="ml-auto px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-medium transition">あとで</button>
+          </div>
+
+          <div id="reorder-result" role="status" class="hidden rounded-xl border px-4 py-3 text-sm font-bold"></div>
+          <div id="reorder-explanation" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-sm text-slate-800 leading-relaxed break-words"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-reorder-again" type="button" class="hidden px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition">もう一度</button>
+            <button id="btn-reorder-next" type="button" class="hidden ml-auto px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">次へ</button>
+          </div>
+        </section>
+
+        <p id="reorder-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center text-base font-bold text-slate-800 shadow-2xs"></p>
       </div>
       </div>
 
@@ -4826,6 +4888,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     const LS_CHATS = 'toeic_p5_byok_chats_v1';
     const LS_USAGE = 'toeic_p5_byok_usage_v1';
     const LS_MOCK_RECORDS = 'toeic_mock_records_v1';
+    const LS_REORDER = 'toeic_p5_reorder_v1';
 
     // ==================== MOCK ANSWER SHEET ====================
     const MOCK_PARTS = [
@@ -4872,6 +4935,10 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     let currentExtraQuestion = EXTRA_P5_QUESTIONS[0];
     const extraHintsUsed = new Set();
 
+    let reorderProgress = { version: 1, items: {} };
+    let reorderFilterMode = 'all';
+    let reorderSession = null;
+
     let activePart = 'part5'; // 'part5' | 'part6' | 'part7'
     let passageIndex = { part6: 0, part7: 0 };
     let passageJaVisible = false;
@@ -4908,6 +4975,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         updateStatsAndFiltersUI();
         updatePartTabsUI();
         renderExtraQuestion();
+        updateReorderCounts();
         renderCurrentView();
         if (deckUpdated !== null && (deckUpdated || removedAnswers)) {
           showToast(removedAnswers
@@ -5113,6 +5181,12 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         extraProgress = normalizeExtraProgress(JSON.parse(localStorage.getItem(LS_EXTRA_PROGRESS)));
       } catch (e) {
         extraProgress = { answers: {} };
+      }
+
+      try {
+        reorderProgress = normalizeReorderProgress(JSON.parse(localStorage.getItem(LS_REORDER)));
+      } catch (e) {
+        reorderProgress = { version: 1, items: {} };
       }
 
       try {
@@ -5363,6 +5437,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     function switchPart(part) {
       if (!['part5', 'part6', 'part7'].includes(part)) return;
+      if (part === 'part5' && p5Mode === 'reorder' && reorderSession && reorderSession.phase !== 'playing') {
+        advanceReorderSession(reorderSession.itemId);
+      }
       activePart = part;
       passageJaVisible = false;
       passageBodyCollapsed = false;
@@ -5377,6 +5454,10 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       return activePart === 'part5' && p5Mode === 'extra';
     }
 
+    function isReorderActive() {
+      return activePart === 'part5' && p5Mode === 'reorder';
+    }
+
     function renderCurrentView() {
       if (isExtraActive()) {
         stopTimer();
@@ -5385,6 +5466,18 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         clearQuotedSelection();
         renderExtraQuestion();
         renderExtraChat();
+      } else if (isReorderActive()) {
+        stopTimer();
+        document.getElementById('timer-display').textContent = '--';
+        clearQuotedSelection();
+        const askBtn = document.getElementById('btn-ask-selection');
+        if (askBtn) { askBtn.classList.add('hidden'); askBtn.classList.remove('flex'); }
+        const mobileDock = document.getElementById('mobile-selection-dock');
+        if (mobileDock) { mobileDock.classList.add('hidden'); mobileDock.classList.remove('flex'); }
+        cachedSelectedText = '';
+        ensureReorderSession();
+        renderReorderView();
+        renderReorderChat();
       } else if (activePart === 'part5') {
         renderCurrentQuestion();
       } else {
@@ -5394,6 +5487,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     function switchP5Mode(mode) {
       if (mode === p5Mode) return;
+      if (mode === 'reorder' && reorderSession && reorderSession.phase !== 'playing') {
+        advanceReorderSession(reorderSession.itemId);
+      }
       p5Mode = mode;
       for (const btn of document.querySelectorAll('#p5-mode-switch [data-p5-mode]')) {
         const selected = btn.dataset.p5Mode === mode;
@@ -5404,6 +5500,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       }
       document.getElementById('p5-main-view').classList.toggle('hidden', mode !== 'main');
       document.getElementById('p5-extra-view').classList.toggle('hidden', mode !== 'extra');
+      document.getElementById('p5-reorder-view').classList.toggle('hidden', mode !== 'reorder');
       renderCurrentView();
       document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -5598,6 +5695,425 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       setExtraTranslationVisible(false);
       setExtraHintVisible(false);
       if (!isExtraActive()) renderExtraQuestion();
+    }
+
+    // ==================== PART 5 REORDER ====================
+    function getReorderAllIds() {
+      return (P5_REORDER.mock || []).map(item => item.id);
+    }
+
+    function getReorderItem(id) {
+      const mockItem = (P5_REORDER.mock || []).find(item => item.id === id);
+      if (!mockItem) return null;
+      return {
+        id: mockItem.id,
+        sourceLabel: '模試の弱点',
+        topic: mockItem.topic,
+        ja: mockItem.ja,
+        chunks: mockItem.chunks,
+        alts: Array.isArray(mockItem.alts) ? mockItem.alts : [],
+        answer: mockItem.answer,
+        decoy: mockItem.decoy,
+        explanation: mockItem.explanation
+      };
+    }
+
+    function normalizeReorderProgress(data) {
+      const validIds = new Set(getReorderAllIds());
+      const items = {};
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.version !== 1) {
+        return { version: 1, items };
+      }
+      if (!data.items || typeof data.items !== 'object' || Array.isArray(data.items)) {
+        return { version: 1, items };
+      }
+      for (const [id, rec] of Object.entries(data.items)) {
+        if (!validIds.has(id)) continue;
+        const clearedAt = rec && typeof rec === 'object' ? rec.clearedAt : null;
+        if (typeof clearedAt === 'number' && Number.isFinite(clearedAt) && clearedAt > 0) {
+          items[id] = { clearedAt };
+        }
+      }
+      return { version: 1, items };
+    }
+
+    function saveReorderProgress() {
+      try { localStorage.setItem(LS_REORDER, JSON.stringify(reorderProgress)); } catch (e) { console.error(e); }
+    }
+
+    function isReorderCleared(id) {
+      const clearedAt = reorderProgress.items[id]?.clearedAt;
+      return typeof clearedAt === 'number' && Number.isFinite(clearedAt) && clearedAt > 0;
+    }
+
+    function getFilteredReorderIds(mode = reorderFilterMode) {
+      const allIds = getReorderAllIds();
+      if (mode === 'cleared') return allIds.filter(id => isReorderCleared(id));
+      return allIds.filter(id => !isReorderCleared(id));
+    }
+
+    function updateReorderCounts() {
+      const leftCount = getFilteredReorderIds('all').length;
+      const clearedCount = getFilteredReorderIds('cleared').length;
+      const modeCount = document.getElementById('reorder-count-left');
+      if (modeCount) modeCount.textContent = leftCount;
+      const allCountEl = document.getElementById('reorder-filter-count-all');
+      if (allCountEl) allCountEl.textContent = leftCount;
+      const clearedCountEl = document.getElementById('reorder-filter-count-cleared');
+      if (clearedCountEl) clearedCountEl.textContent = clearedCount;
+    }
+
+    function getReorderCandidateSequences(item) {
+      const resolved = item.chunks.map(chunk => chunk.replace('_______', item.answer));
+      const candidates = [resolved];
+      for (const perm of item.alts) {
+        if (Array.isArray(perm) && perm.length === resolved.length) {
+          candidates.push(perm.map(idx => resolved[idx]));
+        }
+      }
+      return candidates;
+    }
+
+    function shuffleReorderTokens(tokens, item) {
+      const candidates = getReorderCandidateSequences(item);
+      const matchesCandidate = (arr) => {
+        const nonDecoy = arr.filter(t => !t.isDecoy).map(t => t.text);
+        return candidates.some(cand => cand.length === nonDecoy.length && cand.every((text, i) => text === nonDecoy[i]));
+      };
+      const copy = [...tokens];
+      for (let attempt = 0; attempt < 20; attempt++) {
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        if (!matchesCandidate(copy)) return copy;
+      }
+      if (copy.length >= 2) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function createReorderSession(id) {
+      const item = getReorderItem(id);
+      if (!item) return null;
+      const blankIdx = item.chunks.findIndex(chunk => chunk.includes('_______'));
+      const tokens = item.chunks.map((chunk, idx) => ({
+        id: idx,
+        text: idx === blankIdx ? chunk.replace('_______', item.answer) : chunk,
+        isDecoy: false
+      }));
+      if (blankIdx >= 0) {
+        tokens.push({
+          id: item.chunks.length,
+          text: item.chunks[blankIdx].replace('_______', item.decoy),
+          isDecoy: true
+        });
+      }
+      return {
+        itemId: item.id,
+        pool: shuffleReorderTokens(tokens, item),
+        placedIds: [],
+        attempts: 0,
+        phase: 'playing', // 'playing' | 'correct' | 'revealed'
+        wrongMatchCount: null
+      };
+    }
+
+    function getNextReorderId(currentId) {
+      const allIds = getReorderAllIds();
+      const filtered = getFilteredReorderIds();
+      if (!filtered.length) return null;
+      const currentPos = allIds.indexOf(currentId);
+      if (currentPos < 0) return filtered[0];
+      const next = filtered.find(id => allIds.indexOf(id) > currentPos);
+      return next || filtered[0];
+    }
+
+    function advanceReorderSession(fromId) {
+      const nextId = getNextReorderId(fromId);
+      reorderSession = nextId ? createReorderSession(nextId) : null;
+    }
+
+    function ensureReorderSession() {
+      const filtered = getFilteredReorderIds();
+      if (!reorderSession) {
+        reorderSession = filtered.length ? createReorderSession(filtered[0]) : null;
+        return;
+      }
+      if (!getReorderItem(reorderSession.itemId)) {
+        reorderSession = filtered.length ? createReorderSession(filtered[0]) : null;
+      }
+    }
+
+    function resetReorderSessionForCurrentFilter() {
+      const filtered = getFilteredReorderIds();
+      if (reorderSession && filtered.includes(reorderSession.itemId)) {
+        return;
+      }
+      reorderSession = filtered.length ? createReorderSession(filtered[0]) : null;
+    }
+
+    function renderReorderChat() {
+      renderChatForQuestion(null);
+      document.getElementById('ai-spoiler-badge').classList.add('hidden');
+    }
+
+    function renderReorderExplanation(container, item) {
+      container.replaceChildren();
+
+      const sentenceLine = document.createElement('p');
+      sentenceLine.className = 'text-sm sm:text-base text-slate-900 leading-relaxed';
+      item.chunks.forEach((chunk, idx) => {
+        if (idx > 0) sentenceLine.appendChild(document.createTextNode(' '));
+        const blankPos = chunk.indexOf('_______');
+        if (blankPos >= 0) {
+          const before = chunk.slice(0, blankPos);
+          const after = chunk.slice(blankPos + '_______'.length);
+          if (before) sentenceLine.appendChild(document.createTextNode(before));
+          const strong = document.createElement('strong');
+          strong.className = 'font-bold text-emerald-900 bg-emerald-100 px-1 rounded';
+          strong.textContent = item.answer;
+          sentenceLine.appendChild(strong);
+          if (after) sentenceLine.appendChild(document.createTextNode(after));
+        } else {
+          sentenceLine.appendChild(document.createTextNode(chunk));
+        }
+      });
+      container.appendChild(sentenceLine);
+
+      const decoyLine = document.createElement('p');
+      decoyLine.className = 'text-xs sm:text-sm text-slate-700';
+      const decoyLabel = document.createElement('span');
+      decoyLabel.className = 'font-bold';
+      decoyLabel.textContent = '使わない語句: ';
+      decoyLine.appendChild(decoyLabel);
+      const decoyText = document.createElement('span');
+      decoyText.textContent = item.decoy;
+      decoyLine.appendChild(decoyText);
+      container.appendChild(decoyLine);
+
+      const expLine = document.createElement('p');
+      expLine.className = 'text-sm text-slate-800 leading-relaxed';
+      expLine.textContent = item.explanation;
+      container.appendChild(expLine);
+    }
+
+    function focusAfterReorderChunkMove(zone, prevPos) {
+      const containerId = zone === 'pool' ? 'reorder-pool' : 'reorder-answer';
+      const buttons = [...document.getElementById(containerId).querySelectorAll('[data-chunk]')];
+      if (buttons.length) {
+        buttons[Math.min(prevPos, buttons.length - 1)].focus();
+        return;
+      }
+      if (zone === 'pool') {
+        const checkBtn = document.getElementById('btn-reorder-check');
+        if (checkBtn && !checkBtn.disabled) {
+          checkBtn.focus();
+        } else {
+          document.getElementById('btn-reorder-clear').focus();
+        }
+      } else {
+        const poolButtons = [...document.getElementById('reorder-pool').querySelectorAll('[data-chunk]')];
+        if (poolButtons.length) {
+          poolButtons[0].focus();
+        } else {
+          const checkBtn = document.getElementById('btn-reorder-check');
+          if (checkBtn && !checkBtn.disabled) {
+            checkBtn.focus();
+          } else {
+            document.getElementById('btn-reorder-clear').focus();
+          }
+        }
+      }
+    }
+
+    function renderReorderView() {
+      updateReorderCounts();
+      for (const btn of document.querySelectorAll('.reorder-filter-btn')) {
+        const mode = btn.dataset.filter;
+        const selected = mode === reorderFilterMode;
+        btn.className = 'reorder-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ' + (selected
+          ? 'bg-indigo-600 text-white'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50');
+      }
+
+      const card = document.getElementById('reorder-card');
+      const empty = document.getElementById('reorder-empty');
+      const item = reorderSession ? getReorderItem(reorderSession.itemId) : null;
+
+      card.classList.toggle('hidden', !item);
+      empty.classList.toggle('hidden', Boolean(item));
+      if (!item) {
+        delete card.dataset.itemId;
+        empty.textContent = reorderFilterMode === 'cleared' ? 'まだありません' : '残りはありません';
+        return;
+      }
+
+      const session = reorderSession;
+      const finished = session.phase !== 'playing';
+      card.dataset.itemId = item.id;
+      document.getElementById('reorder-source').textContent = item.sourceLabel;
+
+      const topicEl = document.getElementById('reorder-topic');
+      topicEl.textContent = finished ? item.topic : '';
+      topicEl.classList.toggle('hidden', !finished);
+
+      document.getElementById('reorder-ja').textContent = item.ja;
+
+      const tokenMap = new Map(session.pool.map(t => [t.id, t]));
+      const placedSet = new Set(session.placedIds);
+
+      const answerEl = document.getElementById('reorder-answer');
+      answerEl.replaceChildren();
+      if (session.placedIds.length === 0) {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'text-sm text-slate-500';
+        placeholder.textContent = '下の語句を順に押してください';
+        answerEl.appendChild(placeholder);
+      } else {
+        session.placedIds.forEach((tokenId, pos) => {
+          const token = tokenMap.get(tokenId);
+          if (!token) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.chunk = token.text;
+          btn.disabled = finished;
+          btn.textContent = token.text;
+          btn.className = 'px-3 py-2 rounded-xl border-2 border-indigo-400 bg-indigo-50 text-slate-900 text-sm font-medium transition hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed';
+          btn.addEventListener('click', () => {
+            if (session.phase !== 'playing') return;
+            session.placedIds = session.placedIds.filter(id => id !== token.id);
+            session.wrongMatchCount = null;
+            renderReorderView();
+            focusAfterReorderChunkMove('answer', pos);
+          });
+          answerEl.appendChild(btn);
+        });
+      }
+
+      const poolEl = document.getElementById('reorder-pool');
+      poolEl.replaceChildren();
+      const remainingTokens = session.pool.filter(t => !placedSet.has(t.id));
+      remainingTokens.forEach((token, pos) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.chunk = token.text;
+        btn.disabled = finished;
+        btn.textContent = token.text;
+        btn.className = 'px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-900 text-sm font-medium transition hover:border-indigo-500 hover:bg-indigo-50 disabled:opacity-60 disabled:cursor-not-allowed';
+        btn.addEventListener('click', () => {
+          if (session.phase !== 'playing') return;
+          session.placedIds.push(token.id);
+          session.wrongMatchCount = null;
+          renderReorderView();
+          focusAfterReorderChunkMove('pool', pos);
+        });
+        poolEl.appendChild(btn);
+      });
+
+      const clearBtn = document.getElementById('btn-reorder-clear');
+      const checkBtn = document.getElementById('btn-reorder-check');
+      const revealBtn = document.getElementById('btn-reorder-reveal');
+      const skipBtn = document.getElementById('btn-reorder-skip');
+      const nextBtn = document.getElementById('btn-reorder-next');
+      const againBtn = document.getElementById('btn-reorder-again');
+
+      clearBtn.classList.toggle('hidden', finished);
+      clearBtn.disabled = finished;
+      checkBtn.disabled = finished || session.placedIds.length !== item.chunks.length;
+      revealBtn.classList.toggle('hidden', finished);
+      skipBtn.classList.toggle('hidden', finished);
+      nextBtn.classList.toggle('hidden', !finished);
+      againBtn.classList.toggle('hidden', !finished);
+
+      const resultEl = document.getElementById('reorder-result');
+      resultEl.classList.add('hidden');
+      resultEl.textContent = '';
+      delete resultEl.dataset.state;
+      if (session.phase === 'correct') {
+        resultEl.dataset.state = 'correct';
+        resultEl.className = 'rounded-xl border px-4 py-3 text-sm font-bold bg-emerald-50 border-emerald-200 text-emerald-900';
+        resultEl.textContent = '正解！';
+      } else if (session.phase === 'revealed') {
+        resultEl.dataset.state = 'revealed';
+        resultEl.className = 'rounded-xl border px-4 py-3 text-sm font-bold bg-amber-50 border-amber-200 text-amber-900';
+        resultEl.textContent = '答えを表示しました';
+      } else if (session.wrongMatchCount !== null) {
+        resultEl.dataset.state = 'wrong';
+        resultEl.className = 'rounded-xl border px-4 py-3 text-sm font-bold bg-rose-50 border-rose-200 text-rose-900';
+        resultEl.textContent = session.wrongMatchCount === 0
+          ? '最初の語句から見直してみましょう'
+          : `左から ${session.wrongMatchCount} 個目までは合っています`;
+      }
+
+      const expEl = document.getElementById('reorder-explanation');
+      expEl.classList.toggle('hidden', !finished);
+      if (finished) {
+        renderReorderExplanation(expEl, item);
+      } else {
+        expEl.replaceChildren();
+      }
+    }
+
+    function checkReorderAnswer() {
+      const session = reorderSession;
+      if (!session || session.phase !== 'playing') return;
+      const item = getReorderItem(session.itemId);
+      if (!item || session.placedIds.length !== item.chunks.length) return;
+
+      const tokenMap = new Map(session.pool.map(t => [t.id, t]));
+      const placedTexts = session.placedIds.map(id => tokenMap.get(id)?.text);
+      const candidates = getReorderCandidateSequences(item);
+
+      let isCorrect = false;
+      let maxMatch = 0;
+      for (const cand of candidates) {
+        if (cand.length === placedTexts.length && cand.every((text, i) => text === placedTexts[i])) {
+          isCorrect = true;
+          maxMatch = cand.length;
+          break;
+        }
+        let match = 0;
+        while (match < cand.length && match < placedTexts.length && cand[match] === placedTexts[match]) {
+          match++;
+        }
+        if (match > maxMatch) maxMatch = match;
+      }
+
+      const isFirstAttempt = session.attempts === 0;
+      session.attempts += 1;
+
+      if (isCorrect) {
+        session.phase = 'correct';
+        session.wrongMatchCount = null;
+        if (isFirstAttempt) {
+          reorderProgress.items[item.id] = { clearedAt: Date.now() };
+          saveReorderProgress();
+        }
+      } else {
+        session.wrongMatchCount = maxMatch;
+        if (isFirstAttempt) {
+          delete reorderProgress.items[item.id];
+          saveReorderProgress();
+        }
+      }
+      renderReorderView();
+    }
+
+    function revealReorderAnswer() {
+      const session = reorderSession;
+      if (!session || session.phase !== 'playing') return;
+      const item = getReorderItem(session.itemId);
+      if (!item) return;
+
+      if (session.attempts === 0) {
+        delete reorderProgress.items[item.id];
+        saveReorderProgress();
+      }
+      session.phase = 'revealed';
+      session.wrongMatchCount = null;
+      renderReorderView();
     }
 
     // ==================== TIMER ====================
@@ -6097,6 +6613,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     // ==================== AI SIDEBAR & PER-QUESTION CHAT ====================
     function getActiveAiContext() {
+      if (isReorderActive()) return null;
       if (isExtraActive()) {
         const q = currentExtraQuestion;
         if (!q) return null;
@@ -6376,6 +6893,11 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       };
 
       const updateSelectionUI = () => {
+        if (isReorderActive()) {
+          cachedSelectedText = '';
+          hideSelectionUI();
+          return;
+        }
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
           hideSelectionUI();
@@ -7965,6 +8487,44 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         showToast('この問題の解答状態をリセットしました');
       });
 
+      document.querySelectorAll('.reorder-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.filter;
+          if (mode === reorderFilterMode) return;
+          reorderFilterMode = mode;
+          const filtered = getFilteredReorderIds();
+          reorderSession = filtered.length ? createReorderSession(filtered[0]) : null;
+          renderReorderView();
+        });
+      });
+      document.getElementById('btn-reorder-clear').addEventListener('click', () => {
+        if (!reorderSession || reorderSession.phase !== 'playing') return;
+        reorderSession.placedIds = [];
+        reorderSession.wrongMatchCount = null;
+        renderReorderView();
+        const firstPoolBtn = document.getElementById('reorder-pool').querySelector('[data-chunk]');
+        if (firstPoolBtn) firstPoolBtn.focus();
+      });
+      document.getElementById('btn-reorder-check').addEventListener('click', checkReorderAnswer);
+      document.getElementById('btn-reorder-reveal').addEventListener('click', revealReorderAnswer);
+      document.getElementById('btn-reorder-skip').addEventListener('click', () => {
+        if (!reorderSession) return;
+        advanceReorderSession(reorderSession.itemId);
+        renderReorderView();
+        document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('btn-reorder-next').addEventListener('click', () => {
+        if (!reorderSession) return;
+        advanceReorderSession(reorderSession.itemId);
+        renderReorderView();
+        document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('btn-reorder-again').addEventListener('click', () => {
+        if (!reorderSession) return;
+        reorderSession = createReorderSession(reorderSession.itemId);
+        renderReorderView();
+      });
+
       // Mobile Part 5 Quick-Jump Sticky Bar
       document.querySelectorAll('.p5-jump-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -8201,6 +8761,10 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         extraHintsUsed.clear();
         saveExtraProgress();
         refreshExtraProgress();
+        reorderProgress = { version: 1, items: {} };
+        saveReorderProgress();
+        resetReorderSessionForCurrentFilter();
+        updateReorderCounts();
         updateStatsAndFiltersUI();
         renderCurrentView();
         closeDataModal();
@@ -8260,7 +8824,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
           currentIndex = 0;
           document.getElementById('deck-json-input').value = '';
           updateStatsAndFiltersUI();
-          if (!isExtraActive()) renderCurrentQuestion();
+          if (activePart === 'part5' && p5Mode === 'main') renderCurrentQuestion();
           closeDataModal();
           showToast(`${validItems.length}問をデッキに追加しました！`);
         } catch (err) {
@@ -8275,7 +8839,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         filterMode = 'all';
         currentIndex = 0;
         updateStatsAndFiltersUI();
-        if (!isExtraActive()) renderCurrentQuestion();
+        if (activePart === 'part5' && p5Mode === 'main') renderCurrentQuestion();
         closeDataModal();
         showToast('初期15問セットに戻しました');
       });
@@ -8321,6 +8885,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
         const k = e.key.toLowerCase();
+        if (p5Mode === 'reorder') return;
         if (p5Mode === 'extra') {
           if (!currentExtraQuestion) return;
           const answered = Boolean(extraProgress.answers[currentExtraQuestion.id]);
