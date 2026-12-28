@@ -120,7 +120,7 @@
 - プライバシー: **Worker が持つのは通知の宛先（購読の `endpoint`）だけ**。メニュー・回答・学習の記録は外に出さず、push にも中身を付けない。登録・削除・テスト送信（`PUT`/`DELETE /subscription`、`POST /test`）の本文は `{ "endpoint": "…" }` のみ。
 - メニューの写し: `index.html` は起動時とメニュー登録時に `{ version: 1, start, days: [{ label }] }` を `toeic-menu-v1` / `./__menu__` へ保存する（メニューが無ければ削除）。`label` は `menuItemLabel` を「・」でつないだもので、3 つ以上続く Extra 番号は `Extra X19〜X24` のようにまとめ、休みの日は空文字。`sw.js` は項目があれば `今日のTOEICメニュー`＋`label`、休みなら `今日は休みの日です`、写しが無い・壊れている・期間外なら `TOEICメニュー`＋`今週のメニューがまだ入っていません` を出す（`tag: 'toeic-today'`、`renotify: true`、`lang: 'ja'`）。
 - 時刻の変え方: `worker/wrangler.toml` の `[triggers] crons` を変更して再デプロイする（Cloudflare の cron は UTC 指定。既定の `"30 22 * * *"` が日本時間の翌朝 7:30）。
-- 設定定数 `PUSH_CONFIG`: `index.html` の保存キー付近にある `const PUSH_CONFIG = { workerUrl: '', publicKey: '' };`。リポジトリ上は空のままにし、Worker 公開後に保守側が URL と公開鍵を入れる。空のあいだは `#menu-panel` の「朝の通知」欄（`#push-section`）に「通知は準備中です」とだけ表示し、許可も求めない。
+- 設定定数 `PUSH_CONFIG`: `index.html` の保存キー付近に、公開中の Worker の URL と公開鍵を書く（2026-12-28 に公開。どちらも公開してよい値）。どちらかを空にすると、`#menu-panel` の「朝の通知」欄（`#push-section`）に「通知は準備中です」とだけ表示し、許可も求めない。
 - 登録コードと宛先の保存: ユーザーが ON にしたときだけ `Notification.requestPermission()` → `sw.js` 登録 → `pushManager.subscribe` → `PUT /subscription` の順で進め、成功後に `toeic_push_v1` へ保存する。失敗時は購読を取り消して `off` に戻す。起動時は保存済みかつ許可が `granted` の場合だけ `sw.js` を再登録し、購読の `endpoint` が変わったとき（または購読が無くて作り直したとき）に `PUT` し直す。起動時に許可は求めない。
 - `sw.js` には `fetch` イベントの処理を置かず、ページや資産のキャッシュは持たない。
 
