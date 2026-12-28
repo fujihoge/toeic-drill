@@ -8,6 +8,7 @@
 - **デザインシステム参照元**: `https://github.com/fujihoge/design-system`（`systems/monolith/`）
 - **アーキテクチャ方針**:
   - **単一ファイル完結（`index.html` のみ）**。ビルドツール不要で GitHub Pages にそのまま配置できる構成を維持する。
+  - 例外として、毎朝の push 通知を受けるサービスワーカー `sw.js` を別ファイルで置く（ブラウザの決まりで別ファイルが必須なため）。`sw.js` に `fetch` の処理は置かず、ページやファイルをキャッシュしない。送る側の Cloudflare Workers は公開ページとは別の `worker/` に置く。
   - 現在は Tailwind CSS (CDN) と `<style>` タグ、バニラJS（インライン `<script>`）で実装されている。
 
 ---
@@ -113,6 +114,16 @@
 - チートシート画面（一覧・詳細の両方で表示）に `#btn-cheatsheet-today-next`（「今日のメニューの次へ」）を置き、今日の済みでない項目が残っているときだけ見せて次の項目を開く。
 - URL の `#today` は起動時と `hashchange` で `history.replaceState` で消してから `openToday()` を呼ぶ。帯が `active` なら次の済みでない項目を `openMenuItem` で開き、それ以外ならオーバーレイを閉じて `#menu-panel` を開く。新しい `localStorage` キーは追加していない。
 
+### 朝の通知（タスク 012・016）
+
+- 全体の流れ: 毎朝 7:30（日本時間）に Cloudflare Workers（`worker/src/index.js`）が**中身の無い push**（VAPID 署名のみ）を送る → `sw.js` が受け取り、端末の Cache Storage（`toeic-menu-v1` / `./__menu__`）に置かれたメニューの写しから現地日付で今日の文を作って通知を出す → 通知を押すと、開いている画面があれば前に出して `{ type: 'open-today' }` を `postMessage` で送り（`index.html` 側で `openToday()` を実行）、無ければ `./#today` を新しい画面で開く。
+- プライバシー: **Worker が持つのは通知の宛先（購読の `endpoint`）だけ**。メニュー・回答・学習の記録は外に出さず、push にも中身を付けない。登録・削除・テスト送信（`PUT`/`DELETE /subscription`、`POST /test`）の本文は `{ "endpoint": "…" }` のみ。
+- メニューの写し: `index.html` は起動時とメニュー登録時に `{ version: 1, start, days: [{ label }] }` を `toeic-menu-v1` / `./__menu__` へ保存する（メニューが無ければ削除）。`label` は `menuItemLabel` を「・」でつないだもので、3 つ以上続く Extra 番号は `Extra X19〜X24` のようにまとめ、休みの日は空文字。`sw.js` は項目があれば `今日のTOEICメニュー`＋`label`、休みなら `今日は休みの日です`、写しが無い・壊れている・期間外なら `TOEICメニュー`＋`今週のメニューがまだ入っていません` を出す（`tag: 'toeic-today'`、`renotify: true`、`lang: 'ja'`）。
+- 時刻の変え方: `worker/wrangler.toml` の `[triggers] crons` を変更して再デプロイする（Cloudflare の cron は UTC 指定。既定の `"30 22 * * *"` が日本時間の翌朝 7:30）。
+- 設定定数 `PUSH_CONFIG`: `index.html` の保存キー付近にある `const PUSH_CONFIG = { workerUrl: '', publicKey: '' };`。リポジトリ上は空のままにし、Worker 公開後に保守側が URL と公開鍵を入れる。空のあいだは `#menu-panel` の「朝の通知」欄（`#push-section`）に「通知は準備中です」とだけ表示し、許可も求めない。
+- 登録コードと宛先の保存: ユーザーが ON にしたときだけ `Notification.requestPermission()` → `sw.js` 登録 → `pushManager.subscribe` → `PUT /subscription` の順で進め、成功後に `toeic_push_v1` へ保存する。失敗時は購読を取り消して `off` に戻す。起動時は保存済みかつ許可が `granted` の場合だけ `sw.js` を再登録し、購読の `endpoint` が変わったとき（または購読が無くて作り直したとき）に `PUT` し直す。起動時に許可は求めない。
+- `sw.js` には `fetch` イベントの処理を置かず、ページや資産のキャッシュは持たない。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
@@ -196,6 +207,7 @@
 | `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`reasons`・`note` の入力済み項目を保存） |
 | `toeic_p5_reorder_v1` | `{ version: 1, items }`（並び替えの記録。`r..` は `{ clearedAt }`、`q..`/`x..` は `{ picked, rev, missedAt, clearedAt }`。`clearedAt` が正の有限の時刻 ms なら「できた」、それ以外は「残り」） |
 | `toeic_weekly_menu_v1` | `{ version: 1, start, days, done }`（1週間の復習メニュー。`days` は展開後 ID の配列、バックアップ・復元・正誤履歴リセットの対象外） |
+| `toeic_push_v1` | `{ version: 1, token, endpoint }`（朝の通知の登録コードと宛先。バックアップ・復元対象外、通知を OFF にすると削除） |
 
 ---
 
