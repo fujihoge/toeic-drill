@@ -1,6 +1,6 @@
 # 015: 「今日のメニュー」から次の項目をすぐ始められるようにする
 
-- 状態: 未着手
+- 状態: PR #56
 - ブランチ: `feat/015-today-bar`
 - 関連: `docs/tasks/014-menu-import.md`（先にマージされていること。`toeic_weekly_menu_v1`・`openMenuItem`・`menuItemLabel`・`#menu-panel`・`#today-bar` の枠を使う）
 
