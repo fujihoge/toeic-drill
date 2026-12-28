@@ -1,6 +1,6 @@
 # 016: 毎朝の合図を受けて「今日のメニュー」を通知し、押すとすぐ始まるようにする
 
-- 状態: 未着手
+- 状態: PR #58
 - ブランチ: `feat/016-morning-notification`
 - 関連: `docs/tasks/012-push-worker.md`（送る側と受け口の決まり）、`docs/tasks/014-menu-import.md`・`docs/tasks/015-today-bar.md`（先にマージされていること。`#menu-panel`・`menuItemLabel`・`openToday()`・`toeic_weekly_menu_v1` を使う）
 

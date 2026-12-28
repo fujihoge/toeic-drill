@@ -96,8 +96,10 @@ self.addEventListener('notificationclick', (event) => {
       );
       if (matching.length > 0) {
         const target = matching.find((client) => client.focused) || matching[0];
-        if (typeof target.focus === 'function') {
+        try {
           await target.focus();
+        } catch {
+          // 前に出せなくても、今日の項目は開く
         }
         target.postMessage({ type: 'open-today' });
         return;
