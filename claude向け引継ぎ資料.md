@@ -80,6 +80,15 @@
   - `ja`（本編だけ）: 和訳。Extra は元の問題の `ja` を使う。
 - `mock[]`: 16 問（`r01`〜`r16`、論点だけを合わせた自作の文）。`id` / `topic` / `ja` / `chunks` / `answer`（空所に入る語）/ `decoy`（使わない語）/ `explanation` / 任意の `alts` を持つ。
 
+### 語句の並び替え（タスク 017）
+
+- Part 5 のモード切替 `#p5-mode-switch` に 3 つ目のボタン `[data-p5-mode="reorder"]`（「並び替え (`#reorder-count-left`)」）を足し、`#p5-reorder-view` で `P5_REORDER.mock` の 16 問（`r01`〜`r16`）を語句の並び替えで解けるようにした。
+- 出題 1 件は `getReorderItem(id)`（出どころの表示名・論点・和訳・`chunks`・`alts`・正解の語・使わない語・解説）で作り、画面と判定はその戻り値だけを使う。語句は `chunks` の空所を正解の語で埋めたものと、同じ語句の空所を使わない語（`decoy`）で埋めた 1 つをシャッフルして出す（正しい順のまま出さない）。
+- 絞り込みは「残り」（`all`）と「できた」（`cleared`）で、データ順のまま抜き出す。論点（`#reorder-topic`）は終わってから表示する。
+- 問題を表示してから 1 回目の答え合わせで正解したときだけ `clearedAt` に今の時刻を入れて「できた」にする。1 回目が不正解、または答え合わせ前に「答えを見る」を押したときは記録を消して残りに戻し、2 回目以降の正解では記録を変えない。不正解のときは先頭から合っている個数を出し（`alts` がある場合は最も長く合う並びで数える）、語句を動かすと表示を消す。
+- 並び替えの表示中は本編のタイマーを止めて `#timer-display` を `--` にし、演習用ショートカットを無効にする。`getActiveAiContext()` は `null` を返し、`#btn-ask-selection`（およびモバイルの選択ドック）は表示しない。
+- 記録は `toeic_p5_reorder_v1`（`{ version: 1, items: { [id]: { clearedAt } } }`）に保存し、読み出し時に壊れたデータ・`P5_REORDER.mock` に無い ID・正の有限でない `clearedAt` を落とす。「正誤履歴のみリセット」（`#btn-reset-all-progress`）で `items` も空にする。本編・Extra の回答・累計・正答率には入れない。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
@@ -161,6 +170,7 @@
 | `toeic_p5_byok_chats_v1` | `{ [qId]: [ { role: 'user'\|'model', text, usage? } ] }` |
 | `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
 | `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`reasons`・`note` の入力済み項目を保存） |
+| `toeic_p5_reorder_v1` | `{ version: 1, items: { [id]: { clearedAt } } }`（並び替えの「できた」記録。`id` は `P5_REORDER.mock` の ID、`clearedAt` は正の有限の時刻 ms） |
 
 ---
 
