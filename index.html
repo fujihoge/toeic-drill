@@ -301,6 +301,8 @@
     #cheatsheet-detail.hidden,
     #cheatsheet-list.hidden,
     #cheatsheet-practice-wrap.hidden,
+    #cheatsheet-today-next-wrap.hidden,
+    #btn-cheatsheet-today-next.hidden,
     #p5-cheatsheet-links.hidden,
     #p5x-cheatsheet-links.hidden,
     #reorder-cheatsheet-links.hidden {
@@ -309,6 +311,7 @@
     #btn-close-cheatsheet,
     #btn-cheatsheet-back,
     #btn-cheatsheet-practice,
+    #btn-cheatsheet-today-next,
     [data-cheatsheet-item] {
       min-height: 40px;
     }
@@ -317,7 +320,8 @@
     #cheatsheet-detail td {
       min-width: 6.5em;
     }
-    #btn-cheatsheet-practice {
+    #btn-cheatsheet-practice,
+    #btn-cheatsheet-today-next {
       --c-white: var(--accent-ink);
     }
     #p5-reorder-view.hidden,
@@ -344,16 +348,22 @@
       word-break: break-word;
       text-align: left;
     }
-    #menu-panel.hidden {
+    #menu-panel.hidden,
+    #btn-today-next.hidden,
+    #today-bar-answered-actions.hidden {
       display: none;
     }
     #btn-menu-open,
+    #btn-today-next,
+    #btn-today-retry,
+    #btn-today-skip,
     #btn-close-menu,
     #btn-menu-import,
     [data-menu-item] {
       min-height: 40px;
     }
-    #btn-menu-import {
+    #btn-menu-import,
+    #btn-today-next {
       --c-white: var(--accent-ink);
     }
   </style>
@@ -461,8 +471,16 @@
 
     <!-- LEFT PANE: Quiz & Explanation -->
     <main id="pane-quiz" class="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
-      <div id="today-bar" class="mb-4 flex flex-wrap items-center justify-end gap-2">
-        <button id="btn-menu-open" type="button" style="min-height: 40px" class="min-h-10 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">1週間のメニュー</button>
+      <div id="today-bar" data-state="none" class="mb-4 rounded-2xl border border-slate-200 bg-white px-3 py-2 flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full">
+        <div id="today-bar-info" class="min-w-0 text-xs sm:text-sm text-slate-700 leading-snug">今週のメニューはまだありません</div>
+        <div id="today-bar-actions" class="flex items-center gap-1.5 shrink-0 ml-auto">
+          <button id="btn-today-next" type="button" style="min-height: 40px" class="hidden min-h-10 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition">始める</button>
+          <button id="btn-menu-open" type="button" style="min-height: 40px" class="min-h-10 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold whitespace-nowrap transition">メニューを入れる</button>
+        </div>
+        <div id="today-bar-answered-actions" class="hidden basis-full sm:basis-auto flex-wrap items-center justify-end gap-1.5 min-w-0">
+          <button id="btn-today-retry" type="button" style="min-height: 40px" class="min-h-10 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap transition">解き直す</button>
+          <button id="btn-today-skip" type="button" style="min-height: 40px" class="min-h-10 px-3 py-1.5 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold whitespace-nowrap transition">済みにして次へ</button>
+        </div>
       </div>
       <!-- ==================== PART 5 VIEW ==================== -->
       <div id="part5-view">
@@ -1090,6 +1108,9 @@
     </div>
     <div id="cheatsheet-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div class="max-w-3xl mx-auto px-3 py-4 sm:px-5 space-y-5">
+        <div id="cheatsheet-today-next-wrap" class="hidden justify-end">
+          <button id="btn-cheatsheet-today-next" type="button" style="min-height: 40px" class="hidden min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">今日のメニューの次へ</button>
+        </div>
         <div id="cheatsheet-list" class="space-y-5"></div>
         <div id="cheatsheet-detail" class="hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -5023,6 +5044,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         renderExtraQuestion();
         updateReorderCounts();
         renderCurrentView();
+        renderTodayBar();
         if (deckUpdated !== null && (deckUpdated || removedAnswers)) {
           showToast(removedAnswers
             ? `内蔵問題を更新しました（解き直しになった問題: ${removedAnswers}問）`
@@ -5643,6 +5665,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       empty.classList.toggle('hidden', Boolean(q));
       if (!q) {
         empty.textContent = extraFilterMode === 'mistakes' ? '要復習の問題はありません' : '未解答の問題はありません';
+        renderTodayBar();
         return;
       }
 
@@ -5704,6 +5727,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       renderExplanationCheatsheetLinks('p5x-cheatsheet-links', rec ? q.id : null);
       document.getElementById('btn-p5x-next-after').classList.toggle('hidden', !rec);
       document.getElementById('btn-p5x-retry').classList.toggle('hidden', !rec);
+      renderTodayBar();
     }
 
     function renderExtraChat() {
@@ -6107,6 +6131,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     function renderReorderView() {
       updateReorderCounts();
+      renderTodayBar();
       for (const btn of document.querySelectorAll('.reorder-filter-btn')) {
         const mode = btn.dataset.filter;
         const selected = mode === reorderFilterMode;
@@ -6546,6 +6571,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       }
 
       renderChatForPassageSet(set, idx + 1);
+      renderTodayBar();
     }
 
     function handlePassageAnswer(set, sq, selectedIdx) {
@@ -6589,6 +6615,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         renderExplanationCheatsheetLinks('p5-cheatsheet-links', null);
         renderP5QuestionStrip();
         renderChatForQuestion(null);
+        renderTodayBar();
         return;
       }
 
@@ -6636,6 +6663,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       }
 
       renderChatForQuestion(q, `Q${globalIdx}`);
+      renderTodayBar();
     }
 
     function handleAnswer(selectedIdx) {
@@ -6657,6 +6685,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       if (!isCorrect) recordReorderMistake(q, selectedIdx);
       updateStatsAndFiltersUI();
       renderAnsweredState(q, progress.answers[q.id]);
+      renderTodayBar();
     }
 
     function renderAnsweredState(q, rec) {
@@ -8275,6 +8304,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       }
 
       document.getElementById('cheatsheet-scroll').scrollTop = 0;
+      updateCheatsheetTodayNext();
     }
 
     function renderCheatsheetDetail(sheetId) {
@@ -8395,6 +8425,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       }
 
       markMenuItemDone(sheet.id);
+      updateCheatsheetTodayNext();
       document.getElementById('cheatsheet-scroll').scrollTop = 0;
       document.getElementById('btn-cheatsheet-back').focus();
     }
@@ -8475,6 +8506,12 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         document.getElementById('btn-close-cheatsheet').focus();
       });
       document.getElementById('btn-cheatsheet-practice').addEventListener('click', practiceCurrentCheatsheet);
+      document.getElementById('btn-cheatsheet-today-next').addEventListener('click', () => {
+        const status = getTodayMenuStatus();
+        if (status.state === 'active' && status.nextId) {
+          openMenuItem(status.nextId);
+        }
+      });
     }
 
     // ==================== WEEKLY MENU ====================
@@ -8666,6 +8703,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         done: isSame ? { ...weeklyMenu.done } : {}
       };
       saveWeeklyMenu();
+      renderTodayBar();
 
       const msg = parsed.skippedCount > 0
         ? `1週間のメニューを読み込みました（アプリに無い項目 ${parsed.skippedCount}件を除く）`
@@ -8694,7 +8732,197 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
           changed = true;
         }
       }
-      if (changed) saveWeeklyMenu();
+      if (changed) {
+        saveWeeklyMenu();
+        renderTodayBar();
+      }
+    }
+
+    function getTodayMenuStatus() {
+      const todayKey = formatLocalDateKey(new Date());
+      if (!weeklyMenu) {
+        return { state: 'none', todayKey, items: [], doneList: [], doneCount: 0, totalCount: 0, nextId: null };
+      }
+      let dayIndex = -1;
+      for (let i = 0; i < weeklyMenu.days.length; i += 1) {
+        if (addDaysToDateKey(weeklyMenu.start, i) === todayKey) {
+          dayIndex = i;
+          break;
+        }
+      }
+      if (dayIndex === -1) {
+        return { state: 'none', todayKey, items: [], doneList: [], doneCount: 0, totalCount: 0, nextId: null };
+      }
+      const items = weeklyMenu.days[dayIndex];
+      if (!items.length) {
+        return { state: 'rest', todayKey, items, doneList: [], doneCount: 0, totalCount: 0, nextId: null };
+      }
+      const doneList = Array.isArray(weeklyMenu.done[todayKey]) ? weeklyMenu.done[todayKey] : [];
+      const doneSet = new Set(doneList);
+      const remaining = items.filter(id => !doneSet.has(id));
+      const doneCount = items.length - remaining.length;
+      if (!remaining.length) {
+        return { state: 'done', todayKey, items, doneList, doneCount, totalCount: items.length, nextId: null };
+      }
+      return {
+        state: 'active',
+        todayKey,
+        items,
+        doneList,
+        doneCount,
+        totalCount: items.length,
+        nextId: remaining[0]
+      };
+    }
+
+    function retryCurrentExtraQuestion() {
+      const q = currentExtraQuestion;
+      if (!q || !extraProgress.answers[q.id]) return;
+      delete extraProgress.answers[q.id];
+      extraHintsUsed.delete(q.id);
+      saveExtraProgress();
+      if (!getFilteredExtraQuestions().includes(q)) extraFilterMode = 'all';
+      showExtraQuestion(q);
+      showToast('この問題の解答状態をリセットしました');
+    }
+
+    function retryCurrentMainQuestion() {
+      const q = getCurrentQuestion();
+      if (!q) return;
+      delete progress.answers[q.id];
+      saveProgress();
+      if (!getFilteredQuestions().some(item => item.id === q.id)) filterMode = 'all';
+      currentIndex = getFilteredQuestions().findIndex(item => item.id === q.id);
+      updateStatsAndFiltersUI();
+      renderCurrentQuestion();
+      showToast('この問題の解答状態をリセットしました');
+    }
+
+    function resetCurrentPassageSet() {
+      const set = getCurrentPassageSet();
+      if (!set) return;
+      set.questions.forEach(sq => {
+        delete progress.answers[sq.id];
+      });
+      saveProgress();
+      updateStatsAndFiltersUI();
+      renderCurrentPassageSet();
+      showToast('このセットの解答状態をリセットしました');
+    }
+
+    function getDisplayedAnsweredTodayItem(status) {
+      if (!status || status.state !== 'active') return null;
+      const doneSet = new Set(status.doneList);
+      let id = null;
+      let retryFn = null;
+
+      if (isExtraActive()) {
+        const q = currentExtraQuestion;
+        if (q && extraProgress.answers[q.id]) {
+          id = q.id;
+          retryFn = retryCurrentExtraQuestion;
+        }
+      } else if (isReorderActive()) {
+        return null;
+      } else if (activePart === 'part5') {
+        const list = getFilteredQuestions();
+        const q = list.length ? getCurrentQuestion() : null;
+        if (q && progress.answers[q.id]) {
+          id = q.id;
+          retryFn = retryCurrentMainQuestion;
+        }
+      } else {
+        const set = getCurrentPassageSet();
+        if (set && set.questions.length > 0 && set.questions.every(sq => Boolean(progress.answers[sq.id]))) {
+          id = set.id;
+          retryFn = resetCurrentPassageSet;
+        }
+      }
+
+      if (!id || !status.items.includes(id) || doneSet.has(id)) return null;
+      return { id, retryFn };
+    }
+
+    function updateCheatsheetTodayNext(status = getTodayMenuStatus()) {
+      const wrap = document.getElementById('cheatsheet-today-next-wrap');
+      const btn = document.getElementById('btn-cheatsheet-today-next');
+      if (!wrap || !btn) return;
+      const show = status.state === 'active' && Boolean(status.nextId);
+      wrap.classList.toggle('hidden', !show);
+      wrap.classList.toggle('flex', show);
+      btn.classList.toggle('hidden', !show);
+    }
+
+    function renderTodayBar() {
+      const bar = document.getElementById('today-bar');
+      const infoEl = document.getElementById('today-bar-info');
+      const nextBtn = document.getElementById('btn-today-next');
+      const menuBtn = document.getElementById('btn-menu-open');
+      const answeredActions = document.getElementById('today-bar-answered-actions');
+      if (!bar || !infoEl || !nextBtn || !menuBtn || !answeredActions) return;
+
+      const status = getTodayMenuStatus();
+      bar.dataset.state = status.state;
+      infoEl.replaceChildren();
+
+      if (status.state === 'none') {
+        infoEl.className = 'min-w-0 text-xs sm:text-sm text-slate-700 leading-snug';
+        infoEl.textContent = '今週のメニューはまだありません';
+        menuBtn.textContent = 'メニューを入れる';
+        nextBtn.classList.add('hidden');
+      } else if (status.state === 'rest') {
+        infoEl.className = 'min-w-0 text-xs sm:text-sm text-slate-700 leading-snug';
+        infoEl.textContent = '今日は休みの日です';
+        menuBtn.textContent = '1週間';
+        nextBtn.classList.add('hidden');
+      } else if (status.state === 'done') {
+        infoEl.className = 'min-w-0 text-xs sm:text-sm text-emerald-700 font-semibold leading-snug';
+        infoEl.textContent = '今日のメニューは完了です';
+        menuBtn.textContent = '1週間';
+        nextBtn.classList.add('hidden');
+      } else {
+        const nextLabel = menuItemLabel(status.nextId);
+        infoEl.className = 'basis-full sm:basis-auto sm:flex-1 flex items-baseline gap-2 min-w-0 max-w-full text-xs sm:text-sm leading-snug';
+        const progressEl = document.createElement('span');
+        progressEl.className = 'shrink-0 font-semibold text-slate-900 whitespace-nowrap';
+        progressEl.textContent = `今日のメニュー ${status.doneCount}/${status.totalCount}`;
+        const nextEl = document.createElement('span');
+        nextEl.className = 'min-w-0 truncate text-slate-600';
+        nextEl.title = `次: ${nextLabel}`;
+        nextEl.textContent = `次: ${nextLabel}`;
+        infoEl.append(progressEl, nextEl);
+        nextBtn.textContent = status.doneCount === 0 ? '始める' : '次へ';
+        nextBtn.classList.remove('hidden');
+        menuBtn.textContent = '1週間';
+      }
+
+      const answeredTarget = getDisplayedAnsweredTodayItem(status);
+      answeredActions.classList.toggle('hidden', !answeredTarget);
+      answeredActions.classList.toggle('flex', Boolean(answeredTarget));
+      updateCheatsheetTodayNext(status);
+    }
+
+    function skipCurrentTodayItem() {
+      const status = getTodayMenuStatus();
+      const target = getDisplayedAnsweredTodayItem(status);
+      if (!target) return;
+      markMenuItemDone(target.id);
+      const nextStatus = getTodayMenuStatus();
+      if (nextStatus.state === 'active' && nextStatus.nextId) {
+        openMenuItem(nextStatus.nextId);
+      } else {
+        renderTodayBar();
+      }
+    }
+
+    function openToday() {
+      const status = getTodayMenuStatus();
+      if (status.state === 'active' && status.nextId) {
+        openMenuItem(status.nextId);
+        return;
+      }
+      closeAllOverlayPanels();
+      openMenuPanel();
     }
 
     function closeAllOverlayPanels() {
@@ -8857,7 +9085,17 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     function handleMenuHash() {
       const hash = location.hash;
-      if (!hash || !hash.startsWith('#menu=')) return;
+      if (!hash) return;
+      if (hash === '#today') {
+        try {
+          history.replaceState(null, '', location.href.split('#')[0]);
+        } catch (e) {
+          console.error(e);
+        }
+        openToday();
+        return;
+      }
+      if (!hash.startsWith('#menu=')) return;
       try {
         history.replaceState(null, '', location.href.split('#')[0]);
       } catch (e) {
@@ -8868,6 +9106,17 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     function bindMenuEvents() {
       document.getElementById('btn-menu-open').addEventListener('click', openMenuPanel);
+      document.getElementById('btn-today-next').addEventListener('click', () => {
+        const status = getTodayMenuStatus();
+        if (status.state === 'active' && status.nextId) {
+          openMenuItem(status.nextId);
+        }
+      });
+      document.getElementById('btn-today-retry').addEventListener('click', () => {
+        const target = getDisplayedAnsweredTodayItem(getTodayMenuStatus());
+        if (target && target.retryFn) target.retryFn();
+      });
+      document.getElementById('btn-today-skip').addEventListener('click', skipCurrentTodayItem);
       document.getElementById('btn-close-menu').addEventListener('click', closeMenuPanel);
       document.getElementById('btn-menu-import').addEventListener('click', () => {
         const input = document.getElementById('input-menu-link');
@@ -8876,6 +9125,13 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         }
       });
       window.addEventListener('hashchange', handleMenuHash);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        renderTodayBar();
+        if (!document.getElementById('menu-panel').classList.contains('hidden')) {
+          renderMenuPanel();
+        }
+      });
     }
 
     // ==================== MODALS & BACKUP / DECK ====================
@@ -9101,16 +9357,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       document.getElementById('btn-p5x-next-after').addEventListener('click', () => moveExtraQuestion(1));
       document.getElementById('btn-p5x-translation').addEventListener('click', toggleExtraTranslation);
       document.getElementById('btn-p5x-hint').addEventListener('click', toggleExtraHint);
-      document.getElementById('btn-p5x-retry').addEventListener('click', () => {
-        const q = currentExtraQuestion;
-        if (!q || !extraProgress.answers[q.id]) return;
-        delete extraProgress.answers[q.id];
-        extraHintsUsed.delete(q.id);
-        saveExtraProgress();
-        if (!getFilteredExtraQuestions().includes(q)) extraFilterMode = 'all';
-        showExtraQuestion(q);
-        showToast('この問題の解答状態をリセットしました');
-      });
+      document.getElementById('btn-p5x-retry').addEventListener('click', retryCurrentExtraQuestion);
 
       document.querySelectorAll('.reorder-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -9227,17 +9474,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         });
       }
 
-      document.getElementById('btn-passage-reset-set').addEventListener('click', () => {
-        const set = getCurrentPassageSet();
-        if (!set) return;
-        set.questions.forEach(sq => {
-          delete progress.answers[sq.id];
-        });
-        saveProgress();
-        updateStatsAndFiltersUI();
-        renderCurrentPassageSet();
-        showToast('このセットの解答状態をリセットしました');
-      });
+      document.getElementById('btn-passage-reset-set').addEventListener('click', resetCurrentPassageSet);
 
       document.getElementById('p5-question-strip').addEventListener('click', e => {
         const btn = e.target.closest('[data-q-id]');
@@ -9249,17 +9486,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         renderCurrentQuestion();
       });
 
-      document.getElementById('btn-p5-retry').addEventListener('click', () => {
-        const q = getCurrentQuestion();
-        if (!q) return;
-        delete progress.answers[q.id];
-        saveProgress();
-        if (!getFilteredQuestions().some(item => item.id === q.id)) filterMode = 'all';
-        currentIndex = getFilteredQuestions().findIndex(item => item.id === q.id);
-        updateStatsAndFiltersUI();
-        renderCurrentQuestion();
-        showToast('この問題の解答状態をリセットしました');
-      });
+      document.getElementById('btn-p5-retry').addEventListener('click', retryCurrentMainQuestion);
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {

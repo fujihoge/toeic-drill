@@ -105,6 +105,14 @@
 - 日ごとの `[data-menu-day="YYYY-MM-DD"]`（今日は `aria-current="date"` と「今日」、空の日は「休み」）と項目ボタン `[data-menu-item="<id>"]`（済みは `data-done="true"` と「✓」、表示名は `menuItemLabel(id)`）をすべて `textContent` で描画する。項目を押すと `openMenuItem(id)` が開いている全オーバーレイパネルを閉じてから、対象のシート・一覧・問題・セット（スマホで AI タブなら問題タブに戻し、フィルターを「すべて」にして、セットは本文から表示）を開く。
 - URL の `#menu=` は起動時（`init()` の最後）と `hashchange` で処理し、`history.replaceState` で `#` 以降を消す（`#menu=` 以外は何もせず消さない）。成功時は `1週間のメニューを読み込みました`（除外した項目があれば `（アプリに無い項目 N件を除く）` を付加）とトーストを出して `#menu-panel` を開く。
 
+### 今日のメニューの帯と `#today`（タスク 015）
+
+- `#today-bar` は端末の現地日付で `data-state` を `none`（メニュー無し・期間外）／`rest`（空の日）／`active`（残りあり）／`done`（全済み）の 4 状態に切り替える。`active` では「今日のメニュー 済み数/全体数」「次: 項目名」（`menuItemLabel(id)`）と `#btn-today-next`（済み 0 なら「始める」、1 以上なら「次へ」）、`#btn-menu-open`（「1週間」、`none` のときは「メニューを入れる」）を表示する。
+- 表示中の問題・セット（並び替えは対象外）が今日の済みでない項目に含まれ、回答が残っているとき（セットは全小問回答済みのときのみ。解きかけのセットでは出さない）は、帯に `#btn-today-retry`（「解き直す」・既存の `#btn-p5x-retry` / `#btn-p5-retry` / `#btn-passage-reset-set` と同じ処理）と `#btn-today-skip`（「済みにして次へ」・回答は残したまま済みにし、次の未済項目を開く）を追加する。回答は勝手に消さない。
+- 帯は問題・セット・Part・モードの切替、回答、メニューの登録、済み更新、`visibilitychange`（再表示時）に描き直す。
+- チートシート画面（一覧・詳細の両方で表示）に `#btn-cheatsheet-today-next`（「今日のメニューの次へ」）を置き、今日の済みでない項目が残っているときだけ見せて次の項目を開く。
+- URL の `#today` は起動時と `hashchange` で `history.replaceState` で消してから `openToday()` を呼ぶ。帯が `active` なら次の済みでない項目を `openMenuItem` で開き、それ以外ならオーバーレイを閉じて `#menu-panel` を開く。新しい `localStorage` キーは追加していない。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
