@@ -344,6 +344,18 @@
       word-break: break-word;
       text-align: left;
     }
+    #menu-panel.hidden {
+      display: none;
+    }
+    #btn-menu-open,
+    #btn-close-menu,
+    #btn-menu-import,
+    [data-menu-item] {
+      min-height: 40px;
+    }
+    #btn-menu-import {
+      --c-white: var(--accent-ink);
+    }
   </style>
 </head>
 <body class="flex flex-col overflow-hidden">
@@ -449,6 +461,9 @@
 
     <!-- LEFT PANE: Quiz & Explanation -->
     <main id="pane-quiz" class="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+      <div id="today-bar" class="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-menu-open" type="button" style="min-height: 40px" class="min-h-10 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">1週間のメニュー</button>
+      </div>
       <!-- ==================== PART 5 VIEW ==================== -->
       <div id="part5-view">
       <div id="p5-mode-switch" class="flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Part 5 の出題形式">
@@ -1090,6 +1105,28 @@
           </div>
           <div id="cheatsheet-detail-body" class="space-y-5"></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WEEKLY MENU ==================== -->
+  <section id="menu-panel" class="fixed inset-0 z-50 hidden overflow-hidden flex-col bg-slate-50 text-slate-900" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="shrink-0 border-b border-slate-200 bg-white">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
+        <h2 id="menu-title" class="text-base font-semibold">1週間のメニュー</h2>
+        <button id="btn-close-menu" type="button" style="min-height: 40px" class="min-h-10 px-3 rounded-xl border border-slate-200 text-sm hover:bg-slate-50">閉じる</button>
+      </div>
+    </div>
+    <div id="menu-scroll" class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="max-w-3xl mx-auto px-3 py-4 sm:px-5 space-y-5">
+        <div id="menu-days-list" class="space-y-3"></div>
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <label for="input-menu-link" class="block text-sm font-semibold text-slate-900">メニューのリンクを貼り付け</label>
+          <textarea id="input-menu-link" rows="3" placeholder="https://fujihoge.github.io/toeic-drill/#menu=..." class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3 py-2 text-base sm:text-sm focus:outline-none break-all"></textarea>
+          <div class="flex justify-end">
+            <button id="btn-menu-import" type="button" style="min-height: 40px" class="min-h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">読み込む</button>
+          </div>
+        </section>
       </div>
     </div>
   </section>
@@ -4893,6 +4930,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     const LS_USAGE = 'toeic_p5_byok_usage_v1';
     const LS_MOCK_RECORDS = 'toeic_mock_records_v1';
     const LS_REORDER = 'toeic_p5_reorder_v1';
+    const LS_WEEKLY_MENU = 'toeic_weekly_menu_v1';
 
     // ==================== MOCK ANSWER SHEET ====================
     const MOCK_PARTS = [
@@ -4943,6 +4981,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     let reorderFilterMode = 'all';
     let reorderSession = null;
 
+    let weeklyMenu = null;
+    let toastTimer = null;
+
     let activePart = 'part5'; // 'part5' | 'part6' | 'part7'
     let passageIndex = { part6: 0, part7: 0 };
     let passageJaVisible = false;
@@ -4987,6 +5028,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
             ? `内蔵問題を更新しました（解き直しになった問題: ${removedAnswers}問）`
             : '内蔵問題を更新しました');
         }
+        handleMenuHash();
       } catch (err) {
         console.error('Initialization error:', err);
         const qSentence = document.getElementById('question-sentence');
@@ -5192,6 +5234,12 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         reorderProgress = normalizeReorderProgress(JSON.parse(localStorage.getItem(LS_REORDER)));
       } catch (e) {
         reorderProgress = { version: 1, items: {} };
+      }
+
+      try {
+        weeklyMenu = normalizeWeeklyMenu(JSON.parse(localStorage.getItem(LS_WEEKLY_MENU)));
+      } catch (e) {
+        weeklyMenu = null;
       }
 
       try {
@@ -5680,6 +5728,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       extraProgress.answers[q.id] = { selected: idx, isCorrect, hintUsed: extraHintsUsed.has(q.id), rev: getRevision(q.rev) };
       extraHintsUsed.delete(q.id);
       saveExtraProgress();
+      markMenuItemDone(q.id);
       if (!isCorrect) recordReorderMistake(q, idx);
       renderExtraQuestion();
       updateSpoilerBadge();
@@ -6510,6 +6559,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       progress.totalTimeMs += elapsedMs;
       if (isCorrect) progress.totalCorrect += 1;
       saveProgress();
+      if (set.questions.every(item => Boolean(progress.answers[item.id]))) {
+        markMenuItemDone(set.id);
+      }
       updateStatsAndFiltersUI();
 
       const scrollTop = document.getElementById('pane-quiz').scrollTop;
@@ -6601,6 +6653,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       progress.totalTimeMs += elapsedMs;
       if (isCorrect) progress.totalCorrect += 1;
       saveProgress();
+      markMenuItemDone(q.id);
       if (!isCorrect) recordReorderMistake(q, selectedIdx);
       updateStatsAndFiltersUI();
       renderAnsweredState(q, progress.answers[q.id]);
@@ -8341,6 +8394,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         bodyEl.appendChild(pitfallSec);
       }
 
+      markMenuItemDone(sheet.id);
       document.getElementById('cheatsheet-scroll').scrollTop = 0;
       document.getElementById('btn-cheatsheet-back').focus();
     }
@@ -8421,6 +8475,407 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         document.getElementById('btn-close-cheatsheet').focus();
       });
       document.getElementById('btn-cheatsheet-practice').addEventListener('click', practiceCurrentCheatsheet);
+    }
+
+    // ==================== WEEKLY MENU ====================
+    function formatLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isValidMenuDate(dateKey) {
+      if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return false;
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+
+    function addDaysToDateKey(dateKey, offsetDays) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + offsetDays);
+      return formatLocalDateKey(dt);
+    }
+
+    function formatMenuDayLabel(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${dt.getMonth() + 1}/${dt.getDate()}（${weekdays[dt.getDay()]}）`;
+    }
+
+    function getMenuItemLookup() {
+      return {
+        sheetMap: new Map((CHEATSHEETS.sheets || []).map(sheet => [sheet.id, sheet])),
+        extraMap: new Map(EXTRA_P5_QUESTIONS.map(q => [q.id, q])),
+        mainMap: new Map(questions.map(q => [q.id, q])),
+        p6Map: new Map(getPassageSets('part6').map((set, index) => [set.id, { set, index }])),
+        p7Map: new Map(getPassageSets('part7').map((set, index) => [set.id, { set, index }]))
+      };
+    }
+
+    function hasMenuItemId(id, lookup) {
+      if (id === 'weak') return true;
+      return lookup.sheetMap.has(id)
+        || lookup.extraMap.has(id)
+        || lookup.mainMap.has(id)
+        || lookup.p6Map.has(id)
+        || lookup.p7Map.has(id);
+    }
+
+    function menuItemLabel(id) {
+      if (id === 'weak') return '今の弱点の見直し';
+      const sheet = (CHEATSHEETS.sheets || []).find(item => item.id === id);
+      if (sheet) return sheet.title;
+      const extraMatch = /^x(\d+)$/.exec(id);
+      if (extraMatch) return `Extra X${Number(extraMatch[1])}`;
+      const mainMatch = /^q(\d+)$/.exec(id);
+      if (mainMatch) return `Part 5 Q${Number(mainMatch[1])}`;
+      const passageMatch = /^p([67])_s(\d+)$/.exec(id);
+      if (passageMatch) return `Part ${passageMatch[1]} セット${passageMatch[2]}`;
+      return String(id);
+    }
+
+    function normalizeWeeklyMenu(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+      if (data.version !== 1) return null;
+      if (!isValidMenuDate(data.start)) return null;
+      if (!Array.isArray(data.days) || data.days.length < 1 || data.days.length > 14) return null;
+      if (!data.days.every(day => Array.isArray(day) && day.every(id => typeof id === 'string'))) return null;
+
+      const done = {};
+      if (data.done && typeof data.done === 'object' && !Array.isArray(data.done)) {
+        for (const [dateKey, list] of Object.entries(data.done)) {
+          if (isValidMenuDate(dateKey) && Array.isArray(list)) {
+            const validIds = [...new Set(list.filter(id => typeof id === 'string'))];
+            if (validIds.length) done[dateKey] = validIds;
+          }
+        }
+      }
+      return {
+        version: 1,
+        start: data.start,
+        days: data.days.map(day => [...day]),
+        done
+      };
+    }
+
+    function saveWeeklyMenu() {
+      if (!weeklyMenu) return;
+      try {
+        localStorage.setItem(LS_WEEKLY_MENU, JSON.stringify(weeklyMenu));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function extractMenuPayload(raw) {
+      if (typeof raw !== 'string') return null;
+      const trimmed = raw.trim();
+      if (!trimmed) return null;
+      if (trimmed.startsWith('#menu=')) return trimmed.slice(6);
+      const hashIdx = trimmed.indexOf('#menu=');
+      if (hashIdx >= 0) return trimmed.slice(hashIdx + 6);
+      if (trimmed.startsWith('menu=')) return trimmed.slice(5);
+      return null;
+    }
+
+    function parseMenuLink(raw) {
+      const payload = extractMenuPayload(raw);
+      if (payload === null) return null;
+      let decoded;
+      try {
+        decoded = decodeURIComponent(payload);
+      } catch (e) {
+        return null;
+      }
+
+      const parts = decoded.split('~');
+      const start = parts[0];
+      const dayStrings = parts.slice(1);
+      if (!isValidMenuDate(start)) return null;
+      if (dayStrings.length < 1 || dayStrings.length > 14) return null;
+
+      const lookup = getMenuItemLookup();
+      const days = [];
+      let skippedCount = 0;
+      let totalCount = 0;
+
+      for (const dayStr of dayStrings) {
+        const seen = new Set();
+        const items = [];
+        const tokens = dayStr.split(',').map(token => token.trim()).filter(Boolean);
+        for (const token of tokens) {
+          const rangeMatch = /^x(\d+)-x(\d+)$/.exec(token);
+          if (rangeMatch) {
+            const [startId, endId] = token.split('-');
+            const startNum = Number(rangeMatch[1]);
+            const endNum = Number(rangeMatch[2]);
+            if (startNum > endNum || !lookup.extraMap.has(startId) || !lookup.extraMap.has(endId)) {
+              skippedCount += 1;
+              continue;
+            }
+            const width = Math.max(2, rangeMatch[1].length);
+            for (let n = startNum; n <= endNum; n += 1) {
+              const id = `x${String(n).padStart(width, '0')}`;
+              if (!lookup.extraMap.has(id)) {
+                skippedCount += 1;
+                continue;
+              }
+              if (!seen.has(id)) {
+                seen.add(id);
+                items.push(id);
+              }
+            }
+            continue;
+          }
+
+          if (!hasMenuItemId(token, lookup)) {
+            skippedCount += 1;
+            continue;
+          }
+          if (!seen.has(token)) {
+            seen.add(token);
+            items.push(token);
+          }
+        }
+        totalCount += items.length;
+        days.push(items);
+      }
+
+      if (totalCount === 0) return null;
+      return { start, days, skippedCount };
+    }
+
+    function importMenuFromInput(raw, { openOnSuccess = false } = {}) {
+      const parsed = parseMenuLink(raw);
+      if (!parsed) {
+        showToast('メニューのリンクを読み取れませんでした');
+        return false;
+      }
+
+      const isSame = weeklyMenu
+        && weeklyMenu.start === parsed.start
+        && JSON.stringify(weeklyMenu.days) === JSON.stringify(parsed.days);
+
+      weeklyMenu = {
+        version: 1,
+        start: parsed.start,
+        days: parsed.days,
+        done: isSame ? { ...weeklyMenu.done } : {}
+      };
+      saveWeeklyMenu();
+
+      const msg = parsed.skippedCount > 0
+        ? `1週間のメニューを読み込みました（アプリに無い項目 ${parsed.skippedCount}件を除く）`
+        : '1週間のメニューを読み込みました';
+      showToast(msg);
+
+      if (openOnSuccess) {
+        openMenuPanel();
+      } else if (!document.getElementById('menu-panel').classList.contains('hidden')) {
+        renderMenuPanel();
+      }
+      return true;
+    }
+
+    function markMenuItemDone(id) {
+      if (!weeklyMenu || !id) return;
+      const todayKey = formatLocalDateKey(new Date());
+      let changed = false;
+      for (let i = 0; i < weeklyMenu.days.length; i += 1) {
+        const dayKey = addDaysToDateKey(weeklyMenu.start, i);
+        if (dayKey > todayKey) continue;
+        if (!weeklyMenu.days[i].includes(id)) continue;
+        const doneList = Array.isArray(weeklyMenu.done[dayKey]) ? weeklyMenu.done[dayKey] : [];
+        if (!doneList.includes(id)) {
+          weeklyMenu.done[dayKey] = [...doneList, id];
+          changed = true;
+        }
+      }
+      if (changed) saveWeeklyMenu();
+    }
+
+    function closeAllOverlayPanels() {
+      const cheatsheetPanel = document.getElementById('cheatsheet-panel');
+      cheatsheetPanel.classList.add('hidden');
+      cheatsheetPanel.classList.remove('flex');
+      const menuPanel = document.getElementById('menu-panel');
+      menuPanel.classList.add('hidden');
+      menuPanel.classList.remove('flex');
+      const mockPanel = document.getElementById('mock-panel');
+      mockPanel.classList.add('hidden');
+      mockPanel.classList.remove('flex');
+      document.getElementById('data-modal').classList.add('hidden');
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function openMenuItem(id) {
+      closeAllOverlayPanels();
+      if (!id) return;
+
+      if (id === 'weak') {
+        markMenuItemDone('weak');
+        openCheatsheetPanel();
+        return;
+      }
+
+      const lookup = getMenuItemLookup();
+      if (lookup.sheetMap.has(id)) {
+        openCheatsheetPanel(id);
+        return;
+      }
+
+      if (lookup.extraMap.has(id)) {
+        if (activeMobileTab === 'ai') switchMobileTab('quiz');
+        switchPart('part5');
+        switchP5Mode('extra');
+        extraFilterMode = 'all';
+        showExtraQuestion(lookup.extraMap.get(id));
+        document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (lookup.mainMap.has(id)) {
+        if (activeMobileTab === 'ai') switchMobileTab('quiz');
+        switchPart('part5');
+        switchP5Mode('main');
+        filterMode = 'all';
+        currentIndex = getFilteredQuestions().findIndex(item => item.id === id);
+        updateStatsAndFiltersUI();
+        renderCurrentQuestion();
+        document.getElementById('pane-quiz').scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (lookup.p6Map.has(id)) {
+        if (activeMobileTab === 'ai') switchMobileTab('quiz');
+        passageIndex.part6 = lookup.p6Map.get(id).index;
+        switchPart('part6');
+        return;
+      }
+
+      if (lookup.p7Map.has(id)) {
+        if (activeMobileTab === 'ai') switchMobileTab('quiz');
+        passageIndex.part7 = lookup.p7Map.get(id).index;
+        switchPart('part7');
+      }
+    }
+
+    function renderMenuPanel() {
+      const container = document.getElementById('menu-days-list');
+      container.replaceChildren();
+
+      if (!weeklyMenu) {
+        const notice = document.createElement('p');
+        notice.className = 'rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-600';
+        notice.textContent = 'まだメニューがありません。下の欄にリンクを貼り付けて読み込んでください。';
+        container.appendChild(notice);
+        return;
+      }
+
+      const todayKey = formatLocalDateKey(new Date());
+      for (let i = 0; i < weeklyMenu.days.length; i += 1) {
+        const dayKey = addDaysToDateKey(weeklyMenu.start, i);
+        const items = weeklyMenu.days[i];
+        const doneList = Array.isArray(weeklyMenu.done[dayKey]) ? weeklyMenu.done[dayKey] : [];
+        const isToday = dayKey === todayKey;
+
+        const section = document.createElement('section');
+        section.dataset.menuDay = dayKey;
+        section.className = 'min-w-0 rounded-2xl border p-4 space-y-2.5 ' + (isToday
+          ? 'border-indigo-400 bg-indigo-50/40'
+          : 'border-slate-200 bg-white');
+        if (isToday) section.setAttribute('aria-current', 'date');
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center gap-2';
+
+        const dateEl = document.createElement('h3');
+        dateEl.className = 'text-sm font-semibold text-slate-900';
+        dateEl.textContent = formatMenuDayLabel(dayKey);
+        header.appendChild(dateEl);
+
+        if (isToday) {
+          const todayBadge = document.createElement('span');
+          todayBadge.className = 'px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+          todayBadge.textContent = '今日';
+          header.appendChild(todayBadge);
+        }
+
+        section.appendChild(header);
+
+        if (!items.length) {
+          const restEl = document.createElement('p');
+          restEl.className = 'text-sm text-slate-500';
+          restEl.textContent = '休み';
+          section.appendChild(restEl);
+        } else {
+          const listEl = document.createElement('div');
+          listEl.className = 'flex flex-wrap gap-2';
+          for (const id of items) {
+            const isDone = doneList.includes(id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.menuItem = id;
+            btn.style.minHeight = '40px';
+            if (isDone) btn.dataset.done = 'true';
+            btn.className = 'min-h-10 max-w-full text-left inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-medium transition break-words ' + (isDone
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+              : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40');
+            if (isDone) {
+              const mark = document.createElement('span');
+              mark.textContent = '✓';
+              btn.appendChild(mark);
+            }
+            const label = document.createElement('span');
+            label.textContent = menuItemLabel(id);
+            btn.appendChild(label);
+            btn.addEventListener('click', () => openMenuItem(id));
+            listEl.appendChild(btn);
+          }
+          section.appendChild(listEl);
+        }
+
+        container.appendChild(section);
+      }
+    }
+
+    function openMenuPanel() {
+      const panel = document.getElementById('menu-panel');
+      panel.classList.replace('hidden', 'flex');
+      renderMenuPanel();
+      document.getElementById('menu-scroll').scrollTop = 0;
+      document.getElementById('btn-close-menu').focus();
+    }
+
+    function closeMenuPanel() {
+      document.getElementById('menu-panel').classList.replace('flex', 'hidden');
+      document.getElementById('btn-menu-open').focus();
+    }
+
+    function handleMenuHash() {
+      const hash = location.hash;
+      if (!hash || !hash.startsWith('#menu=')) return;
+      try {
+        history.replaceState(null, '', location.href.split('#')[0]);
+      } catch (e) {
+        console.error(e);
+      }
+      importMenuFromInput(hash, { openOnSuccess: true });
+    }
+
+    function bindMenuEvents() {
+      document.getElementById('btn-menu-open').addEventListener('click', openMenuPanel);
+      document.getElementById('btn-close-menu').addEventListener('click', closeMenuPanel);
+      document.getElementById('btn-menu-import').addEventListener('click', () => {
+        const input = document.getElementById('input-menu-link');
+        if (importMenuFromInput(input.value)) {
+          input.value = '';
+        }
+      });
+      window.addEventListener('hashchange', handleMenuHash);
     }
 
     // ==================== MODALS & BACKUP / DECK ====================
@@ -8598,9 +9053,11 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-4');
       toast.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
         toast.classList.add('opacity-0', 'translate-y-4');
+        toastTimer = null;
       }, 2600);
     }
 
@@ -8913,6 +9370,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       document.getElementById('btn-open-data-modal').addEventListener('click', openDataModal);
       bindMockEvents();
       bindCheatsheetEvents();
+      bindMenuEvents();
       document.getElementById('btn-close-data-modal').addEventListener('click', closeDataModal);
       document.getElementById('btn-export-backup').addEventListener('click', exportBackupJson);
       document.getElementById('input-import-backup').addEventListener('change', (e) => {
@@ -9013,6 +9471,24 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       });
 
       document.addEventListener('keydown', (e) => {
+        const menuPanel = document.getElementById('menu-panel');
+        if (!menuPanel.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMenuPanel();
+          } else if (e.key === 'Tab') {
+            const controls = [...menuPanel.querySelectorAll('button, input, select, textarea, a[href]')]
+              .filter(control => !control.disabled && control.getClientRects().length);
+            if (controls.length) {
+              const boundary = e.shiftKey ? controls[0] : controls.at(-1);
+              if (document.activeElement === boundary || !menuPanel.contains(document.activeElement)) {
+                e.preventDefault();
+                (e.shiftKey ? controls.at(-1) : controls[0]).focus();
+              }
+            }
+          }
+          return;
+        }
         const cheatsheetPanel = document.getElementById('cheatsheet-panel');
         if (!cheatsheetPanel.classList.contains('hidden')) {
           if (e.key === 'Escape') {

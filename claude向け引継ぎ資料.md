@@ -91,6 +91,20 @@
 - 並び替えの表示中は本編のタイマーを止めて `#timer-display` を `--` にし、演習用ショートカットを無効にする。`getActiveAiContext()` は `null` を返し、`#btn-ask-selection`（およびモバイルの選択ドック）は表示しない。
 - 記録は `toeic_p5_reorder_v1`（`{ version: 1, items }`。`r..` は `{ clearedAt }`、`q..`/`x..` は `{ picked, rev, missedAt, clearedAt }`）に保存し、読み出し時に形が壊れていれば空として扱う。1 件ごとに問題の存在・`rev` の一致・`picked` が整数かつ範囲内で正解でないことを確認して不正な 1 件だけ捨て、`missedAt` が 0 以上の有限数でなければ `0`、`clearedAt` が正の有限数でなければ `null` とする。`r..` は `P5_REORDER.mock` にある ID だけ残す。バックアップ JSON には `reorder` を含め、復元時は `reorder` があれば検証して置き換え、無ければ今の記録を残したうえで不正解を取り込み、絞り込み・件数・表示を更新する。「正誤履歴のみリセット」（`#btn-reset-all-progress`）で `items` も空にする。本編・Extra の回答・累計・正答率には入れない。
 
+### 1週間の復習メニュー（タスク 014）
+
+- リンクの書式: `https://fujihoge.github.io/toeic-drill/#menu=<開始日>~<1日目>~<2日目>~…`。
+  - 開始日は `YYYY-MM-DD`（実在する日付）。日は `~` 区切りで 1〜14 日分。項目は `,` 区切り。空の日（`~~`）は「休み」。
+  - 値（`#menu=` の後ろ）は `decodeURIComponent` してから読む。貼り付け欄 `#input-menu-link` は URL 全体・`#menu=…`・`menu=…` のいずれにも対応する。
+  - 指定できる項目: チートシート ID（`CHEATSHEETS.sheets[].id`）、Extra（`x01`〜`x72`）、本編 Part 5（`q1`〜`q20`）、Part 6/7 のセット（`p6_s1`〜`p6_s6`、`p7_s1`〜`p7_s11`）、Extra の範囲（`^x\d+-x\d+$`、前の番号 ≦ 後の番号）、`weak`（チートシート一覧を開いて「今の弱点」を見直す）。
+  - 範囲は展開前に両端が Extra に実在するかを確認し、どちらかが無ければ範囲全体を「アプリに無い項目」1 件として飛ばす。展開後に存在しない ID があればそれも数えて飛ばす。同じ日の中の重複は 1 つにまとめる。
+  - 開始日が不正・日数が範囲外・`decodeURIComponent` 失敗・使える項目が 0 件のときは既存メニューを変更せず、`メニューのリンクを読み取れませんでした` とトーストを出す。
+- 保存先は `toeic_weekly_menu_v1`（`{ version: 1, start: "YYYY-MM-DD", days: [[...]], done: { "YYYY-MM-DD": [...] } }`）。`days` は展開後の ID。`start` と `days` が同じなら `done` を残し、違えば `done` を空にする。読み出し時に形が壊れていればメニューなしとして扱う。今日の日付は端末の現地日付で決める（`toISOString()` は使わない）。バックアップ・復元・正誤履歴リセットには含めない。
+- 済みの記録: `x..` / `q..` は回答時（並び替えは対象外）、`p6_s..` / `p7_s..` はそのセットの全小問に回答時、シートは詳細表示時（開き方不問）、`weak` はメニューから開いたときに、メニュー内の今日以前の日でその項目を含むすべての日へ付ける。先の日には付けず、導入前の回答だけでは済みにせず、解き直しでも外さない。
+- 画面: `#pane-quiz` 最上部の `#today-bar` 内に `#btn-menu-open`（「1週間のメニュー」）を置き、全画面パネル `#menu-panel`（`role="dialog"`）を開く。閉じるボタン `#btn-close-menu`・Esc で閉じて `#btn-menu-open` にフォーカスを戻し、Tab をパネル内で循環させ、開いている間は演習のショートカットを無効にする。
+- 日ごとの `[data-menu-day="YYYY-MM-DD"]`（今日は `aria-current="date"` と「今日」、空の日は「休み」）と項目ボタン `[data-menu-item="<id>"]`（済みは `data-done="true"` と「✓」、表示名は `menuItemLabel(id)`）をすべて `textContent` で描画する。項目を押すと `openMenuItem(id)` が開いている全オーバーレイパネルを閉じてから、対象のシート・一覧・問題・セット（スマホで AI タブなら問題タブに戻し、フィルターを「すべて」にして、セットは本文から表示）を開く。
+- URL の `#menu=` は起動時（`init()` の最後）と `hashchange` で処理し、`history.replaceState` で `#` 以降を消す（`#menu=` 以外は何もせず消さない）。成功時は `1週間のメニューを読み込みました`（除外した項目があれば `（アプリに無い項目 N件を除く）` を付加）とトーストを出して `#menu-panel` を開く。
+
 ### 問題データ構造（`DEFAULT_QUESTIONS`）
 現在 **全20問**（`q1`〜`q20`）を収録。
 - `q1`〜`q12`: 仮定法現在、倒置構文、上級ビジネス語彙、分詞構文、関係代名詞、前置詞vs接続詞
@@ -173,6 +187,7 @@
 | `toeic_p5_byok_usage_v1` | `{ inputTokens, outputTokens, thoughtsTokens, costUsd }` |
 | `toeic_mock_records_v1` | `{ version: 1, activeTestId, tests: [{ id, name, createdAt, updatedAt, lastPart, answers }] }`（`answers` は問題番号ごとに `mine`・`key`・`unsure`・`reasons`・`note` の入力済み項目を保存） |
 | `toeic_p5_reorder_v1` | `{ version: 1, items }`（並び替えの記録。`r..` は `{ clearedAt }`、`q..`/`x..` は `{ picked, rev, missedAt, clearedAt }`。`clearedAt` が正の有限の時刻 ms なら「できた」、それ以外は「残り」） |
+| `toeic_weekly_menu_v1` | `{ version: 1, start, days, done }`（1週間の復習メニュー。`days` は展開後 ID の配列、バックアップ・復元・正誤履歴リセットの対象外） |
 
 ---
 
