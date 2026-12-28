@@ -1,6 +1,6 @@
 # 014: 1週間の復習メニューをリンクで読み込み、一覧から開けるようにする
 
-- 状態: 未着手
+- 状態: PR #52
 - ブランチ: `feat/014-menu-import`
 - 関連: `docs/tasks/015-today-bar.md`（この上に「今日のメニュー」の帯を足す。このタスクでは作らない）、`docs/tasks/009-weakness-cheatsheet.md`
 
