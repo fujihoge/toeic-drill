@@ -1148,6 +1148,27 @@
             <button id="btn-menu-import" type="button" style="min-height: 40px" class="min-h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">読み込む</button>
           </div>
         </section>
+        <section id="push-section" data-state="unavailable" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <h3 class="text-sm font-semibold text-slate-900">朝の通知</h3>
+          <p id="push-unavailable-msg" class="text-sm text-slate-600">通知は準備中です</p>
+          <p id="push-blocked-msg" class="hidden text-sm text-slate-600">通知がブロックされています。Chromeのサイトの設定から通知を許可してください。</p>
+          <div id="push-off-controls" class="hidden space-y-3">
+            <div class="space-y-1.5">
+              <label for="input-push-token" class="block text-xs font-medium text-slate-600">登録コード</label>
+              <input id="input-push-token" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3 py-2 text-base sm:text-sm focus:outline-none">
+            </div>
+            <div class="flex justify-end">
+              <button id="btn-push-on" type="button" style="min-height: 40px" class="min-h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold transition">毎朝7:30に通知する</button>
+            </div>
+          </div>
+          <div id="push-on-controls" class="hidden space-y-3">
+            <p class="text-sm text-emerald-700 font-medium">毎朝 7:30 に通知します</p>
+            <div class="flex flex-wrap gap-2 justify-end">
+              <button id="btn-push-test" type="button" style="min-height: 40px" class="min-h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-sm font-medium transition">テスト通知を送る</button>
+              <button id="btn-push-off" type="button" style="min-height: 40px" class="min-h-10 px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-700 text-sm font-semibold transition">通知を止める</button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </section>
@@ -4952,6 +4973,10 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     const LS_MOCK_RECORDS = 'toeic_mock_records_v1';
     const LS_REORDER = 'toeic_p5_reorder_v1';
     const LS_WEEKLY_MENU = 'toeic_weekly_menu_v1';
+    const LS_PUSH = 'toeic_push_v1';
+    const MENU_CACHE_NAME = 'toeic-menu-v1';
+    const MENU_CACHE_KEY = './__menu__';
+    const PUSH_CONFIG = { workerUrl: '', publicKey: '' };
 
     // ==================== MOCK ANSWER SHEET ====================
     const MOCK_PARTS = [
@@ -5003,6 +5028,8 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     let reorderSession = null;
 
     let weeklyMenu = null;
+    let pushState = null;
+    let pushBusy = false;
     let toastTimer = null;
 
     let activePart = 'part5'; // 'part5' | 'part6' | 'part7'
@@ -5045,6 +5072,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         updateReorderCounts();
         renderCurrentView();
         renderTodayBar();
+        syncMenuCache();
+        renderPushSection();
+        syncPushSubscriptionOnStartup();
         if (deckUpdated !== null && (deckUpdated || removedAnswers)) {
           showToast(removedAnswers
             ? `内蔵問題を更新しました（解き直しになった問題: ${removedAnswers}問）`
@@ -5262,6 +5292,12 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         weeklyMenu = normalizeWeeklyMenu(JSON.parse(localStorage.getItem(LS_WEEKLY_MENU)));
       } catch (e) {
         weeklyMenu = null;
+      }
+
+      try {
+        pushState = normalizePushState(JSON.parse(localStorage.getItem(LS_PUSH)));
+      } catch (e) {
+        pushState = null;
       }
 
       try {
@@ -8598,6 +8634,65 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       };
     }
 
+    function formatMenuDayCacheLabel(items) {
+      if (!Array.isArray(items) || items.length === 0) return '';
+      const parts = [];
+      let i = 0;
+      while (i < items.length) {
+        const m = /^x(\d+)$/.exec(items[i]);
+        if (m) {
+          const startNum = Number(m[1]);
+          let endNum = startNum;
+          let j = i + 1;
+          while (j < items.length) {
+            const next = /^x(\d+)$/.exec(items[j]);
+            if (next && Number(next[1]) === endNum + 1) {
+              endNum += 1;
+              j += 1;
+            } else {
+              break;
+            }
+          }
+          if (j - i >= 3) {
+            parts.push(`Extra X${startNum}〜X${endNum}`);
+          } else {
+            for (let k = i; k < j; k += 1) {
+              parts.push(menuItemLabel(items[k]));
+            }
+          }
+          i = j;
+          continue;
+        }
+        parts.push(menuItemLabel(items[i]));
+        i += 1;
+      }
+      return parts.join('・');
+    }
+
+    async function syncMenuCache() {
+      if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return;
+      try {
+        const cache = await caches.open(MENU_CACHE_NAME);
+        if (!weeklyMenu) {
+          await cache.delete(MENU_CACHE_KEY);
+          return;
+        }
+        const snapshot = {
+          version: 1,
+          start: weeklyMenu.start,
+          days: weeklyMenu.days.map(items => ({ label: formatMenuDayCacheLabel(items) }))
+        };
+        await cache.put(
+          MENU_CACHE_KEY,
+          new Response(JSON.stringify(snapshot), {
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          })
+        );
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     function saveWeeklyMenu() {
       if (!weeklyMenu) return;
       try {
@@ -8703,6 +8798,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
         done: isSame ? { ...weeklyMenu.done } : {}
       };
       saveWeeklyMenu();
+      syncMenuCache();
       renderTodayBar();
 
       const msg = parsed.skippedCount > 0
@@ -8992,6 +9088,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     }
 
     function renderMenuPanel() {
+      renderPushSection();
       const container = document.getElementById('menu-days-list');
       container.replaceChildren();
 
@@ -9104,7 +9201,277 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
       importMenuFromInput(hash, { openOnSuccess: true });
     }
 
+    function normalizePushState(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+      if (data.version !== 1) return null;
+      if (typeof data.token !== 'string' || !data.token) return null;
+      if (typeof data.endpoint !== 'string' || !data.endpoint) return null;
+      return {
+        version: 1,
+        token: data.token,
+        endpoint: data.endpoint
+      };
+    }
+
+    function savePushState() {
+      try {
+        if (pushState) {
+          localStorage.setItem(LS_PUSH, JSON.stringify(pushState));
+        } else {
+          localStorage.removeItem(LS_PUSH);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function isPushConfigured() {
+      return Boolean(
+        PUSH_CONFIG
+        && typeof PUSH_CONFIG.workerUrl === 'string' && PUSH_CONFIG.workerUrl.trim()
+        && typeof PUSH_CONFIG.publicKey === 'string' && PUSH_CONFIG.publicKey.trim()
+      );
+    }
+
+    function isPushEnvironmentSupported() {
+      const isAllowedOrigin = location.protocol === 'https:'
+        || location.hostname === 'localhost'
+        || location.hostname === '127.0.0.1';
+      return isAllowedOrigin
+        && 'serviceWorker' in navigator
+        && 'PushManager' in window
+        && 'Notification' in window;
+    }
+
+    function getPushWorkerUrl(path) {
+      return `${PUSH_CONFIG.workerUrl.trim().replace(/\/+$/, '')}${path}`;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const cleaned = base64String.trim();
+      const padding = '='.repeat((4 - (cleaned.length % 4)) % 4);
+      const base64 = (cleaned + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const output = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; i += 1) {
+        output[i] = rawData.charCodeAt(i);
+      }
+      return output;
+    }
+
+    async function sendPushWorkerRequest(method, path, token, endpoint) {
+      return fetch(getPushWorkerUrl(path), {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ endpoint })
+      });
+    }
+
+    function getPushSectionState() {
+      if (!isPushConfigured()) {
+        return { state: 'unavailable', reason: '通知は準備中です' };
+      }
+      if (!isPushEnvironmentSupported()) {
+        return { state: 'unavailable', reason: 'このブラウザでは通知を使えません' };
+      }
+      if (Notification.permission === 'denied') {
+        return { state: 'blocked', reason: '' };
+      }
+      if (pushState && Notification.permission === 'granted') {
+        return { state: 'on', reason: '' };
+      }
+      return { state: 'off', reason: '' };
+    }
+
+    function renderPushSection() {
+      const section = document.getElementById('push-section');
+      if (!section) return;
+      const unavailableMsg = document.getElementById('push-unavailable-msg');
+      const blockedMsg = document.getElementById('push-blocked-msg');
+      const offControls = document.getElementById('push-off-controls');
+      const onControls = document.getElementById('push-on-controls');
+      const onBtn = document.getElementById('btn-push-on');
+      const testBtn = document.getElementById('btn-push-test');
+      const offBtn = document.getElementById('btn-push-off');
+
+      const { state, reason } = getPushSectionState();
+      section.dataset.state = state;
+      unavailableMsg.textContent = reason;
+      unavailableMsg.classList.toggle('hidden', state !== 'unavailable');
+      blockedMsg.classList.toggle('hidden', state !== 'blocked');
+      offControls.classList.toggle('hidden', state !== 'off');
+      onControls.classList.toggle('hidden', state !== 'on');
+      if (onBtn) onBtn.disabled = pushBusy;
+      if (testBtn) testBtn.disabled = pushBusy;
+      if (offBtn) offBtn.disabled = pushBusy;
+    }
+
+    async function enablePushNotifications() {
+      if (pushBusy || !isPushConfigured() || !isPushEnvironmentSupported()) return;
+      const tokenInput = document.getElementById('input-push-token');
+      const token = tokenInput ? tokenInput.value.trim() : '';
+      if (!token) {
+        showToast('登録コードを入力してください');
+        return;
+      }
+
+      pushBusy = true;
+      renderPushSection();
+      let subscription = null;
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          showToast('通知が許可されませんでした');
+          return;
+        }
+        await navigator.serviceWorker.register('./sw.js');
+        const registration = await navigator.serviceWorker.ready;
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(PUSH_CONFIG.publicKey)
+        });
+        const res = await sendPushWorkerRequest('PUT', '/subscription', token, subscription.endpoint);
+        if (!res.ok) {
+          try {
+            await subscription.unsubscribe();
+          } catch (unsubErr) {
+            console.error(unsubErr);
+          }
+          pushState = null;
+          savePushState();
+          showToast(res.status === 401 ? '登録コードが違います' : '通知を登録できませんでした');
+          return;
+        }
+        pushState = {
+          version: 1,
+          token,
+          endpoint: subscription.endpoint
+        };
+        savePushState();
+        if (tokenInput) tokenInput.value = '';
+        showToast('毎朝 7:30 に通知します');
+      } catch (e) {
+        console.error(e);
+        if (subscription) {
+          try {
+            await subscription.unsubscribe();
+          } catch (unsubErr) {
+            console.error(unsubErr);
+          }
+        }
+        pushState = null;
+        savePushState();
+        showToast('通知を登録できませんでした');
+      } finally {
+        pushBusy = false;
+        renderPushSection();
+      }
+    }
+
+    async function sendTestPushNotification() {
+      if (pushBusy || !pushState || !isPushConfigured()) return;
+      pushBusy = true;
+      renderPushSection();
+      try {
+        const res = await sendPushWorkerRequest('POST', '/test', pushState.token, pushState.endpoint);
+        if (res.status === 204) {
+          showToast('テスト通知を送りました');
+        } else if (res.status === 404) {
+          showToast('登録の反映を待っています。1分ほどして、もう一度押してください');
+        } else {
+          showToast('テスト通知を送れませんでした');
+        }
+      } catch (e) {
+        console.error(e);
+        showToast('テスト通知を送れませんでした');
+      } finally {
+        pushBusy = false;
+        renderPushSection();
+      }
+    }
+
+    async function disablePushNotifications() {
+      if (pushBusy) return;
+      const current = pushState;
+      pushBusy = true;
+      renderPushSection();
+      try {
+        if (current && isPushConfigured()) {
+          try {
+            await sendPushWorkerRequest('DELETE', '/subscription', current.token, current.endpoint);
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        if ('serviceWorker' in navigator) {
+          try {
+            const registration = await navigator.serviceWorker.ready;
+            if (registration && registration.pushManager && typeof registration.pushManager.getSubscription === 'function') {
+              const subscription = await registration.pushManager.getSubscription();
+              if (subscription) {
+                await subscription.unsubscribe();
+              }
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      } finally {
+        pushState = null;
+        savePushState();
+        pushBusy = false;
+        renderPushSection();
+      }
+    }
+
+    function bindServiceWorkerMessages() {
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
+      if (typeof navigator.serviceWorker.addEventListener !== 'function') return;
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event && event.data && event.data.type === 'open-today') {
+          openToday();
+        }
+      });
+    }
+
+    async function syncPushSubscriptionOnStartup() {
+      if (!pushState) return;
+      if (!isPushConfigured() || !isPushEnvironmentSupported()) return;
+      if (Notification.permission !== 'granted') return;
+      try {
+        await navigator.serviceWorker.register('./sw.js');
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        let recreated = false;
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(PUSH_CONFIG.publicKey)
+          });
+          recreated = true;
+        }
+        if (subscription && subscription.endpoint && (recreated || subscription.endpoint !== pushState.endpoint)) {
+          const res = await sendPushWorkerRequest('PUT', '/subscription', pushState.token, subscription.endpoint);
+          if (res.ok) {
+            pushState = {
+              version: 1,
+              token: pushState.token,
+              endpoint: subscription.endpoint
+            };
+            savePushState();
+            renderPushSection();
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     function bindMenuEvents() {
+      bindServiceWorkerMessages();
       document.getElementById('btn-menu-open').addEventListener('click', openMenuPanel);
       document.getElementById('btn-today-next').addEventListener('click', () => {
         const status = getTodayMenuStatus();
@@ -9124,6 +9491,9 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
           input.value = '';
         }
       });
+      document.getElementById('btn-push-on').addEventListener('click', enablePushNotifications);
+      document.getElementById('btn-push-test').addEventListener('click', sendTestPushNotification);
+      document.getElementById('btn-push-off').addEventListener('click', disablePushNotifications);
       window.addEventListener('hashchange', handleMenuHash);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
