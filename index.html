@@ -8670,6 +8670,7 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
     }
 
     async function syncMenuCache() {
+      if (!/^https?:$/.test(location.protocol)) return; // file:// では Cache Storage に置けない
       if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return;
       try {
         const cache = await caches.open(MENU_CACHE_NAME);
