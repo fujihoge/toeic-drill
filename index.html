@@ -5165,43 +5165,61 @@ The Elm Avenue shop will employ eight people, six of them hired from the neighbo
 
     /**
      * Mobile Swipe Gesture for Part 6 / Part 7 (本文 ⇄ 設問・解答)
+     * 「今日のメニュー」の帯や余白から始めたスワイプも拾うため、#passage-view ではなく #pane-quiz で受ける。
      */
     function setupPassageSwipeSwitch() {
-      const passageView = document.getElementById('passage-view');
-      if (!passageView) return;
+      const quizPane = document.getElementById('pane-quiz');
+      if (!quizPane) return;
 
-      let startX = 0;
-      let startY = 0;
-      let isTracking = false;
+      const MIN_DISTANCE = 50;
+      const MIN_SLOPE = 1.2; // 横の移動が縦の 1.2 倍以上（約 40 度まで）なら横スワイプとみなす
+      let swipe = null;
 
-      passageView.addEventListener('touchstart', (e) => {
-        if (window.innerWidth >= 1024 || e.touches.length !== 1) return;
+      const hasTextSelection = () => {
         const sel = window.getSelection();
-        if (sel && !sel.isCollapsed && sel.toString().trim()) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        isTracking = true;
-      }, { passive: true });
+        return Boolean(sel && !sel.isCollapsed && sel.toString().trim());
+      };
 
-      passageView.addEventListener('touchend', (e) => {
-        if (!isTracking || window.innerWidth >= 1024) return;
-        isTracking = false;
-        const sel = window.getSelection();
-        if (sel && !sel.isCollapsed && sel.toString().trim()) return;
-
-        const touch = e.changedTouches[0];
-        if (!touch) return;
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-          if (dx < 0 && mobilePassageSubTab === 'passage') {
-            setMobilePassageSubTab('questions');
-          } else if (dx > 0 && mobilePassageSubTab === 'questions') {
-            setMobilePassageSubTab('passage');
-          }
+      // 指の下にある、横にスクロールできる要素（広い表など）
+      const findHorizontalScroller = (target) => {
+        for (let el = target; el && el !== quizPane; el = el.parentElement) {
+          if (el.scrollWidth > el.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(el).overflowX)) return el;
         }
+        return null;
+      };
+
+      const finishSwipe = (touch) => {
+        const current = swipe;
+        swipe = null;
+        if (!current || !touch || window.innerWidth >= 1024 || activePart === 'part5' || hasTextSelection()) return;
+        // 表を横に動かしたときは切り替えない
+        if (current.scroller && current.scroller.scrollLeft !== current.scrollLeft) return;
+
+        const dx = touch.clientX - current.x;
+        const dy = touch.clientY - current.y;
+        if (Math.abs(dx) < MIN_DISTANCE || Math.abs(dx) < Math.abs(dy) * MIN_SLOPE) return;
+        if (dx < 0 && mobilePassageSubTab === 'passage') {
+          setMobilePassageSubTab('questions');
+        } else if (dx > 0 && mobilePassageSubTab === 'questions') {
+          setMobilePassageSubTab('passage');
+        }
+      };
+
+      quizPane.addEventListener('touchstart', (e) => {
+        swipe = null;
+        if (window.innerWidth >= 1024 || activePart === 'part5' || e.touches.length !== 1 || hasTextSelection()) return;
+        const scroller = findHorizontalScroller(e.target);
+        swipe = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          scroller,
+          scrollLeft: scroller ? scroller.scrollLeft : 0
+        };
       }, { passive: true });
+
+      quizPane.addEventListener('touchend', (e) => finishSwipe(e.changedTouches[0]), { passive: true });
+      // ブラウザが縦スクロールと判定して途中で打ち切ったときも、そこまでの動きで判定する
+      quizPane.addEventListener('touchcancel', (e) => finishSwipe(e.changedTouches[0]), { passive: true });
     }
 
     function setMobilePassageSubTab(tab) {
